@@ -1,0 +1,42 @@
+PY := uv run python
+.DEFAULT_GOAL := help
+
+help: ## Lista los comandos
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
+
+setup: ## Instala dependencias
+	uv sync
+
+data: ## Descarga Football-Data (caché) y arma la tabla maestra
+	$(PY) -m futbol.ingest.football_data
+	$(PY) -m futbol.ingest.master
+
+clubelo: ## Descarga ClubElo (nombres + historia por club)
+	$(PY) -m futbol.ingest.clubelo
+
+data-report: ## Reporte de calidad y cobertura -> reports/calidad_datos.md
+	$(PY) -m futbol.evaluation.data_report
+
+features: ## Mercado sin margen + ratings con disponible_desde
+	$(PY) -m futbol.features.market
+	$(PY) -m futbol.features.build
+
+baselines: ## Predicciones walk-forward de los baselines (validación)
+	$(PY) -m futbol.models.run_baselines
+
+eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
+	$(PY) -m futbol.evaluation.run
+
+market-study: ## Estudio de eficiencia de mercado (fase A3)
+	$(PY) -m futbol.evaluation.market_study
+
+odds-snapshot: ## Guarda cuotas actuales de The Odds API (requiere ODDS_API_KEY)
+	$(PY) -m futbol.live.odds_snapshot
+
+test: ## Tests (incluye test_no_leakage)
+	uv run pytest -q
+
+lint: ## Ruff
+	uv run ruff check src tests
+
+.PHONY: help setup data clubelo data-report features baselines eval market-study odds-snapshot test lint

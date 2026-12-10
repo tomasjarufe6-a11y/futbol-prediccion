@@ -1,0 +1,17 @@
+# Datos de terceros: nunca al repo público (regla 9 del plan)
+data/raw/
+data/interim/
+data/features/
+# Excepción: tablas de referencia propias
+!data/reference/
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+*.local.json
+catboost_info/
+node_modules/
+web/dist/
