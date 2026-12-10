@@ -34,6 +34,12 @@ h1-eval: ## Ficha 003: H1 vs Dixon-Coles con IC y Holm -> reports/h1_validacion.
 h1-explore: ## Ficha 003: análisis exploratorios -> reports/h1_exploratorio.md
 	$(PY) -m futbol.evaluation.h1_explore
 
+dc-justo: ## Ficha 004: Dixon-Coles ajustado con encogimiento (grilla 2014/15-2018/19)
+	$(PY) -m futbol.models.dc_fair
+
+dc-justo-eval: ## Ficha 004: H1-tiros vs DC-justo -> reports/dc_justo_validacion.md
+	$(PY) -m futbol.evaluation.dc_fair_compare
+
 eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
 	$(PY) -m futbol.evaluation.run
 
@@ -49,4 +55,4 @@ test: ## Tests (incluye test_no_leakage)
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data clubelo data-report features baselines h1 h1-eval h1-explore eval market-study odds-snapshot test lint
+.PHONY: help setup data clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval eval market-study odds-snapshot test lint
