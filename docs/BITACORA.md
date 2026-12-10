@@ -39,7 +39,11 @@ freq, Elo, CatBoost y Dixon-Coles exactamente y verificó que nada toca 2024+. H
 
 **A0.** Clave de The Odds API guardada como variable de entorno de usuario (no en el repo). Prueba
 real: **trae Pinnacle y Betfair Exchange** (`pinnacle`, `betfair_ex_eu`, además de `matchbook`), lo
-que resuelve el pendiente de 0.1. Costo real: 1 crédito por liga y mercado. Quedan 495.
+que resuelve el pendiente de 0.1. Costo real: 1 crédito por liga y mercado.
+Repos creados y `odds-snapshot` encendido: primera corrida automática completa el 2026-12-10 18:44 UTC
+(5 ligas, 96 partidos, snapshot en `futbol-datos`). Quedan 490 créditos. Dos tropiezos en el camino:
+PowerShell agregaba CR/LF al pasar secrets por tubería (clave inválida, llave SSH ilegible) y el
+script no fallaba ante HTTP 401. Ahora sale con error si alguna liga falla.
 
 ### 2026-12-10 — Sesión 1: arranque del proyecto
 **Hecho**
