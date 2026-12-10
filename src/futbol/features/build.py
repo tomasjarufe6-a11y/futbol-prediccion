@@ -43,6 +43,15 @@ def build() -> pd.DataFrame:
     base["rest_diff"] = base["rest_home"] - base["rest_away"]
     base["y"] = base["ftr"].map({"H": 0, "D": 1, "A": 2})
     base["matchweek_block"] = base["decision_utc"].dt.strftime("%Y-%m-%d")
+    # Hallazgo H2 de la auditoría: Football-Data toma las cuotas "pre" el viernes/martes EN LA
+    # TARDE (hora UK, hora exacta no publicada), es decir DESPUÉS de decision_utc (12:00 UTC).
+    # Cota conservadora: disponibles desde las 18:00 UTC de ese día. Un modelo que use mercado
+    # pre decide en `decision_mkt_utc`, no en decision_utc; partidos que empiezan antes quedan
+    # fuera de ese modelo (`pre_odds_usable` = False).
+    base["pre_odds_disponible_desde"] = base["decision_utc"] + pd.Timedelta(hours=6)
+    base["decision_mkt_utc"] = base["pre_odds_disponible_desde"]
+    base["pre_odds_usable"] = base["kickoff_utc"].isna() | (
+        base["kickoff_utc"] > base["pre_odds_disponible_desde"])
     return base
 
 
@@ -50,7 +59,9 @@ feature_availability = {
     "elo_*, pi_*": "disponible_desde (fin del último día de partidos incorporado) <= decision_utc",
     "rest_*": "calendario publicado de antemano; no usa resultados",
     "no_crowd": "regla conocida en la fecha",
-    "p_*_pre_*": "cuotas pre-cierre tomadas el viernes/martes en la tarde (= instante de decisión)",
+    "p_*_pre_*": "cuotas pre tomadas viernes/martes en la tarde: pre_odds_disponible_desde "
+                 "(18:00 UTC, conservador) > decision_utc. Solo para el modelo de mercado, que "
+                 "decide en decision_mkt_utc",
     "p_*_close_*": "PROHIBIDO como feature T−24 h; solo para medir y para el modelo 'cierre'",
 }
 

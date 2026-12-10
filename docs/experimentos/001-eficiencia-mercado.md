@@ -47,9 +47,14 @@ indicada; si no, se reporta "no detectado".
 
 ## Resultado
 (2026-12-10, `reports/a3_mercado.md`; pendiente de auditoría independiente)
-- H-a **detectado**: pendiente de calibración Pinnacle cierre 1,050 [1,017; 1,081]; promedio pre
-  1,087 [1,051; 1,120]; Bet365 pre 1,069 [1,035; 1,101]. ROI plano en promedio pre: −0,7 % en
-  cuotas < 1,5 vs. −12 % en 5–10 y −19 % en ≥ 10.
+- H-a, tal como la ficha la declaró (probabilidad **multiplicativa**): **detectado**. Pendiente
+  Pinnacle cierre 1,050 [1,021; 1,081]; promedio pre 1,087 [1,055; 1,119]; Bet365 pre 1,069
+  [1,037; 1,101]. ROI plano en promedio pre: −0,7 % en cuotas < 1,5 vs. −12 % en 5–10 y −19 % en ≥ 10.
+- **Corrección tras la auditoría (hallazgo H4):** la magnitud depende del método. Con **Shin** (el
+  método por defecto) Pinnacle cierre queda en 1,025 [0,995; 1,054] → **no significativo**;
+  Bet365 pre 1,018 [0,988; 1,048] → no significativo; solo el promedio pre conserva FLB, 1,037
+  [1,006; 1,068]. Lectura correcta: el FLB del 1X2 es en buena parte el margen cargado sobre los
+  longshots, y Shin lo corrige casi entero en Pinnacle. IC con 500 réplicas de bootstrap.
 - H-b **detectado**: log-loss pre − cierre (Pinnacle) = +0,00266 [+0,00167; +0,00367].
 - H-c: potencia ≈ Shin < multiplicativo en todas las casas; en Pinnacle de cierre 0,96279 (potencia)
   vs. 0,96281 (Shin) vs. 0,96293 (multiplicativo).

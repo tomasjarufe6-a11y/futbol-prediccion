@@ -56,11 +56,16 @@ class _LeagueState:
 
 
 def compute_ratings(df: pd.DataFrame, elo: EloParams | None = None,
-                    pi: PiParams | None = None) -> pd.DataFrame:
+                    pi: PiParams | None = None,
+                    season_teams: dict[tuple[str, int], set] | None = None) -> pd.DataFrame:
     """df: partidos con league, season, date, decision_utc, home, away, fthg, ftag.
 
     Devuelve por match_id los ratings vigentes en el instante de decisión y
     `disponible_desde` = fin del último día de partidos incorporado.
+
+    `season_teams` (opcional): lista oficial de equipos por (liga, temporada). En backtest se
+    deriva del archivo (se conoce antes de la jornada 1); en vivo hay que pasarla desde los
+    fixtures, porque Football-Data solo trae partidos jugados.
     """
     elo = elo or EloParams()
     pi = pi or PiParams()
@@ -72,7 +77,16 @@ def compute_ratings(df: pd.DataFrame, elo: EloParams | None = None,
     teams_by_ls: dict[tuple[str, int], set] = defaultdict(set)
     for r in df[["league", "season", "home", "away"]].itertuples(index=False):
         teams_by_ls[(r.league, r.season)].update([r.home, r.away])
+    for k, v in (season_teams or {}).items():
+        teams_by_ls[k] = set(v)
     seen_season: set[tuple[str, int]] = set()
+    init_vals: dict[str, tuple[float, float, float]] = {}
+
+    def ensure(lg: str, t: str) -> None:
+        """Inicialización perezosa: un equipo no previsto entra como ascendido."""
+        st = states[lg]
+        if t not in st.elo:
+            st.elo[t], st.pi_h[t], st.pi_a[t] = init_vals.get(lg, (elo.init, 0.0, 0.0))
     last_processed: dict[str, pd.Timestamp] = {}
 
     def start_season(lg: str, season: int) -> None:
@@ -85,6 +99,7 @@ def compute_ratings(df: pd.DataFrame, elo: EloParams | None = None,
             pa0 = float(np.mean([st.pi_a[t] for t in relegated]))
         else:
             e0, ph0, pa0 = elo.init, 0.0, 0.0
+        init_vals[lg] = (e0, ph0, pa0)
         if elo.season_regress and st.elo:
             mean = np.mean([st.elo[t] for t in prev if t in st.elo]) if prev else elo.init
             for t in list(st.elo):
@@ -107,6 +122,8 @@ def compute_ratings(df: pd.DataFrame, elo: EloParams | None = None,
                 seen_season.add((lg, row.season))
             st = states[lg]
             h, a = row.home, row.away
+            ensure(lg, h)
+            ensure(lg, a)
             ph, pa = st.pi_h[h], st.pi_a[a]
             out[row.match_id] = {
                 "elo_home": st.elo[h], "elo_away": st.elo[a],
@@ -126,6 +143,8 @@ def compute_ratings(df: pd.DataFrame, elo: EloParams | None = None,
                 seen_season.add((lg, row.season))
             st = states[lg]
             h, a = row.home, row.away
+            ensure(lg, h)
+            ensure(lg, a)
             gd = int(row.fthg) - int(row.ftag)
             # Elo
             exp_h = 1 / (1 + 10 ** (-(st.elo[h] + elo.home_adv - st.elo[a]) / 400))

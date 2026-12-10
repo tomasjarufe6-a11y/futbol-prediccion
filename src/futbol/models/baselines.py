@@ -79,6 +79,9 @@ def _dc_labels(train: pd.DataFrame, current_teams: set[str], min_matches: int) -
 def dixon_coles_predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float = 0.0018,
                         window_days: int = 3 * 365, min_matches: int = 6) -> pd.DataFrame:
     """Reajuste por liga y por fecha de decisión."""
+    from futbol.models.walkforward import MAX_DEV_SEASON
+    if seasons[1] > MAX_DEV_SEASON:
+        raise ValueError("La prueba final solo se evalúa con /prueba-final")
     target = base[base["season"].between(*seasons)]
     dates = pd.to_datetime(base["date"])
     out = []
