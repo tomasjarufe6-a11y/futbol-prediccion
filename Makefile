@@ -31,6 +31,9 @@ h1-eval: ## Ficha 003: H1 vs Dixon-Coles con IC y Holm -> reports/h1_validacion.
 	$(PY) -m futbol.evaluation.h1_compare
 	$(PY) -m futbol.evaluation.run --models freq elo_logit dixon_coles catboost_pi h1_goles h1_tiros
 
+h1-explore: ## Ficha 003: análisis exploratorios -> reports/h1_exploratorio.md
+	$(PY) -m futbol.evaluation.h1_explore
+
 eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
 	$(PY) -m futbol.evaluation.run
 
@@ -46,4 +49,4 @@ test: ## Tests (incluye test_no_leakage)
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data clubelo data-report features baselines h1 h1-eval eval market-study odds-snapshot test lint
+.PHONY: help setup data clubelo data-report features baselines h1 h1-eval h1-explore eval market-study odds-snapshot test lint
