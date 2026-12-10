@@ -29,7 +29,8 @@ def paired(d: np.ndarray, blocks: np.ndarray, n: int = 2000, seed: int = 0):
     draws = rng.integers(0, len(uniq), (n, len(uniq)))
     boot = s[draws].sum(1) / c[draws].sum(1)
     lo, hi = np.percentile(boot, [2.5, 97.5])
-    return d.mean(), lo, hi, float((boot >= 0).mean())
+    # p con corrección (k + 1) / (B + 1): nunca 0 con B réplicas finitas (auditoría B1).
+    return d.mean(), lo, hi, float(((boot >= 0).sum() + 1) / (n + 1))
 
 
 def holm(pvals: dict[str, float], m: int) -> dict[str, float]:
@@ -42,6 +43,8 @@ def holm(pvals: dict[str, float], m: int) -> dict[str, float]:
 
 
 def main() -> None:
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--h1", nargs="*", default=["h1_goles", "h1_tiros"])
     args = ap.parse_args()
