@@ -54,10 +54,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=list(MODES), default="close")
     args = ap.parse_args()
-    key = os.environ.get("ODDS_API_KEY")
+    key = (os.environ.get("ODDS_API_KEY") or "").strip()
     if not key:
         raise SystemExit("Falta ODDS_API_KEY (crear cuenta gratis en the-odds-api.com)")
-    print("\n".join(snapshot(args.mode, key)))
+    log = snapshot(args.mode, key)
+    print("\n".join(log))
+    failed = [x for x in log if "HTTP" in x]
+    if failed:  # que el workflow quede en rojo: un snapshot perdido no se recupera
+        raise SystemExit(f"{len(failed)} de {len(log)} ligas fallaron")
 
 
 if __name__ == "__main__":
