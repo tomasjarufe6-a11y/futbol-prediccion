@@ -3,6 +3,7 @@
 Principal: Δ log-loss = H1-tiros − DC-justo, bootstrap de bloques de fecha de decisión, p
 unilateral (k + 1)/(B + 1). Robustez: bloques liga × temporada y t sobre Δ por temporada.
 Secundarias: Δ RPS, DC-justo − Dixon-Coles y el Δ principal con y sin recién ascendido.
+No declaradas (exploratorias): DC-justo − Dixon-Coles con ascendido y DC-justo − CatBoost + pi.
 """
 
 from __future__ import annotations
@@ -49,11 +50,11 @@ def main() -> None:
     info = promoted_info(base)
     prom = info["promoted"].to_numpy()
     sec = [row("log-loss DC-justo − Dixon-Coles", ll["dc_justo"] - ll["dixon_coles"]),
-           row("log-loss DC-justo − Dixon-Coles, con ascendido",
-               (ll["dc_justo"] - ll["dixon_coles"])[prom], blocks[prom]),
            row("log-loss H1-tiros − DC-justo, con ascendido", d[prom], blocks[prom]),
-           row("log-loss H1-tiros − DC-justo, sin ascendido", d[~prom], blocks[~prom]),
-           row("log-loss DC-justo − CatBoost + pi", ll["dc_justo"] - ll["catboost_pi"])]
+           row("log-loss H1-tiros − DC-justo, sin ascendido", d[~prom], blocks[~prom])]
+    nodecl = [row("log-loss DC-justo − Dixon-Coles, con ascendido",
+                  (ll["dc_justo"] - ll["dixon_coles"])[prom], blocks[prom]),
+              row("log-loss DC-justo − CatBoost + pi", ll["dc_justo"] - ll["catboost_pi"])]
     tab = pd.DataFrame([{"modelo": k, "log_loss": v.mean(), "rps": rps[k].mean()}
                         for k, v in ll.items()])
     md = ["# Ficha 004: H1-tiros contra DC-justo (validación 2019/20–2023/24)", "",
@@ -65,8 +66,10 @@ def main() -> None:
           pd.DataFrame(main_rows).to_markdown(index=False, floatfmt=".5f"), "",
           "## Robustez (declarada)", "", pd.DataFrame(rob).to_markdown(index=False,
                                                                        floatfmt=".5f"), "",
-          "## Secundarias (sin corrección por multiplicidad)", "",
-          pd.DataFrame(sec).to_markdown(index=False, floatfmt=".5f"), ""]
+          "## Secundarias declaradas (sin corrección por multiplicidad)", "",
+          pd.DataFrame(sec).to_markdown(index=False, floatfmt=".5f"), "",
+          "## No declaradas en la ficha (exploratorias)", "",
+          pd.DataFrame(nodecl).to_markdown(index=False, floatfmt=".5f"), ""]
     (REPORTS / "dc_justo_validacion.md").write_text("\n".join(md), "utf-8")
     print("\n".join(md))
 
