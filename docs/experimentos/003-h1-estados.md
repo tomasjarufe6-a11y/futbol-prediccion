@@ -211,3 +211,9 @@ escrito. Las reservas eran:
 
 Todas quedan atendidas arriba: frase corregida, plan corregido, `make h1-explore` con robustez y
 análisis exploratorios rotulados, y la ficha del baseline justo pendiente.
+
+## Nota posterior (2026-12-10, ficha 004)
+La frase pública de arriba **queda reemplazada** por la de la ficha 004. Frente a DC-justo (ajustado
+y con encogimiento), H1-tiros sigue ganando (Δ = −0,0025, p = 0,002). Pero un Dixon-Coles con
+ventana de 8 años y λ propio para ascendidos, elegido solo con datos de ajuste, empata con H1 en
+validación (análisis post hoc del auditor). Lo único consistente es el aporte de la señal de tiros.
