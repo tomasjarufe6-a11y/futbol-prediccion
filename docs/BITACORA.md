@@ -4,14 +4,55 @@
 - **Repos:** código público `github.com/tomasjarufe6-a11y/futbol-prediccion`; snapshots crudos en
   el privado `tomasjarufe6-a11y/futbol-datos` (deploy key de escritura solo para ese repo, secret
   `DATA_REPO_KEY`; clave de cuotas en el secret `ODDS_API_KEY`).
-- **Fase:** A0 hecha (`odds-snapshot` encendido el 2026-12-10, primera corrida OK) · A1 hecha (sin ClubElo) ·
-  A2 hecha (baselines y marco de evaluación) · A3 hecha (informe en `reports/a3_mercado.md`; falta
-  revisión del auditor y el post).
+- **Fase:** A0–A3 hechas (A3 auditada; el post 1 de LinkedIn lo dejo para el final, con pruebas) ·
+  **A4 hecha con H1-tiros** (ficha 003; Understat en mantenimiento, ingesta y variantes xG
+  pendientes) · ficha 004 (Dixon-Coles justo) cerrada · ficha 005 por diseñar.
 - **Prueba final (2024/25, 2025/26):** miradas = **0**.
-- **Siguiente:** encender `odds-snapshot` (necesita `ODDS_API_KEY` y repo), auditoría independiente de
-  A2/A3, post 1 de LinkedIn, luego A4 (Understat + modelo de estados H1).
+- **Miradas a validación (2019/20–2023/24):** ficha 003 (H1-goles, H1-tiros), ficha 004 (DC-justo) y
+  4 variantes post hoc de Dixon-Coles corridas por el auditor en la 004. La validación ya no es ciega
+  para la ventana y el λ de ascendidos de Dixon-Coles.
+- **Siguiente:** ficha 005 (congelar el baseline Dixon-Coles: grilla con ventana y λ de ascendidos,
+  revisión del diseño antes del código) → tiros en Dixon-Coles (ficha nueva) → A5 (jugadores).
+  Pendientes: reintentar Understat, `disponible_desde` de los tiros (regla 1), comisión de Betfair
+  desde Chile, ClubElo.
 
 ## Registro
+
+### 2026-12-10 — Sesión 2: A4 (H1) y baseline justo
+**Hecho**
+- Instalé las skills externas de 3.1 (`taste-skill`, revisada: sin hooks ni MCP; `example-skills`
+  con `webapp-testing`). Decidí dejar el post 1 de LinkedIn para el final.
+- Understat responde "We will come back soon" (HTTP 200) desde dos IP: H1 por etapas.
+- **Ficha 003 (H1)**: ficha `c9e99b8` → código `120d153` (`src/futbol/models/h1.py`, filtro de
+  estados goles + tiros de Football-Data) → comparación `bf17216` → resultado. `make h1`,
+  `make h1-eval`, `make h1-explore`. Criterio cumplido: H1-tiros − Dixon-Coles = −0,0036
+  [−0,0055; −0,0018], p de Holm ≤ 0,0015. Auditado y revisado (aceptado con reservas).
+- **Ficha 004 (DC-justo)**: ficha `3580c5f` y código `f8cbc0a` subidos **antes** de correr
+  (`src/futbol/models/dc_fair.py`: Dixon-Coles propio con encogimiento y grilla en 2014/15–2018/19).
+  Criterio cumplido: H1-tiros − DC-justo = −0,0025 [−0,0039; −0,0008], p = 0,002.
+- Correcciones de las auditorías: p bootstrap (k + 1)/(B + 1); guardas en `prepare` y `load_base`;
+  lista de equipos externa en `run_filter` y `predict` (para el vivo); error si L-BFGS no converge;
+  tests de ventanas y de fuga del mismo día con control de poder (51 tests).
+
+**Decidido**
+- Lo que se puede afirmar es menos que lo que dicen los criterios:
+  - el ajuste de H1 apagó la dinámica (q ≈ 0, φ = 1);
+  - el 88–93 % de la ventaja está en los partidos con un recién ascendido;
+  - un Dixon-Coles con ventana de 8 años y λ propio de ascendidos (post hoc del auditor) no se
+    distingue de H1-tiros (−0,0002 [−0,0017; +0,0013]).
+
+  Frase pública acotada en la ficha 004. Me desvío de lo pre-registrado en la 004, en contra de mi
+  hipótesis: DC-justo no es la vara de Bronce hasta cerrar la 005.
+- Lo único que aporta de forma medible (exploratorio) es la señal de tiros: −0,0014 a −0,0019 de
+  log-loss dentro de H1.
+- Desde la 004, las fichas y el código se suben al remoto antes de correr (sello externo).
+
+**Correcciones al plan**
+- A.10, A4: cumplida con tiros de Football-Data; Understat y las variantes xG quedan pendientes.
+- `docs/fuentes.md`: Understat en mantenimiento; el ingestor debe validar el contenido, no solo el
+  código HTTP.
+
+**Prueba final:** sin miradas.
 
 ### 2026-12-10 — Sesión 1 (cont.): auditoría independiente de A2/A3 y A0
 **Auditoría `auditor-leakage` (fable).** Veredicto: sin fugas que cambien los números; reprodujo
