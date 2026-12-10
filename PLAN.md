@@ -331,7 +331,7 @@ Cada resultado se reporta por separado para la parte "con Pinnacle" (2024/25) y 
 | A1 | Ingesta de Football-Data + ClubElo, tabla maestra, reporte de calidad con cobertura de cada casa por temporada | Top 5 ligas 2005–hoy cargadas y auditadas |
 | A2 | Mercado sin margen + baselines (Elo, Dixon-Coles, CatBoost+pi) + marco de evaluación | Tabla comparativa reproducible con `make eval` |
 | A3 | Estudio de eficiencia de mercado: sesgo favorito-longshot, pre-cierre vs. cierre, 1X2 vs. hándicap (H4) | Informe con resultados y significancia. **Primer post de LinkedIn** |
-| A4 | Ingesta Understat + modelo de estados H1 | H1 supera a Dixon-Coles en validación |
+| A4 | Ingesta Understat + modelo de estados H1 | H1 supera a Dixon-Coles en validación. **Cumplido el 2026-12-10 con H1-tiros** (tiros de Football-Data; ficha 003), porque Understat está en mantenimiento. La ingesta de Understat y las variantes xG quedan pendientes y se corren cuando vuelva |
 | A5 | Capa de jugadores H2 | Mejora medible al añadir el once |
 | A6 | Combinador, calibración, H3, H5 | Evaluación en prueba final (una sola vez) |
 | A7 | En vivo: workflows, registro sellado, web | Una jornada completa predicha y liquidada sola |
