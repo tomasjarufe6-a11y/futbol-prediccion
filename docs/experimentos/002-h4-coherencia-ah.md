@@ -44,7 +44,17 @@ habilita el nicho para la evaluación hacia adelante.
 ---
 
 ## Resultado
+(2026-12-10, `reports/a3_mercado.md`; ρ = −0,10 elegido en 2012/13–2018/19)
+- H4-a: pre: Δ log-loss (AH − 1X2 Pinnacle) = +0,00003 [−0,00062; +0,00068] → **empate**.
+  Cierre: +0,00060 [+0,00004; +0,00116] → el derivado es **levemente peor**.
+- H4-b: **ningún nicho pasa**. Los nichos de empate tienen CLV negativo significativo (promedio,
+  2 %: −6,4 %; Bet365, 2 %: −2,2 %), señal de que la grilla Poisson-DC sobreestima el empate frente
+  al mercado. Bet365 local 2 %: CLV +2,8 % [−1,3 %; +7,3 %], n = 38, p de Holm = 0,61.
+  Bet365 visita 2 %: ROI +52 % [+0,8 %; +106 %] pero CLV +0,15 % [−2,5 %; +2,8 %] → ruido.
 
 ## Decisión
+H4 como regla de apuesta: **descartada** (resultado negativo, se publica). El 1X2 derivado del AH
+queda solo como feature candidata para H3, sin ventaja demostrada.
 
 ## Revisión estadística
+Pendiente (`revisor-estadistico`).

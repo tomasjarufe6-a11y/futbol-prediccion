@@ -12,8 +12,7 @@ import numpy as np
 import pandas as pd
 
 from futbol.config import FEATURES, REPORTS
-from futbol.evaluation.metrics import (brier_rows, calibration_table, ece, logloss_rows,
-                                       rps_rows)
+from futbol.evaluation.metrics import brier_rows, calibration_table, ece, logloss_rows, rps_rows
 from futbol.models.walkforward import VALID
 
 MARKETS = {"mercado_pre": "p_ref_pre", "mercado_cierre": "p_ref_close"}

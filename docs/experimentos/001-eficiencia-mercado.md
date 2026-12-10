@@ -46,7 +46,19 @@ indicada; si no, se reporta "no detectado".
 ---
 
 ## Resultado
+(2026-12-10, `reports/a3_mercado.md`; pendiente de auditoría independiente)
+- H-a **detectado**: pendiente de calibración Pinnacle cierre 1,050 [1,017; 1,081]; promedio pre
+  1,087 [1,051; 1,120]; Bet365 pre 1,069 [1,035; 1,101]. ROI plano en promedio pre: −0,7 % en
+  cuotas < 1,5 vs. −12 % en 5–10 y −19 % en ≥ 10.
+- H-b **detectado**: log-loss pre − cierre (Pinnacle) = +0,00266 [+0,00167; +0,00367].
+- H-c: potencia ≈ Shin < multiplicativo en todas las casas; en Pinnacle de cierre 0,96279 (potencia)
+  vs. 0,96281 (Shin) vs. 0,96293 (multiplicativo).
+- H-d **detectado** (débil): correlación entre movimiento pre→cierre y residuo del pre ≈ 0,055.
 
 ## Decisión
+Shin queda por defecto (empate práctico con potencia). El rango de cuota entra como variable de H3.
+El cierre incorpora información que el pre no tiene: el CLV es alcanzable solo si mi modelo anticipa
+esa información (bajas, H2 + noticias).
 
 ## Revisión estadística
+Pendiente (`revisor-estadistico`).
