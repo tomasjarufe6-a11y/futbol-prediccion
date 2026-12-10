@@ -1,7 +1,10 @@
 # Bitácora — Proyecto A (fútbol)
 
 ## Estado actual
-- **Fase:** A0 (parcial: recolector listo, falta clave y repo en GitHub) · A1 hecha (sin ClubElo) ·
+- **Repos:** código público `github.com/tomasjarufe6-a11y/futbol-prediccion`; snapshots crudos en
+  el privado `tomasjarufe6-a11y/futbol-datos` (deploy key de escritura solo para ese repo, secret
+  `DATA_REPO_KEY`; clave de cuotas en el secret `ODDS_API_KEY`).
+- **Fase:** A0 hecha (`odds-snapshot` encendido el 2026-12-10, primera corrida OK) · A1 hecha (sin ClubElo) ·
   A2 hecha (baselines y marco de evaluación) · A3 hecha (informe en `reports/a3_mercado.md`; falta
   revisión del auditor y el post).
 - **Prueba final (2024/25, 2025/26):** miradas = **0**.
