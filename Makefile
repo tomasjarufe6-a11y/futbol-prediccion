@@ -24,6 +24,9 @@ features: ## Mercado sin margen + ratings con disponible_desde
 baselines: ## Predicciones walk-forward de los baselines (validación)
 	$(PY) -m futbol.models.run_baselines
 
+h1: ## H1 modelo de estados: ajuste 2014/15-2018/19 y predicciones (ficha 003)
+	$(PY) -m futbol.models.h1
+
 eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
 	$(PY) -m futbol.evaluation.run
 
@@ -39,4 +42,4 @@ test: ## Tests (incluye test_no_leakage)
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data clubelo data-report features baselines eval market-study odds-snapshot test lint
+.PHONY: help setup data clubelo data-report features baselines h1 eval market-study odds-snapshot test lint
