@@ -27,6 +27,10 @@ baselines: ## Predicciones walk-forward de los baselines (validación)
 h1: ## H1 modelo de estados: ajuste 2014/15-2018/19 y predicciones (ficha 003)
 	$(PY) -m futbol.models.h1
 
+h1-eval: ## Ficha 003: H1 vs Dixon-Coles con IC y Holm -> reports/h1_validacion.md
+	$(PY) -m futbol.evaluation.h1_compare
+	$(PY) -m futbol.evaluation.run --models freq elo_logit dixon_coles catboost_pi h1_goles h1_tiros
+
 eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
 	$(PY) -m futbol.evaluation.run
 
@@ -42,4 +46,4 @@ test: ## Tests (incluye test_no_leakage)
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data clubelo data-report features baselines h1 eval market-study odds-snapshot test lint
+.PHONY: help setup data clubelo data-report features baselines h1 h1-eval eval market-study odds-snapshot test lint
