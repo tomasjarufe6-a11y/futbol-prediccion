@@ -37,8 +37,9 @@ def ece(p: np.ndarray, y: np.ndarray, bins: int = 10) -> float:
 
 
 def block_bootstrap(values: np.ndarray, blocks: np.ndarray, n: int = 2000,
-                    seed: int = 0, stat=np.mean) -> tuple[float, float, float]:
-    """IC 95 % remuestreando bloques completos (jornadas). `values` puede ser 1D o 2D."""
+                    seed: int = 0) -> tuple[float, float, float]:
+    """IC 95 % de la MEDIA remuestreando bloques completos (jornadas). 1D o 2D."""
+    stat = np.mean
     rng = np.random.default_rng(seed)
     uniq, inv = np.unique(blocks, return_inverse=True)
     sums = np.zeros((len(uniq),) + values.shape[1:])

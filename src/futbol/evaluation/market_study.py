@@ -99,11 +99,12 @@ def flb_table(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def flb_slope(df: pd.DataFrame, book: str, phase: str, first: int, n_boot: int = 200):
+def flb_slope(df: pd.DataFrame, book: str, phase: str, first: int, n_boot: int = 500,
+              method: str = "multiplicative"):
     """Pendiente de la regresión logística resultado ~ logit(p sin margen, multiplicativo).
     Pendiente > 1 ⇒ las probabilidades reales son más extremas ⇒ FLB."""
     sub = df[df["season"] >= first]
-    p = P(sub, book, phase, "multiplicative")
+    p = P(sub, book, phase, method)
     ok = np.isfinite(p).all(1)
     p, y, blk = p[ok], sub["y"].to_numpy()[ok], sub["block"].to_numpy()[ok]
     x = np.log(p / (1 - p)).ravel()
@@ -213,7 +214,9 @@ def h4(df: pd.DataFrame, rho: float):
                 pick = base_ok & (value > thr)
                 n = int(pick.sum())
                 if n < 30:
-                    niches.append({"casa": book, "resultado": sel, "umbral": thr, "n": n})
+                    # sin datos suficientes: cuenta como nicho declarado (p = 1) para Holm
+                    niches.append({"casa": book, "resultado": sel, "umbral": thr, "n": n,
+                                   "p": 1.0})
                     continue
                 clv = clv_all[pick]
                 mean, lo, hi, p = boot_mean(clv, blk[pick])
@@ -251,9 +254,10 @@ def main() -> None:
     for book, phase, f in [("ps", "close", FIRST), ("ps", "pre", FIRST), ("avg", "pre", FIRST),
                            ("b365", "pre", FIRST), ("avg", "close", AH_FIRST),
                            ("b365", "close", AH_FIRST)]:
-        est, lo, hi = flb_slope(df, book, phase, f)
-        slopes.append({"casa": book, "momento": phase, "desde": f, "pendiente": est,
-                       "ic": f"[{lo:.3f}, {hi:.3f}]"})
+        for method in ("multiplicative", "shin"):
+            est, lo, hi = flb_slope(df, book, phase, f, method=method)
+            slopes.append({"casa": book, "momento": phase, "desde": f, "metodo": method,
+                           "pendiente": est, "ic": f"[{lo:.3f}, {hi:.3f}]"})
     slopes = pd.DataFrame(slopes)
     pvc = pre_vs_close(df)
     rho, rho_t = tune_rho(df)

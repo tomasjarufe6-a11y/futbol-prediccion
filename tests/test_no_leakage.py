@@ -64,6 +64,17 @@ def test_ratings_ignore_the_future():
     assert not np.allclose(real.loc[later, "elo_home"], alt.loc[later, "elo_home"])
 
 
+def test_pre_odds_after_decision_and_before_kickoff(base):
+    assert (base["pre_odds_disponible_desde"] > base["decision_utc"]).all()
+    u = base[base["pre_odds_usable"] & base["kickoff_utc"].notna()]
+    assert (u["kickoff_utc"] > u["decision_mkt_utc"]).all()
+
+
+def test_pure_features_exclude_market():
+    from futbol.models.features import PURE_FEATURES
+    assert not [c for c in PURE_FEATURES if c.startswith(("p_", "odds_", "margin_"))]
+
+
 def test_no_closing_odds_in_pre_features():
     from futbol.models.features import PRE_FEATURES
     assert not [c for c in PRE_FEATURES if "close" in c]

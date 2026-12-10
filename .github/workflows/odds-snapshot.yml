@@ -1,12 +1,12 @@
 name: odds-snapshot
 
 # Presupuesto: ~460 de 500 créditos/mes del plan gratuito de The Odds API.
-#  decision (15 créditos): viernes y martes 12:00 UTC  -> ~9/mes  = ~135
+#  decision (15 créditos): viernes y martes 16:00 UTC (como Football-Data, "en la tarde") -> ~9/mes  = ~135
 #  close    (5 créditos):  sáb y dom 11,13,15,17,19 UTC; lun–jue 18 UTC; vie 18 UTC
 #                          -> ~15/semana = ~65/mes = ~325
 on:
   schedule:
-    - cron: "0 12 * * 2,5"            # decision
+    - cron: "0 16 * * 2,5"            # decision
     - cron: "0 11,13,15,17,19 * * 0,6" # close fin de semana
     - cron: "0 18 * * 1-5"             # close entre semana
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
         id: mode
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT;
-          elif [ "${{ github.event.schedule }}" = "0 12 * * 2,5" ]; then echo "mode=decision" >> $GITHUB_OUTPUT;
+          elif [ "${{ github.event.schedule }}" = "0 16 * * 2,5" ]; then echo "mode=decision" >> $GITHUB_OUTPUT;
           else echo "mode=close" >> $GITHUB_OUTPUT; fi
       - name: Snapshot
         env:

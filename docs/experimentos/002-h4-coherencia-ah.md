@@ -49,7 +49,9 @@ habilita el nicho para la evaluación hacia adelante.
   Cierre: +0,00060 [+0,00004; +0,00116] → el derivado es **levemente peor**.
 - H4-b: **ningún nicho pasa**. Los nichos de empate tienen CLV negativo significativo (promedio,
   2 %: −6,4 %; Bet365, 2 %: −2,2 %), señal de que la grilla Poisson-DC sobreestima el empate frente
-  al mercado. Bet365 local 2 %: CLV +2,8 % [−1,3 %; +7,3 %], n = 38, p de Holm = 0,61.
+  al mercado. Bet365 local 2 %: CLV +2,8 % [−1,3 %; +7,3 %], n = 38, p de Holm = 1,0.
+  (Corrección tras la auditoría, hallazgo H3: Holm ahora usa m = 12 nichos declarados; antes
+  usaba 7. Bet365 empate 5 % pasa de p_holm 0,031 a 0,069. La conclusión no cambia.)
   Bet365 visita 2 %: ROI +52 % [+0,8 %; +106 %] pero CLV +0,15 % [−2,5 %; +2,8 %] → ruido.
 
 ## Decisión

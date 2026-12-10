@@ -10,6 +10,34 @@
 
 ## Registro
 
+### 2026-12-10 — Sesión 1 (cont.): auditoría independiente de A2/A3 y A0
+**Auditoría `auditor-leakage` (fable).** Veredicto: sin fugas que cambien los números; reprodujo
+freq, Elo, CatBoost y Dixon-Coles exactamente y verificó que nada toca 2024+. Hallazgos y respuesta:
+- H1 (importante): el test del futuro falso con corte fijo no detectaba fugas de pocos días. →
+  `tests/test_no_leakage_strict.py`: truncado por fecha de decisión (12 fechas), control de poder
+  con un mutante, espía de `walk_forward`, Dixon-Coles con futuro aleatorio y guardas de prueba final.
+- H2 (importante): las cuotas pre de Football-Data se toman en la tarde, después de las 12:00 UTC.
+  → `pre_odds_disponible_desde` = decisión + 6 h (18:00 UTC, conservador), `decision_mkt_utc` y
+  `pre_odds_usable`; el modelo de mercado (H3) decide ahí, no a las 12:00. El snapshot "decision" en
+  vivo pasa a las 16:00 UTC. Hoy no afecta a ningún número (los baselines no usan mercado).
+- H3: Holm sobre 12 nichos, no 7 → corregido; conclusión igual.
+- H4: la pendiente FLB depende del método → reporto multiplicativo y Shin; con Shin no hay FLB
+  significativo en Pinnacle. **Corregí la conclusión de A3.**
+- H5: `block_bootstrap` ignoraba `stat` → corregido (no afectaba números).
+- H6: `dixon_coles_predict` sin guarda de prueba final → agregada.
+- H7: origen de los hiperparámetros. Los fijé a priori, sin mirar validación: K = 20 y multiplicador
+  de goles de eloratings.net, ventaja local 70, ξ = 0,0018 (valor de referencia de penaltyblog), ventana
+  de 3 años, CatBoost con valores genéricos, C = 10. Desde ahora cualquier ajuste pasa por una ficha.
+- H8: el pre-registro de 001/002 es débil (`market_study.py` se escribió después del commit de las
+  fichas, pero el commit no lo prueba). Regla nueva: commit de la ficha, luego código, luego correr,
+  en commits separados.
+- H9: inconsistencia backtest/vivo con la lista de equipos de la temporada → `compute_ratings`
+  acepta `season_teams` y hace inicialización perezosa de equipos no previstos.
+
+**A0.** Clave de The Odds API guardada como variable de entorno de usuario (no en el repo). Prueba
+real: **trae Pinnacle y Betfair Exchange** (`pinnacle`, `betfair_ex_eu`, además de `matchbook`), lo
+que resuelve el pendiente de 0.1. Costo real: 1 crédito por liga y mercado. Quedan 495.
+
 ### 2026-12-10 — Sesión 1: arranque del proyecto
 **Hecho**
 - Entorno: instalé `uv` 0.13, `git` 2.56 y GNU `make` 4.4 (no estaban). Repo `futbol-prediccion`
@@ -71,7 +99,8 @@
 | Elo + logit | 0,9923 | 0,2021 | −0,0223 [−0,0260, −0,0183] |
 | Frecuencias | 1,0750 | 0,2310 | −0,1075 |
 
-A3 en una línea por hipótesis: FLB presente incluso en el cierre de Pinnacle (pendiente 1,05
-[1,02, 1,08]) y más fuerte en promedio de mercado (1,09) · el cierre le gana al pre por 0,0027 de
+A3 en una línea por hipótesis: FLB con probabilidad multiplicativa en todas las casas (Pinnacle
+cierre 1,05), pero **con Shin desaparece en Pinnacle** (1,025 [0,995; 1,054]) y solo queda en el
+promedio de mercado (1,037 [1,006; 1,068]) · el cierre le gana al pre por 0,0027 de
 log-loss · el 1X2 derivado de AH + O/U empata con el 1X2 de Pinnacle en pre y es levemente peor al
 cierre · **ningún nicho de H4-b tiene CLV positivo tras Holm**.

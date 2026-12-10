@@ -1,8 +1,8 @@
-# Datos de terceros: nunca al repo público (regla 9 del plan)
+﻿# Datos de terceros: nunca al repo pÃºblico (regla 9 del plan)
 data/raw/
 data/interim/
 data/features/
-# Excepción: tablas de referencia propias
+# ExcepciÃ³n: tablas de referencia propias
 !data/reference/
 
 .venv/
@@ -15,5 +15,3 @@ __pycache__/
 catboost_info/
 node_modules/
 web/dist/
-
-catboost_info/
