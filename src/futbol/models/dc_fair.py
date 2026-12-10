@@ -107,11 +107,16 @@ def fit_dc(tr: pd.DataFrame, teams: list[str], promoted: set[str], cut: pd.Times
                    args=(hi, ai, tr["fthg"].to_numpy(float), tr["ftag"].to_numpy(float), w,
                          n, prior, lam),
                    bounds=[(None, None)] * (2 * n + 2) + [(-0.3, 0.3)])
+    if not res.success:  # auditoría 004, hallazgo 3: nunca devolver un ajuste fallido
+        raise RuntimeError(f"Dixon-Coles no convergió en {cut.date()}: {res.message}")
     return res.x
 
 
 def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
-            o: float, leagues: list[str] | None = None) -> pd.DataFrame:
+            o: float, leagues: list[str] | None = None,
+            season_teams: dict[tuple[str, int], set[str]] | None = None) -> pd.DataFrame:
+    """`season_teams[(liga, temporada)]`: fixture conocido antes de la temporada (obligatorio en
+    vivo, donde el archivo de la temporada en curso está incompleto)."""
     if seasons[1] > MAX_DEV_SEASON or base["season"].max() > MAX_DEV_SEASON:
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     out = []
@@ -121,6 +126,8 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
         L = L.copy()
         L["day"] = pd.to_datetime(L["date"]).dt.normalize()
         st = {s: sorted(set(t["home"]) | set(t["away"])) for s, t in L.groupby("season")}
+        if season_teams:
+            st.update({s: sorted(t) for (lg2, s), t in season_teams.items() if lg2 == lg})
         target = L[L["season"].between(*seasons)]
         played = L[L["fthg"].notna() & L["ftag"].notna()]
         for dec, rows in target.groupby("decision_utc", sort=True):

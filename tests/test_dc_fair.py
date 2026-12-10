@@ -59,3 +59,40 @@ def test_dc_fair_guards():
         D.load_base(2024)
     with pytest.raises(ValueError):
         D.predict(pd.DataFrame({"season": [2024]}), (2019, 2024), 0.0018, 2.0, 0.0)
+
+
+def _same_day_decisions(b, n=3):
+    """Fechas de decisión con algún partido jugado el mismo día de la decisión."""
+    day = pd.to_datetime(b["date"]).dt.normalize()
+    dd = b["decision_utc"].dt.tz_localize(None).dt.normalize()
+    return sorted(b.loc[(day == dd) & (b["season"] == 2019), "decision_utc"].unique())[:n]
+
+
+def test_dc_fair_same_day_leak_has_power():
+    """Fechas con partidos el día de la decisión (Bundesliga, viernes): el modelo real ignora el
+    resultado de ese día; un mutante que lo usa sí cambia (control de poder, auditoría 004)."""
+    b = D.load_base(2019)
+    b = b[(b["league"] == "D1") & (b["season"] >= 2016)].copy()
+    decs = _same_day_decisions(b)
+    assert decs, "Sin fechas con partido el mismo día"
+    rng = np.random.default_rng(1)
+    for dec in decs:
+        day = pd.Timestamp(dec).tz_localize(None).normalize()
+        sub = b[pd.to_datetime(b["date"]) <= day + pd.Timedelta(days=4)]
+        fake = sub.copy()
+        fut = pd.to_datetime(fake["date"]) >= day
+        fake.loc[fut, "fthg"] = rng.integers(0, 7, fut.sum())
+        fake.loc[fut, "ftag"] = rng.integers(0, 7, fut.sum())
+        ids = sub.loc[sub["decision_utc"] == dec, "match_id"]
+        real = D.predict(sub, (2019, 2019), 0.0018, 2.0, -0.15).set_index("match_id").loc[ids]
+        alt = D.predict(fake, (2019, 2019), 0.0018, 2.0, -0.15).set_index("match_id").loc[ids]
+        pd.testing.assert_frame_equal(real, alt)
+        # mutante: el "día" de los partidos de la decisión se adelanta un día (fuga simulada)
+        leak_real = sub.copy()
+        leak_fake = fake.copy()
+        for x in (leak_real, leak_fake):
+            m = (pd.to_datetime(x["date"]) == day)
+            x.loc[m, "date"] = (day - pd.Timedelta(days=1)).date()
+        a = D.predict(leak_real, (2019, 2019), 0.0018, 2.0, -0.15).set_index("match_id").loc[ids]
+        c = D.predict(leak_fake, (2019, 2019), 0.0018, 2.0, -0.15).set_index("match_id").loc[ids]
+        assert not np.allclose(a["p_h"], c["p_h"])
