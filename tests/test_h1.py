@@ -75,3 +75,45 @@ def test_h1_final_test_is_guarded(data):
     bad = data.assign(season=2024)
     with pytest.raises(ValueError):
         h1.run_filter(bad, h1.Params(), (2019, 2019))
+
+
+def test_h1_prepare_guard():
+    with pytest.raises(ValueError):
+        h1.prepare("tiros", 2024)
+
+
+def test_shot_coefficients_ignore_validation():
+    """Los coeficientes de la señal de tiros salen solo de 2005/06–2018/19."""
+    from futbol.config import INTERIM
+    m = pd.read_parquet(INTERIM / "matches.parquet",
+                        columns=["match_id", "season", "fthg", "ftag", "hs", "as_", "hst", "ast"])
+    a = h1.shot_coefficients(m)
+    fake = m.copy()
+    late = fake["season"] >= 2019
+    fake.loc[late, ["fthg", "ftag"]] = 0
+    fake.loc[late, ["hst", "ast"]] = 30
+    assert h1.shot_coefficients(fake) == a
+
+
+def test_h1_fit_window_ignores_later_seasons(data):
+    """El log-loss de ajuste no depende de nada posterior a 2018/19."""
+    p = h1.Params(w_x=0.5)
+    a = h1.fit_logloss(data[data["season"] <= 2018], p)
+    fake = data.copy()
+    late = fake["season"] >= 2019
+    fake.loc[late, ["fthg", "ftag"]] = 7
+    fake.loc[late, ["x_h", "x_a"]] = 0.0
+    assert h1.fit_logloss(fake, p) == a
+
+
+def test_h1_external_season_teams(data):
+    """En vivo la lista de equipos viene de fuera: un archivo parcial no recrea equipos como
+    ascendidos (auditoría B3)."""
+    p = h1.Params(w_x=0.5)
+    e0 = data[data["league"] == "E0"]
+    full = h1.run_filter(e0, p, (2019, 2019)).set_index("match_id")
+    first = e0.loc[e0["season"] == 2019, "decision_utc"].min()
+    partial = e0[(e0["season"] < 2019) | (e0["decision_utc"] == first)]
+    teams = {("E0", s): set(t["home"]) | set(t["away"]) for s, t in e0.groupby("season")}
+    got = h1.run_filter(partial, p, (2019, 2019), season_teams=teams).set_index("match_id")
+    pd.testing.assert_frame_equal(got, full.loc[got.index])

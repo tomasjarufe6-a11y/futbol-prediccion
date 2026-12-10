@@ -92,6 +92,8 @@ def shot_coefficients(m: pd.DataFrame) -> tuple[float, float]:
 
 def prepare(variant: str, max_season: int) -> pd.DataFrame:
     """Tabla para el filtro: base + señal x. Nunca incluye temporadas > max_season."""
+    if max_season > MAX_DEV_SEASON:
+        raise ValueError("La prueba final solo se evalúa con /prueba-final")
     if variant not in VARIANTS:
         raise ValueError(variant)
     base = pd.read_parquet(FEATURES / "base.parquet",
@@ -192,8 +194,14 @@ class LeagueFilter:
         self.lm, self.lv, self.l_day = m1[4:], np.diag(C)[4:].copy(), day
 
 
-def run_filter(df: pd.DataFrame, p: Params, pred_seasons: tuple[int, int]) -> pd.DataFrame:
-    """Filtra liga por liga y predice cada partido de `pred_seasons` en su fecha de decisión."""
+def run_filter(df: pd.DataFrame, p: Params, pred_seasons: tuple[int, int],
+               season_teams: dict[tuple[str, int], set[str]] | None = None) -> pd.DataFrame:
+    """Filtra liga por liga y predice cada partido de `pred_seasons` en su fecha de decisión.
+
+    `season_teams[(liga, temporada)]`: lista de equipos conocida antes de la temporada. En vivo
+    debe pasarse explícita (el archivo de la temporada en curso está incompleto); si falta, se
+    deriva de los partidos de `df` (válido en backtest, donde el fixture completo se conoce).
+    """
     if pred_seasons[1] > MAX_DEV_SEASON or df["season"].max() > MAX_DEV_SEASON:
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     out = []
@@ -205,6 +213,9 @@ def run_filter(df: pd.DataFrame, p: Params, pred_seasons: tuple[int, int]) -> pd
         hfa0 = np.log(first["fthg"].mean() / first["ftag"].mean())
         f = LeagueFilter(p, mu0, hfa0)
         f.season_teams = {s: set(t["home"]) | set(t["away"]) for s, t in L.groupby("season")}
+        if season_teams:
+            f.season_teams.update({s: t for (lg, s), t in season_teams.items()
+                                   if lg == L["league"].iloc[0]})
         days = L["day"].to_numpy()
         ptr = 0
         cols = [L[c].to_numpy() for c in ("home", "away", "fthg", "ftag", "x_h", "x_a",
