@@ -18,11 +18,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: odds-snapshot
+  cancel-in-progress: false
+
 jobs:
   snapshot:
     runs-on: ubuntu-latest
-    env:
-      DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -36,15 +38,17 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: uv run python -m futbol.live.odds_snapshot --mode ${{ steps.mode.outputs.mode }}
-      # Los snapshots crudos NO van al repo público (regla 9). Se guardan en un repo privado
-      # de datos (DATA_REPO, con token DATA_REPO_TOKEN). Pendiente de que Tomás lo cree.
+      # Los snapshots crudos NO van al repo público (regla 9): van al repo privado DATA_REPO
+      # con una deploy key (secret DATA_REPO_KEY) que solo tiene acceso a ese repo.
       - name: Guardar en repo privado de datos
-        if: env.DATA_REPO_TOKEN != ''
         env:
-          TOKEN: ${{ env.DATA_REPO_TOKEN }}
+          KEY: ${{ secrets.DATA_REPO_KEY }}
           DATA_REPO: ${{ vars.DATA_REPO }}
         run: |
-          git clone --depth 1 https://x-access-token:${TOKEN}@github.com/${DATA_REPO}.git store
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone --depth 1 git@github.com:${DATA_REPO}.git store
           mkdir -p store/odds_snapshots && cp -r data/raw/odds_snapshots/* store/odds_snapshots/
           cd store && git config user.name "odds-bot" && git config user.email "odds-bot@users.noreply.github.com"
-          git add -A && git commit -m "snapshot $(date -u +%FT%TZ)" && git push
+          git add -A && git commit -m "snapshot $(date -u +%FT%TZ)"
+          for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
