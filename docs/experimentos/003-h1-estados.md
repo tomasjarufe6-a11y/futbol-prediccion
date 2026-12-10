@@ -24,8 +24,8 @@ trata las fuerzas como casi estáticas dentro de su ventana y solo ve goles.
   - goles: verosimilitud de Poisson con peso `w_g`;
   - señal de ocasiones `x` (no entera): cuasi-verosimilitud de Poisson `w_x · (x·η − e^η)` sobre la
     misma log-tasa más un desplazamiento propio por liga.
-- **Actualización:** filtro gaussiano aproximado (un paso de Newton / Laplace sobre los cuatro
-  estados del partido), secuencial por fecha. Ningún partido actualiza el estado antes de su fecha.
+- **Actualización:** filtro gaussiano aproximado (un paso de Newton / Laplace sobre los
+  estados que intervienen: los cuatro de los equipos y los de la liga), secuencial por fecha. Ningún partido actualiza el estado antes de su fecha.
 - **Entre temporadas:** encogimiento `a ← φ·a`, `d ← φ·d` y varianza extra `v_temp`. Los ascendidos
   parten en un nivel común `(a₀, d₀)` estimado en el entrenamiento.
 - **Predicción:** `λ = exp(η + varianza/2)` y grilla de Dixon-Coles con ρ = −0,10 (el mismo valor
