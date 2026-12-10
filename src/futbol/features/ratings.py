@@ -55,13 +55,15 @@ class _LeagueState:
     pi_a: dict = field(default_factory=dict)
 
 
-def compute_ratings(df: pd.DataFrame, elo: EloParams = EloParams(),
-                    pi: PiParams = PiParams()) -> pd.DataFrame:
+def compute_ratings(df: pd.DataFrame, elo: EloParams | None = None,
+                    pi: PiParams | None = None) -> pd.DataFrame:
     """df: partidos con league, season, date, decision_utc, home, away, fthg, ftag.
 
     Devuelve por match_id los ratings vigentes en el instante de decisión y
     `disponible_desde` = fin del último día de partidos incorporado.
     """
+    elo = elo or EloParams()
+    pi = pi or PiParams()
     df = df.sort_values(["date", "match_id"]).reset_index(drop=True)
     df["date"] = pd.to_datetime(df["date"])
     dec_date = pd.to_datetime(df["decision_utc"]).dt.tz_localize(None).dt.normalize()

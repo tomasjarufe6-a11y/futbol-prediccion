@@ -15,3 +15,5 @@ __pycache__/
 catboost_info/
 node_modules/
 web/dist/
+
+catboost_info/

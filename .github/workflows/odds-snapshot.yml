@@ -1,0 +1,50 @@
+name: odds-snapshot
+
+# Presupuesto: ~460 de 500 créditos/mes del plan gratuito de The Odds API.
+#  decision (15 créditos): viernes y martes 12:00 UTC  -> ~9/mes  = ~135
+#  close    (5 créditos):  sáb y dom 11,13,15,17,19 UTC; lun–jue 18 UTC; vie 18 UTC
+#                          -> ~15/semana = ~65/mes = ~325
+on:
+  schedule:
+    - cron: "0 12 * * 2,5"            # decision
+    - cron: "0 11,13,15,17,19 * * 0,6" # close fin de semana
+    - cron: "0 18 * * 1-5"             # close entre semana
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "decision | close"
+        default: close
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    env:
+      DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Modo
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT;
+          elif [ "${{ github.event.schedule }}" = "0 12 * * 2,5" ]; then echo "mode=decision" >> $GITHUB_OUTPUT;
+          else echo "mode=close" >> $GITHUB_OUTPUT; fi
+      - name: Snapshot
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: uv run python -m futbol.live.odds_snapshot --mode ${{ steps.mode.outputs.mode }}
+      # Los snapshots crudos NO van al repo público (regla 9). Se guardan en un repo privado
+      # de datos (DATA_REPO, con token DATA_REPO_TOKEN). Pendiente de que Tomás lo cree.
+      - name: Guardar en repo privado de datos
+        if: env.DATA_REPO_TOKEN != ''
+        env:
+          TOKEN: ${{ env.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+        run: |
+          git clone --depth 1 https://x-access-token:${TOKEN}@github.com/${DATA_REPO}.git store
+          mkdir -p store/odds_snapshots && cp -r data/raw/odds_snapshots/* store/odds_snapshots/
+          cd store && git config user.name "odds-bot" && git config user.email "odds-bot@users.noreply.github.com"
+          git add -A && git commit -m "snapshot $(date -u +%FT%TZ)" && git push
