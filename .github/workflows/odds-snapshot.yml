@@ -45,7 +45,7 @@ jobs:
           KEY: ${{ secrets.DATA_REPO_KEY }}
           DATA_REPO: ${{ vars.DATA_REPO }}
         run: |
-          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           git clone --depth 1 git@github.com:${DATA_REPO}.git store
           mkdir -p store/odds_snapshots && cp -r data/raw/odds_snapshots/* store/odds_snapshots/
