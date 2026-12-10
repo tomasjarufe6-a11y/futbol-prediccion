@@ -85,24 +85,30 @@ encontró fuga.)
 | Robustez: t sobre 5 temporadas | t = −2,20 | 0,046 |
 
 Log-loss: H1-tiros 0,9882 · DC-justo 0,9906 · CatBoost + pi 0,9906 · Dixon-Coles 0,9918 · cierre 0,9706.
+Esperaba Δ ≈ −0,0015 y una mejora de DC-justo ≈ −0,002; salieron −0,00245 y −0,0012.
 
 **Secundarias** (sin corrección; dos de ellas, "con ascendido" de DC-justo − DC y DC-justo −
 CatBoost, no estaban declaradas en la ficha):
-- DC-justo − Dixon-Coles: −0,00118 [−0,00213; −0,00028] (con ascendido, −0,0046). Parte de esta
-  mejora puede venir del optimizador: según el auditor, en 20 fechas la verosimilitud propia es
-  igual o mejor que la de `penaltyblog`.
+- DC-justo − Dixon-Coles: −0,00118 [−0,00213; −0,00028] (con ascendido, −0,0046). DC-justo cambia
+  cuatro cosas a la vez (implementación propia, encogimiento, ξ ajustado y sin pseudo-equipo), así
+  que −0,0012 no mide el encogimiento. Parte puede venir del optimizador: según el auditor, en
+  20 fechas la verosimilitud propia es igual o mejor que la de `penaltyblog`.
 - H1-tiros − DC-justo con ascendido: −0,0082 [−0,0119; −0,0044].
 - H1-tiros − DC-justo sin ascendido: −0,0004 [−0,0020; +0,0013].
-- DC-justo − CatBoost + pi: −0,00003, empate.
+- DC-justo − CatBoost + pi: −0,00003 [−0,0028; +0,0028]. No se distinguen: el IC es ancho y no es
+  un empate demostrado.
 
 El 88 % de la ganancia de H1 sigue en los partidos con ascendido. La robustez por temporada pasa por
-poco: en 2020/21 el Δ es +0,0015.
+poco: en 2020/21, sin público, el Δ es +0,0015. Con las 5 temporadas como unidad p = 0,046 (gl = 4),
+y el test de signos (4 de 5 negativas) da 0,19: a ese nivel la evidencia es débil.
 
 **Hallazgo de la auditoría que cambia la lectura** (post hoc, exploratorio, gastó miradas a
 validación): DC-justo conserva dos desventajas frente a H1 que la grilla no cubría. Su ventana es
 fija de 3 años, mientras que H1 usa toda la historia desde 2005, y tiene un solo λ para ascendidos y
 establecidos, mientras que H1 da a los equipos nuevos una varianza propia. El auditor eligió
-variantes solo por su log-loss de ajuste en 2014/15–2018/19 y después las miró en validación:
+variantes solo por su log-loss de ajuste en 2014/15–2018/19 y cruzó 3 a validación (más una cuarta,
+ventana 5 + λ ascendidos 8, como robustez). Su código no está en el repo y los números no tienen
+comando ni reproducción independiente; la ficha 005 los reemplaza:
 
 | Baseline | Ajuste | Validación | H1-tiros − baseline [IC 95 %] | p |
 |---|---|---|---|---|
@@ -111,8 +117,13 @@ variantes solo por su log-loss de ajuste en 2014/15–2018/19 y después las mir
 | λ ascendidos = 8 | 0,97608 | 0,98908 | −0,00092 [−0,00240; +0,00063] | 0,12 |
 | ventana 8 años + λ ascendidos = 8 | 0,97543 | 0,98838 | −0,00023 [−0,00172; +0,00134] | 0,39 |
 
-Con las dos mejoras, **un Dixon-Coles bien ajustado empata con H1-tiros**. Además H1-goles −
-DC-justo = +0,00085 [−0,0014; +0,0031]: el motor de H1 sin tiros no le gana ni a DC-justo.
+Con las dos mejoras, **H1-tiros deja de distinguirse de ese Dixon-Coles**
+(Δ = −0,0002 [−0,0017; +0,0013]). No es una prueba de equivalencia: el IC admite una ventaja de H1
+de hasta 0,0017. Contra la ventana sola, H1 aún pasaría el criterio unilateral (p = 0,044), aunque
+su IC 95 % incluye el cero. H1-goles − DC-justo = +0,00085 [−0,0014; +0,0031]: el motor sin tiros no
+se distingue de DC-justo y queda ≈ 0,003 por encima de la variante con las dos mejoras (resta de
+medias, sin IC). Lo que H1 hacía bien era la historia larga y el prior propio de los ascendidos, no
+el filtro.
 
 **Correcciones de código tras la auditoría:**
 - `fit_dc` lanza un error si L-BFGS no converge; en esta corrida nunca falló, pero el riesgo existía
@@ -126,19 +137,38 @@ Constantes no declaradas en la ficha: cotas de ρ ±0,3, arranque y tolerancias 
 
 ## Decisión
 - El criterio pre-registrado **se cumple formalmente**: Δ < 0 con p = 0,002 y Δ RPS < 0.
-- Pero el resultado **no permite decir "H1 le gana a un Dixon-Coles bien ajustado"**, porque una
-  variante de Dixon-Coles elegida solo con datos de ajuste empata. La frase pública de la ficha 003
-  cambia a: *"En validación, un modelo bayesiano que acumula goles y tiros al arco le gana a mi
-  Dixon-Coles de referencia, pero la ventaja está casi toda en los recién ascendidos y desaparece
-  frente a un Dixon-Coles con ventana larga y encogimiento propio para ascendidos. Lo que sí aporta
-  de forma consistente es la señal de tiros (≈ −0,0015 a −0,0019 de log-loss dentro del mismo
-  modelo)."*
-- **DC-justo no pasa a ser la vara de Bronce.** Abro la ficha 005: un Dixon-Coles con la ventana y
-  el λ de ascendidos dentro de la grilla, elegido en 2014/15–2018/19. Como el auditor ya miró esas
-  variantes en validación, su comparación con H1 **no es ciega**: sirve para fijar un baseline más
-  fuerte y conservador, no como confirmación. La confirmación de cualquier ventaja de H1 solo puede
-  venir de la prueba final (una vez, en A6) o del vivo.
-- **Siguiente paso de modelado:** llevar la señal de tiros también a Dixon-Coles (por ejemplo, goles
-  y tiros como observaciones ponderadas). Va con su propia ficha, después de la 005.
+- **Me desvío de la decisión pre-registrada** en dos puntos, ambos en contra de mi hipótesis: no
+  mantengo la frase de la ficha 003 y DC-justo no pasa a ser la vara de Bronce. El motivo es un
+  análisis exploratorio, así que es una cautela, no un resultado. Hasta cerrar la ficha 005 reporto
+  contra el Dixon-Coles de referencia y contra DC-justo.
+- **Frase pública** (reemplaza a la de la ficha 003): *"En validación (2019/20–2023/24, cinco ligas;
+  no es la prueba final), un modelo bayesiano que acumula goles y tiros al arco le gana a mi
+  Dixon-Coles de referencia (Δ log-loss = −0,0036 [−0,0055; −0,0018]) y a una versión con
+  hiperparámetros ajustados y encogimiento (−0,0025 [−0,0039; −0,0008]). El 88 % de esa ventaja
+  está en los partidos con un recién ascendido. En un análisis exploratorio posterior, frente a un
+  Dixon-Coles con ventana de 8 años y encogimiento propio para ascendidos, la diferencia deja de
+  distinguirse de cero (−0,0002 [−0,0017; +0,0013]): no puedo afirmar que le gane a un Dixon-Coles
+  bien ajustado, ni que empaten. Dentro de mi modelo, añadir los tiros mejora el log-loss entre
+  0,0014 y 0,0019 (también exploratorio). Contra CatBoost + pi no es concluyente y queda 1,8 % por
+  debajo del cierre."*
+- **Ficha 005:** fija el baseline con la ventana y el λ de ascendidos dentro de una grilla elegida en
+  2014/15–2018/19. **No es ciega** (el auditor ya miró esas variantes) y no tiene criterio sobre H1:
+  su único rol es congelar un baseline más fuerte. Su diseño pasa por revisión antes del código. La
+  confirmación de cualquier ventaja de H1 solo puede venir de la prueba final (una vez, en A6) o del
+  vivo. Con ≈ 3.500 partidos, la prueba final solo detecta con potencia del 80 % diferencias de
+  ≈ 0,003.
+- **Hipótesis para después de la 005:** llevar la señal de tiros a Dixon-Coles. Es una hipótesis: el
+  aporte de los tiros solo se midió dentro de H1.
 
 ## Revisión estadística
+`revisor-estadistico` (2026-12-10): **acepta con reservas**. El análisis pre-registrado está bien y
+comparte no reclamar la victoria. Las reservas eran:
+- la frase pública afirmaba como hechos dos resultados exploratorios ("desaparece", "aporta de forma
+  consistente");
+- "empata" no estaba demostrado (no rechazar no es equivalencia);
+- la tabla post hoc no tiene código en el repo;
+- faltaba declarar la desviación de la decisión pre-registrada.
+
+Todo queda corregido arriba. Sus recomendaciones de diseño para la ficha 005 (grilla factorial con
+DC-justo y la variante del auditor dentro, un solo candidato a validación, parámetros commiteados
+antes de validar, cierre explícito del baseline, umbral unificado a IC 95 %) se aplican en esa ficha.

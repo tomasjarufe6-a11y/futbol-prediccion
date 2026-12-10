@@ -59,12 +59,17 @@ Hiperparámetros de DC-justo (grilla en 2014/15–2018/19): {'xi': 0.0018, 'lam'
 | bloques liga × temporada         | 8954 |          25 | -0.00245 | [-0.00407, -0.00082] |        0.00200 |
 | t sobre Δ por temporada (gl = 4) | 8954 |           5 | -0.00249 | t = -2.20            |        0.04642 |
 
-## Secundarias (sin corrección por multiplicidad)
+## Secundarias declaradas (sin corrección por multiplicidad)
+
+| comparación                                 |    n |   n_bloques |    delta | ic                   |   p_unilateral |
+|:--------------------------------------------|-----:|------------:|---------:|:---------------------|---------------:|
+| log-loss DC-justo − Dixon-Coles             | 8954 |         299 | -0.00118 | [-0.00213, -0.00028] |        0.00600 |
+| log-loss H1-tiros − DC-justo, con ascendido | 2357 |         266 | -0.00823 | [-0.01189, -0.00439] |        0.00050 |
+| log-loss H1-tiros − DC-justo, sin ascendido | 6597 |         292 | -0.00039 | [-0.00199, +0.00126] |        0.32634 |
+
+## No declaradas en la ficha (exploratorias)
 
 | comparación                                    |    n |   n_bloques |    delta | ic                   |   p_unilateral |
 |:-----------------------------------------------|-----:|------------:|---------:|:---------------------|---------------:|
-| log-loss DC-justo − Dixon-Coles                | 8954 |         299 | -0.00118 | [-0.00213, -0.00028] |        0.00600 |
 | log-loss DC-justo − Dixon-Coles, con ascendido | 2357 |         266 | -0.00463 | [-0.00769, -0.00135] |        0.00250 |
-| log-loss H1-tiros − DC-justo, con ascendido    | 2357 |         266 | -0.00823 | [-0.01189, -0.00439] |        0.00050 |
-| log-loss H1-tiros − DC-justo, sin ascendido    | 6597 |         292 | -0.00039 | [-0.00199, +0.00126] |        0.32634 |
 | log-loss DC-justo − CatBoost + pi              | 8954 |         299 | -0.00003 | [-0.00282, +0.00281] |        0.48926 |
