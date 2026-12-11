@@ -77,7 +77,7 @@ def _negll(theta, hi, ai, gh, ga, w, n, prior, lam):
     ga_ = np.bincount(hi, wdeh, n) + np.bincount(ai, wdea, n)
     gd_ = -np.bincount(ai, wdeh, n) - np.bincount(hi, wdea, n)
     diff = theta[:2 * n] - prior
-    f = -(w * ll).sum() + lam * (diff ** 2).sum()
+    f = -(w * ll).sum() + (lam * diff ** 2).sum()
     grad = np.empty_like(theta)
     grad[:n] = -ga_
     grad[n:2 * n] = -gd_
@@ -88,8 +88,14 @@ def _negll(theta, hi, ai, gh, ga, w, n, prior, lam):
     return f, grad
 
 
+class FitFailed(RuntimeError):
+    """L-BFGS no convergió (ni con el reintento)."""
+
+
 def fit_dc(tr: pd.DataFrame, teams: list[str], promoted: set[str], cut: pd.Timestamp,
-           xi: float, lam: float, o: float, x0: np.ndarray | None = None) -> np.ndarray:
+           xi: float, lam: float, o: float, x0: np.ndarray | None = None,
+           m: float = 1.0) -> np.ndarray:
+    """λ_asc = λ·m para los recién ascendidos (ficha 005); m = 1 es DC-justo (ficha 004)."""
     idx = {t: i for i, t in enumerate(teams)}
     n = len(teams)
     hi = tr["home"].map(idx).to_numpy()
@@ -97,26 +103,36 @@ def fit_dc(tr: pd.DataFrame, teams: list[str], promoted: set[str], cut: pd.Times
     days = (cut - tr["day"]).dt.days.to_numpy()
     w = np.exp(-xi * days)
     prior = np.zeros(2 * n)
+    lamv = np.full(2 * n, float(lam))
     for t in promoted:
         if t in idx:
             prior[idx[t]] = o
             prior[n + idx[t]] = o
+            lamv[idx[t]] = lamv[n + idx[t]] = lam * m
     if x0 is None:
         x0 = np.r_[prior, np.log(1.35), 0.25, -0.05]
     res = minimize(_negll, x0, jac=True, method="L-BFGS-B",
                    args=(hi, ai, tr["fthg"].to_numpy(float), tr["ftag"].to_numpy(float), w,
-                         n, prior, lam),
+                         n, prior, lamv),
                    bounds=[(None, None)] * (2 * n + 2) + [(-0.3, 0.3)])
     if not res.success:  # auditoría 004, hallazgo 3: nunca devolver un ajuste fallido
-        raise RuntimeError(f"Dixon-Coles no convergió en {cut.date()}: {res.message}")
+        raise FitFailed(f"Dixon-Coles no convergió en {cut.date()}: {res.message}")
     return res.x
 
 
 def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
             o: float, leagues: list[str] | None = None,
-            season_teams: dict[tuple[str, int], set[str]] | None = None) -> pd.DataFrame:
+            season_teams: dict[tuple[str, int], set[str]] | None = None,
+            window_days: int | None = WINDOW_DAYS, m: float = 1.0,
+            on_fail: str = "raise") -> pd.DataFrame:
     """`season_teams[(liga, temporada)]`: fixture conocido antes de la temporada (obligatorio en
-    vivo, donde el archivo de la temporada en curso está incompleto)."""
+    vivo, donde el archivo de la temporada en curso está incompleto).
+
+    Ficha 005: `window_days=None` usa toda la historia; `m` multiplica λ de los ascendidos. Si un
+    ajuste no converge se reintenta una vez desde el último ajuste convergido de la liga; si vuelve
+    a fallar, `on_fail="raise"` lanza `FitFailed` (grilla) y `on_fail="fallback"` predice con ese
+    último ajuste convergido (equipos nuevos en su prior) y marca `fallback=True`.
+    """
     if seasons[1] > MAX_DEV_SEASON or base["season"].max() > MAX_DEV_SEASON:
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     out = []
@@ -130,24 +146,45 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
             st.update({s: sorted(t) for (lg2, s), t in season_teams.items() if lg2 == lg})
         target = L[L["season"].between(*seasons)]
         played = L[L["fthg"].notna() & L["ftag"].notna()]
+        last: tuple[dict[str, tuple[float, float]], np.ndarray] | None = None
         for dec, rows in target.groupby("decision_utc", sort=True):
             cut = dec.tz_localize(None).normalize()
             s = rows["season"].iloc[0]
-            tr = played[(played["day"] < cut) & (played["day"] >= cut - pd.Timedelta(
-                days=WINDOW_DAYS))]
+            win = played["day"] < cut
+            if window_days is not None:
+                win &= played["day"] >= cut - pd.Timedelta(days=window_days)
+            tr = played[win]
             cur = set(st[s])
             promoted = cur - set(st.get(s - 1, cur))
             teams = sorted(cur | set(tr["home"]) | set(tr["away"]))
-            th = fit_dc(tr, teams, promoted, cut, xi, lam, o)
             n = len(teams)
+            fb = False
+            try:
+                th = fit_dc(tr, teams, promoted, cut, xi, lam, o, m=m)
+            except FitFailed:
+                if last is None:
+                    raise
+                ad, glob = last
+                x0 = np.r_[[ad.get(t, (o, o) if t in promoted else (0.0, 0.0))[0] for t in teams],
+                           [ad.get(t, (o, o) if t in promoted else (0.0, 0.0))[1] for t in teams],
+                           glob]
+                try:
+                    th = fit_dc(tr, teams, promoted, cut, xi, lam, o, x0=x0, m=m)
+                except FitFailed:
+                    if on_fail != "fallback":
+                        raise
+                    th, fb = x0, True
+            if not fb:
+                last = ({t: (th[i], th[n + i]) for i, t in enumerate(teams)}, th[2 * n:].copy())
             idx = {t: i for i, t in enumerate(teams)}
             a, d = th[:n], th[n:2 * n]
             mu, hfa, rho = th[2 * n:]
             for mid, h, v in zip(rows["match_id"], rows["home"], rows["away"], strict=True):
                 lh = np.exp(mu + hfa + a[idx[h]] - d[idx[v]])
                 la = np.exp(mu + a[idx[v]] - d[idx[h]])
-                out.append((mid, *onextwo(lh, la, rho), lh, la))
-    return pd.DataFrame(out, columns=["match_id", "p_h", "p_d", "p_a", "lambda_h", "lambda_a"])
+                out.append((mid, *onextwo(lh, la, rho), lh, la, fb))
+    return pd.DataFrame(out, columns=["match_id", "p_h", "p_d", "p_a", "lambda_h", "lambda_a",
+                                      "fallback"])
 
 
 def load_base(max_season: int) -> pd.DataFrame:
