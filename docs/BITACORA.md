@@ -12,14 +12,51 @@
 - **Miradas a validación (2019/20–2023/24):** ficha 003 (H1-goles, H1-tiros), 004 (DC-justo y 4
   variantes post hoc del auditor) y 005 (DC-005, una sola configuración). La validación no es ciega
   para Dixon-Coles con ventana larga y λ de ascendidos, ni para la señal de tiros.
-- **Siguiente:** ficha 006, tiros en Dixon-Coles. Recomendaciones del revisor ya anotadas al final
-  de la 005:
-  - DC-005 + `w_x` como único hiperparámetro nuevo, ajustado en 2014/15–2018/19;
-  - compuerta en ajuste antes de cruzar a validación;
-  - `disponible_desde` de los tiros fijado antes de correr;
-  - IC en dos esquemas de dependencia y B = 10.000.
-
-  Después, A5 (jugadores). Pendientes: Understat, comisión de Betfair desde Chile, ClubElo.
+- **Siguiente (empezar aquí):** escribir la **ficha 006, tiros en Dixon-Coles**, siguiendo las
+  notas de diseño de abajo. Antes del código, pasar el diseño por `revisor-estadistico`; después,
+  commit y push de la ficha. Luego viene A5 (jugadores), que puede traer señal nueva de verdad: para
+  Bronce hace falta ganarle a DC-005 por ≈ 0,0035, y hoy H1-tiros está a −0,0002.
+  Pendientes sueltos:
+  - reintentar Understat (si vuelve, correr H1-xG y H1-xG-estado tal como dice la ficha 003, más
+    el control H1-tiros con calentamiento desde 2014/15);
+  - comisión de Betfair desde Chile;
+  - ClubElo.
+- **Notas de diseño para la ficha 006** (revisor, 2026-12-10):
+  - *Modelo:* anidado. DC-005 más un término de cuasi-Poisson de tiros con peso `w_x` sobre las
+    mismas log-tasas y un desplazamiento por liga estimado en cada ajuste. Con `w_x = 0` debe
+    reproducir DC-005 (control: 0,975229 ± 1e-5 en ajuste). La señal es la de la ficha 003,
+    congelada: c₁ = 0,275, c₂ = 0,0037. Sin ingeniería nueva.
+  - *Qué se ajusta:* solo `w_x`, en 2014/15–2018/19, con grilla declarada (p. ej.
+    {0; 0,125; 0,25; 0,5; 1; 2}) y una ronda de bordes. Los cinco hiperparámetros de DC-005
+    quedan fijos.
+  - *Regla 1:* fijar antes de correr el `disponible_desde` de los tiros (rezago de publicación de
+    Football-Data, ~2 veces por semana). Test de fuga con un mutante sobre los tiros, usando solo
+    temporadas ≤ 2018/19.
+  - *Compuerta en ajuste:* si gana `w_x = 0` o la mejora es menor que 0,0003, no se cruza a
+    validación y la ficha cierra como negativa.
+  - *Criterio (una sola prueba):* Δ log-loss DC-tiros − DC-005 con IC 95 % entero bajo cero, tanto en
+    bloques de fecha de decisión como en liga × temporada, y Δ RPS ≤ 0. B = 10.000. Tres frases
+    escritas de antemano que cierren con "la hipótesis salió de un análisis exploratorio en esta misma
+    validación".
+  - *Potencia:* calcularla antes de cruzar, con la dispersión del período de ajuste. El revisor
+    estima que el 80 % exige ≈ 0,0015, y lo esperado es −0,0014 a −0,0019, exploratorio. "No se
+    distingue" es un desenlace probable.
+  - *Contra el jardín de senderos:*
+    - un solo cruce a validación;
+    - comandos separados y JSON versionado en `reports/` con commit y push antes de predecir;
+    - SHA-256 de los artefactos;
+    - desempate ≥ 1e-5 y todas las constantes declaradas;
+    - si falla, no hay segunda versión sobre validación;
+    - si pasa, DC-tiros es candidato a "modelo puro", no baseline.
+  - *Fuera, cada una con su ficha:* prior asimétrico, olvido por escalón entre temporadas,
+    predicción exp(η + var/2), xG.
+- **Cómo trabajo** (lo aprendido en la sesión 2):
+  - ficha → revisión del diseño → commit y push → código → commit y push → correr → auditoría →
+    revisión, siempre en ese orden;
+  - ningún número a la bitácora ni a la web sin pasar por `auditor-leakage`;
+  - el auditor no corre variantes nuevas en validación sin ficha;
+  - comandos: `make help`. Fichas en `docs/experimentos/` (003–005 cerradas) e informes en
+    `reports/`.
 
 ## Registro
 
