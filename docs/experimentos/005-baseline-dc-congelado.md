@@ -4,7 +4,7 @@
   antes del commit (aceptado con reservas; sus cambios están incorporados). El commit y el push de
   esta ficha son la prueba.
 - Fase: A4 (cierre del baseline)
-- Estado: abierta
+- Estado: cerrada
 
 ## Rol y advertencia
 Esta ficha **no prueba H1**. Su único objetivo es fijar, con datos de ajuste, un Dixon-Coles de goles
@@ -167,7 +167,74 @@ cualquier predicción de validación):
   ventana larga, λ bajo y λ de ascendidos alto.
 
 
+**Validación** (`make dc005-predict` y `make dc005-eval` → `reports/dc005_validacion.md`;
+descriptivo y no ciego). n = 8.954, 299 bloques de fecha y 25 de liga × temporada; 0 partidos
+predichos con el ajuste de respaldo.
+
+| Modelo | Log-loss | RPS |
+|---|---|---|
+| H1-tiros | 0,98815 | 0,20101 |
+| **DC-005** | **0,98835** | **0,20118** |
+| DC-justo | 0,99061 | 0,20186 |
+| CatBoost + pi | 0,99064 | 0,20157 |
+| Dixon-Coles de referencia | 0,99178 | 0,20214 |
+| Mercado cierre | 0,97064 | 0,19555 |
+
+| Comparación | Δ log-loss [IC 95 %] | Δ RPS [IC 95 %] |
+|---|---|---|
+| DC-005 − DC-justo | −0,00225 [−0,00337; −0,00116] | −0,00068 [−0,00103; −0,00033] |
+| DC-005 − CatBoost + pi | −0,00229 [−0,00464; +0,00008] | −0,00039 [−0,00104; +0,00029] |
+| H1-tiros − DC-005 | −0,00020 [−0,00169; +0,00141] | −0,00017 [−0,00064; +0,00032] |
+
+**H1-tiros − DC-005:**
+- con bloques liga × temporada: [−0,00183; +0,00137]; t sobre las 5 temporadas = −0,24;
+- por temporada: −0,0010, +0,0027, +0,0011, −0,0012 y −0,0028;
+- con ascendido: −0,0026 [−0,0066; +0,0014]; sin ascendido: +0,0006 [−0,0010; +0,0024].
+
+Lo esperado era log-loss ≈ 0,9884 y Δ ≈ −0,0002, y salió exactamente eso.
+
+**Frase (regla pre-escrita):** "En validación, H1-tiros no se distingue del Dixon-Coles congelado
+(Δ = −0,0002 [−0,0017; +0,0014]); no es un empate demostrado. Las dimensiones de este baseline se
+eligieron mirando esta misma validación, lo que lo favorece; la confirmación queda para la prueba
+final."
+
+**Auditoría** (`auditor-leakage`): sin fuga y sin desviaciones de las reglas. Confirmó el orden con
+las horas del servidor de GitHub y reprodujo bit a bit los parámetros, las predicciones, DC-justo y
+el informe. Hallazgos menores, ya corregidos o declarados:
+1. Antes del congelado, `pytest` generó predicciones de 2019/20 con variantes no congeladas, en
+   `tests/test_dc_fair.py` y `tests/test_h1.py`. No calculaban log-loss, así que no hubo información
+   que pudiera influir. Por eso "antes de generar cualquier predicción de validación" no es literal:
+   lo literal es que ninguna métrica de validación se calculó antes. Los tests ahora predicen
+   2018/19.
+2. El reintento y el respaldo no se ejecutaron nunca (0 fallas). El auditor los forzó en ajuste y
+   funcionan. Un matiz: en el respaldo, un ascendido que ya jugó antes en la liga queda con su
+   estimación antigua, no con el prior. La redacción "los equipos nuevos quedan en su prior" vale
+   solo para los ausentes del último ajuste.
+3. El informe no mostraba el conteo de respaldo ni n y bloques; ahora sí.
+4. `predict` acepta `--workers`, que solo reparte procesos; reproducido bit a bit.
+5. La tolerancia de desempate (1e-6) es más fina que el ruido del optimizador (2e-6). No influye:
+   la ganadora gana por 8,3e-6.
+
+**DC-justo** queda identificado por el código desde `c2540d6`, que incluye el reintento. Sus
+predicciones de 2014–2023 no cambian.
+
+**SHA-256** de los artefactos congelados:
+- `preds_dc005.parquet`: 95a71cee47a1fd74f72351f534c7f38545d5926b6c93a76181f10b0656442987
+- `dc005_params.json`: b667cdc51f68c8c49659037504c29d1df808f8665ec2f42341278081d71e8414
+- `dc005_grid.csv`: 48debb93d40bc1d45cb8f7f1e3df956c2385cd8f80be7ae7d99ea3a9d09f63b2
+
 ## Decisión
+- **DC-005 es el baseline estadístico de referencia** en A5 y A6, tal como estaba pre-registrado. Su
+  identificación es el commit `4b085c6` más `reports/dc005_params.json`. No se toca más.
+- Corrijo A.9 del plan con la nueva definición de Bronce. Los cuatro baselines congelados son:
+  - Dixon-Coles de referencia (`baselines.py`);
+  - DC-justo (`dc_fair.py`, parámetros de la ficha 004, código desde `c2540d6`);
+  - DC-005;
+  - CatBoost + pi.
+- **Lectura:** lo que H1 hacía mejor que Dixon-Coles (usar historia larga y encoger fuerte a los
+  ascendidos) lo hace igual un Dixon-Coles bien ajustado. Lo único propio de H1 que queda como
+  candidato es la señal de tiros. Siguiente ficha: **tiros en Dixon-Coles**, que debe ganarle a
+  DC-005 en validación con un criterio pre-registrado.
 
 ## Revisión estadística
 Revisión del diseño (2026-12-10, antes del código): acepta con reservas. Bloqueante corregido:

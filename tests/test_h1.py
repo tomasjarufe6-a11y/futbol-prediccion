@@ -17,7 +17,7 @@ def data():
 
 
 def _decisions(df, n=6, seed=3):
-    decs = df.loc[df["season"] == 2019, "decision_utc"].sort_values().unique()
+    decs = df.loc[df["season"] == 2018, "decision_utc"].sort_values().unique()
     rng = np.random.default_rng(seed)
     return sorted(rng.choice(decs[1:], n, replace=False))
 
@@ -27,7 +27,7 @@ def test_h1_ignores_future_per_decision(data, variant_wx):
     """Inventar goles y tiros de todo partido con fecha >= día de decisión no cambia nada de lo
     que se predice en esa decisión."""
     p = h1.Params(w_x=variant_wx)
-    real = h1.run_filter(data, p, (2019, 2019)).set_index("match_id")
+    real = h1.run_filter(data, p, (2018, 2018)).set_index("match_id")
     rng = np.random.default_rng(0)
     for dec in _decisions(data):
         day = pd.Timestamp(dec).tz_localize(None).normalize()
@@ -37,7 +37,7 @@ def test_h1_ignores_future_per_decision(data, variant_wx):
         fake.loc[fut, "ftag"] = rng.integers(0, 6, fut.sum())
         fake.loc[fut, "x_h"] = rng.uniform(0, 4, fut.sum())
         fake.loc[fut, "x_a"] = rng.uniform(0, 4, fut.sum())
-        alt = h1.run_filter(fake, p, (2019, 2019)).set_index("match_id")
+        alt = h1.run_filter(fake, p, (2018, 2018)).set_index("match_id")
         ids = data.loc[data["decision_utc"] == dec, "match_id"]
         pd.testing.assert_frame_equal(real.loc[ids], alt.loc[ids])
 
@@ -54,15 +54,15 @@ def test_h1_truncation_has_power(data):
     m = leaky["match_id"].isin(ids)
     leaky.loc[m, "day"] = day - pd.Timedelta(days=1)
     leaky = leaky.sort_values(["day", "match_id"])
-    a = h1.run_filter(leaky, p, (2019, 2019)).set_index("match_id").loc[ids]
+    a = h1.run_filter(leaky, p, (2018, 2018)).set_index("match_id").loc[ids]
     fake = leaky.copy()
     fake.loc[m, ["fthg", "ftag"]] = 9
-    b = h1.run_filter(fake, p, (2019, 2019)).set_index("match_id").loc[ids]
+    b = h1.run_filter(fake, p, (2018, 2018)).set_index("match_id").loc[ids]
     assert not np.allclose(a["p_h"], b["p_h"])
 
 
 def test_h1_probabilities_valid(data):
-    pr = h1.run_filter(data, h1.Params(w_x=0.7), (2019, 2019))
+    pr = h1.run_filter(data, h1.Params(w_x=0.7), (2018, 2018))
     p = pr[["p_h", "p_d", "p_a"]].to_numpy()
     assert np.isfinite(p).all() and (p > 0).all()
     assert np.allclose(p.sum(axis=1), 1)
@@ -111,9 +111,9 @@ def test_h1_external_season_teams(data):
     ascendidos (auditoría B3)."""
     p = h1.Params(w_x=0.5)
     e0 = data[data["league"] == "E0"]
-    full = h1.run_filter(e0, p, (2019, 2019)).set_index("match_id")
-    first = e0.loc[e0["season"] == 2019, "decision_utc"].min()
-    partial = e0[(e0["season"] < 2019) | (e0["decision_utc"] == first)]
+    full = h1.run_filter(e0, p, (2018, 2018)).set_index("match_id")
+    first = e0.loc[e0["season"] == 2018, "decision_utc"].min()
+    partial = e0[(e0["season"] < 2018) | (e0["decision_utc"] == first)]
     teams = {("E0", s): set(t["home"]) | set(t["away"]) for s, t in e0.groupby("season")}
-    got = h1.run_filter(partial, p, (2019, 2019), season_teams=teams).set_index("match_id")
+    got = h1.run_filter(partial, p, (2018, 2018), season_teams=teams).set_index("match_id")
     pd.testing.assert_frame_equal(got, full.loc[got.index])

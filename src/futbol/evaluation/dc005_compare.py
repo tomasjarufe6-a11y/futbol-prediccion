@@ -9,10 +9,11 @@ from __future__ import annotations
 import json
 import sys
 
+import numpy as np
 import pandas as pd
 from scipy import stats
 
-from futbol.config import REPORTS
+from futbol.config import FEATURES, REPORTS
 from futbol.evaluation.h1_compare import paired
 from futbol.evaluation.h1_explore import promoted_info
 from futbol.evaluation.metrics import logloss_rows, rps_rows
@@ -71,8 +72,13 @@ def main() -> None:
     params = json.loads((REPORTS / "dc005_params.json").read_text("utf-8"))
     tab = pd.DataFrame([{"modelo": k, "log_loss": v.mean(), "rps": rps[k].mean()}
                         for k, v in ll.items()])
+    fb = pd.read_parquet(FEATURES / "preds_dc005.parquet").set_index("match_id")["fallback"]
+    n_fb = int(fb.reindex(base.index).sum())
     md = ["# Ficha 005: DC-005 en validación 2019/20–2023/24 (descriptivo, no ciego)", "",
           f"Parámetros congelados: `{json.dumps(params, ensure_ascii=False)}`", "",
+          f"n = {len(y)} partidos · {len(np.unique(blocks))} bloques de fecha de decisión · "
+          f"{len(np.unique(ls))} bloques liga × temporada · partidos predichos con el ajuste "
+          f"de respaldo por no convergencia: {n_fb}", "",
           tab.to_markdown(index=False, floatfmt=".5f"), "",
           "## Comparaciones", "", pd.DataFrame(rows).to_markdown(index=False, floatfmt=".5f"),
           "", "## H1-tiros − DC-005: esquemas de dependencia", "",
