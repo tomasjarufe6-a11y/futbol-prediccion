@@ -153,6 +153,19 @@ validación, lo que lo favorece; la confirmación queda para la prueba final."
 ---
 
 ## Resultado
+**Congelado** (2026-12-10, `make dc005-grid`, solo temporadas ≤ 2018/19, 51 min; antes de generar
+cualquier predicción de validación):
+- **Control:** DC-justo da 0,976847 (OK) y la variante del auditor 0,975427 (OK; confirma su
+  número).
+- **Grilla:** 432 combinaciones sin errores de convergencia. La primera elegida (ξ 0,0018, toda,
+  λ 0,5, m 16, o −0,15) caía en el borde de λ (mínimo) y de m (máximo). Hice la única ronda de
+  ampliación con λ = 0,25 y m = 32, cruzados con la grilla completa, y sobre la unión gana la misma.
+  Ya no queda en ningún borde.
+- **DC-005 = ξ 0,0018 · ventana toda · λ 0,5 · m 16 (λ de ascendidos = 8) · o −0,15.** Log-loss de
+  ajuste 0,975229 (n = 9.130). Archivos: `reports/dc005_params.json` y `reports/dc005_grid.csv`.
+- Las cinco mejores quedan a menos de 0,00004 entre sí: la elección es estable dentro de la zona de
+  ventana larga, λ bajo y λ de ascendidos alto.
+
 
 ## Decisión
 
