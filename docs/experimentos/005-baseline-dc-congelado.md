@@ -153,14 +153,16 @@ validación, lo que lo favorece; la confirmación queda para la prueba final."
 ---
 
 ## Resultado
-**Congelado** (2026-12-10, `make dc005-grid`, solo temporadas ≤ 2018/19, 51 min; antes de generar
-cualquier predicción de validación):
+**Congelado** (2026-12-10, `make dc005-grid`, solo temporadas ≤ 2018/19, 51 min; antes de calcular
+cualquier métrica de validación de DC-005; ver Auditoría, punto 1):
 - **Control:** DC-justo da 0,976847 (OK) y la variante del auditor 0,975427 (OK; confirma su
   número).
 - **Grilla:** 432 combinaciones sin errores de convergencia. La primera elegida (ξ 0,0018, toda,
   λ 0,5, m 16, o −0,15) caía en el borde de λ (mínimo) y de m (máximo). Hice la única ronda de
   ampliación con λ = 0,25 y m = 32, cruzados con la grilla completa, y sobre la unión gana la misma.
   Ya no queda en ningún borde.
+- La elegida usa la ventana "toda", que en ajuste difiere de 8 años en solo 0,00002. En validación y
+  en la prueba final esa ventana son 14–20 años, un régimen que la selección no evaluó.
 - **DC-005 = ξ 0,0018 · ventana toda · λ 0,5 · m 16 (λ de ascendidos = 8) · o −0,15.** Log-loss de
   ajuste 0,975229 (n = 9.130). Archivos: `reports/dc005_params.json` y `reports/dc005_grid.csv`.
 - Las cinco mejores quedan a menos de 0,00004 entre sí: la elección es estable dentro de la zona de
@@ -191,7 +193,11 @@ predichos con el ajuste de respaldo.
 - por temporada: −0,0010, +0,0027, +0,0011, −0,0012 y −0,0028;
 - con ascendido: −0,0026 [−0,0066; +0,0014]; sin ascendido: +0,0006 [−0,0010; +0,0024].
 
-Lo esperado era log-loss ≈ 0,9884 y Δ ≈ −0,0002, y salió exactamente eso.
+Lo esperado era ≈ 0,9884 y ≈ −0,0002; salió 0,98835 y −0,00020. No es una predicción confirmada:
+reproduce lo que el auditor ya había visto en la 004 con una variante vecina (0,98838; −0,00023).
+DC-005 − DC-justo excluye el cero, pero está sesgado a favor de DC-005 (no ciego): no lo cito como
+mejora demostrada. El +0,00008 de DC-005 − CatBoost depende de la semilla (error de Monte Carlo
+≈ ±0,00005 con B = 2.000).
 
 **Frase (regla pre-escrita):** "En validación, H1-tiros no se distingue del Dixon-Coles congelado
 (Δ = −0,0002 [−0,0017; +0,0014]); no es un empate demostrado. Las dimensiones de este baseline se
@@ -205,7 +211,8 @@ el informe. Hallazgos menores, ya corregidos o declarados:
    `tests/test_dc_fair.py` y `tests/test_h1.py`. No calculaban log-loss, así que no hubo información
    que pudiera influir. Por eso "antes de generar cualquier predicción de validación" no es literal:
    lo literal es que ninguna métrica de validación se calculó antes. Los tests ahora predicen
-   2018/19.
+   2018/19 (`test_dc_fair.py` y `test_h1.py`). `tests/test_no_leakage_strict.py` sigue prediciendo
+   2019/20 con el Dixon-Coles de referencia, un modelo ya congelado y sin métricas. Lo declaro así.
 2. El reintento y el respaldo no se ejecutaron nunca (0 fallas). El auditor los forzó en ajuste y
    funcionan. Un matiz: en el respaldo, un ascendido que ya jugó antes en la liga queda con su
    estimación antigua, no con el prior. La redacción "los equipos nuevos quedan en su prior" vale
@@ -213,7 +220,7 @@ el informe. Hallazgos menores, ya corregidos o declarados:
 3. El informe no mostraba el conteo de respaldo ni n y bloques; ahora sí.
 4. `predict` acepta `--workers`, que solo reparte procesos; reproducido bit a bit.
 5. La tolerancia de desempate (1e-6) es más fina que el ruido del optimizador (2e-6). No influye:
-   la ganadora gana por 8,3e-6.
+   la ganadora gana por 8,3e-6. En fichas futuras el desempate será ≥ 1e-5.
 
 **DC-justo** queda identificado por el código desde `c2540d6`, que incluye el reintento. Sus
 predicciones de 2014–2023 no cambian.
@@ -224,20 +231,42 @@ predicciones de 2014–2023 no cambian.
 - `dc005_grid.csv`: 48debb93d40bc1d45cb8f7f1e3df956c2385cd8f80be7ae7d99ea3a9d09f63b2
 
 ## Decisión
-- **DC-005 es el baseline estadístico de referencia** en A5 y A6, tal como estaba pre-registrado. Su
-  identificación es el commit `4b085c6` más `reports/dc005_params.json`. No se toca más.
-- Corrijo A.9 del plan con la nueva definición de Bronce. Los cuatro baselines congelados son:
-  - Dixon-Coles de referencia (`baselines.py`);
-  - DC-justo (`dc_fair.py`, parámetros de la ficha 004, código desde `c2540d6`);
-  - DC-005;
-  - CatBoost + pi.
-- **Lectura:** lo que H1 hacía mejor que Dixon-Coles (usar historia larga y encoger fuerte a los
-  ascendidos) lo hace igual un Dixon-Coles bien ajustado. Lo único propio de H1 que queda como
-  candidato es la señal de tiros. Siguiente ficha: **tiros en Dixon-Coles**, que debe ganarle a
-  DC-005 en validación con un criterio pre-registrado.
+- **DC-005 es el baseline estadístico de referencia** en A5 y A6, tal como estaba pre-registrado, y
+  no se toca más.
+- **Baselines congelados para Bronce.** "Congelado" quiere decir código e hiperparámetros fijos; los
+  parámetros del modelo se reestiman walk-forward. Código en el commit `abd85d9` (el de DC-005 es
+  idéntico al de `4b085c6` salvo un comentario). Para cada uno, el SHA-256 de sus predicciones de
+  2014/15–2023/24:
+
+  | Baseline | Función | Hiperparámetros | SHA-256 de las predicciones |
+  |---|---|---|---|
+  | Dixon-Coles de referencia | `baselines.dixon_coles_predict` | ξ 0,0018, ventana 3 años, `min_matches` 6 (en el código) | 30a58202…2de2cb2 |
+  | DC-justo | `dc_fair.predict` | `reports/dc_justo_params.json` (ξ 0,0018, λ 2, o −0,15; ventana 3, m 1) | d3dcf16f…9722870 |
+  | DC-005 | `dc005` (`dc_fair.predict`) | `reports/dc005_params.json` | 95a71cee…6442987 |
+  | CatBoost + pi | `baselines.catboost_pi_fit_predict` | en el código | 34ef0a68…9071768 |
+
+- Corregí A.9 del plan con la nueva definición de Bronce (anotado en la bitácora, regla 6).
+- **Lectura** (interpretación, no resultado): en esta muestra, un Dixon-Coles con historia larga y
+  encogimiento fuerte de los ascendidos no se distingue de H1-tiros. El IC admite hasta 0,0017 a
+  favor de H1 y hasta 0,0014 a favor de DC-005. Qué dimensión cierra la brecha viene del análisis
+  exploratorio de la 004, no de esta ficha. De lo propio de H1 priorizo la señal de tiros, con apoyo
+  exploratorio en esta misma validación; los puntos 2–5 de "lo que le falta" siguen sin probar.
+- **Siguiente ficha:** tiros en Dixon-Coles, con criterio pre-registrado contra DC-005. Esa validación
+  tampoco será ciega.
+- **Dato para tener presente:** Bronce exige ganarle a DC-005 por ≈ 0,0035, y hoy H1-tiros está a
+  −0,0002. Con los modelos actuales es casi inalcanzable.
 
 ## Revisión estadística
 Revisión del diseño (2026-12-10, antes del código): acepta con reservas. Bloqueante corregido:
 `data/features/` no se versiona, así que el congelado va a `reports/`. También cerré el desempate,
 los bordes, la no convergencia, el control, la redacción con su caso faltante, la regla de qué IC
 manda, el listado de desventajas, el detalle de Bronce y la potencia.
+
+Revisión final (2026-12-10): **acepta con reservas**. El resultado y la decisión siguen el
+pre-registro. Las reservas eran:
+- la "Lectura" afirmaba equivalencia ("lo hace igual");
+- atribuía causas que esta ficha no puede probar;
+- la identificación de los baselines de Bronce estaba incompleta;
+- A.9 no decía que el cambio se hizo después de ver validación.
+
+Todo queda corregido arriba y en el plan.
