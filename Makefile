@@ -2,7 +2,7 @@ PY := uv run python
 .DEFAULT_GOAL := help
 
 help: ## Lista los comandos
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
 
 setup: ## Instala dependencias
 	uv sync
@@ -40,6 +40,15 @@ dc-justo: ## Ficha 004: Dixon-Coles ajustado con encogimiento (grilla 2014/15-20
 dc-justo-eval: ## Ficha 004: H1-tiros vs DC-justo -> reports/dc_justo_validacion.md
 	$(PY) -m futbol.evaluation.dc_fair_compare
 
+dc005-grid: ## Ficha 005: grilla solo en 2014/15-2018/19 -> reports/dc005_params.json
+	$(PY) -m futbol.models.dc005 grid
+
+dc005-predict: ## Ficha 005: predicciones con los parametros congelados (lee solo el JSON)
+	$(PY) -m futbol.models.dc005 predict
+
+dc005-eval: ## Ficha 005: informe descriptivo -> reports/dc005_validacion.md
+	$(PY) -m futbol.evaluation.dc005_compare
+
 eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
 	$(PY) -m futbol.evaluation.run
 
@@ -55,4 +64,4 @@ test: ## Tests (incluye test_no_leakage)
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval eval market-study odds-snapshot test lint
+.PHONY: help setup data clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval dc005-grid dc005-predict dc005-eval eval market-study odds-snapshot test lint
