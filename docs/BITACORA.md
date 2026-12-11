@@ -4,19 +4,39 @@
 - **Repos:** código público `github.com/tomasjarufe6-a11y/futbol-prediccion`; snapshots crudos en
   el privado `tomasjarufe6-a11y/futbol-datos` (deploy key de escritura solo para ese repo, secret
   `DATA_REPO_KEY`; clave de cuotas en el secret `ODDS_API_KEY`).
-- **Fase:** A0–A3 hechas (A3 auditada; el post 1 de LinkedIn lo dejo para el final, con pruebas) ·
-  **A4 hecha con H1-tiros** (ficha 003; Understat en mantenimiento, ingesta y variantes xG
-  pendientes) · ficha 004 (Dixon-Coles justo) cerrada · ficha 005 por diseñar.
+- **Fase:** A0–A3 hechas (post 1 de LinkedIn al final, con pruebas) · **A4 hecha con H1-tiros**
+  (ficha 003; Understat en mantenimiento, ingesta y variantes xG pendientes) · fichas 004 y 005
+  cerradas: **DC-005 es el baseline congelado de referencia** · ficha 006 (tiros en Dixon-Coles)
+  por diseñar.
 - **Prueba final (2024/25, 2025/26):** miradas = **0**.
-- **Miradas a validación (2019/20–2023/24):** ficha 003 (H1-goles, H1-tiros), ficha 004 (DC-justo) y
-  4 variantes post hoc de Dixon-Coles corridas por el auditor en la 004. La validación ya no es ciega
-  para la ventana y el λ de ascendidos de Dixon-Coles.
-- **Siguiente:** ficha 005 (congelar el baseline Dixon-Coles: grilla con ventana y λ de ascendidos,
-  revisión del diseño antes del código) → tiros en Dixon-Coles (ficha nueva) → A5 (jugadores).
-  Pendientes: reintentar Understat, `disponible_desde` de los tiros (regla 1), comisión de Betfair
-  desde Chile, ClubElo.
+- **Miradas a validación (2019/20–2023/24):** ficha 003 (H1-goles, H1-tiros), 004 (DC-justo y 4
+  variantes post hoc del auditor) y 005 (DC-005, una sola configuración). La validación no es ciega
+  para Dixon-Coles con ventana larga y λ de ascendidos, ni para la señal de tiros.
+- **Siguiente:** ficha 006, tiros en Dixon-Coles. Recomendaciones del revisor ya anotadas al final
+  de la 005:
+  - DC-005 + `w_x` como único hiperparámetro nuevo, ajustado en 2014/15–2018/19;
+  - compuerta en ajuste antes de cruzar a validación;
+  - `disponible_desde` de los tiros fijado antes de correr;
+  - IC en dos esquemas de dependencia y B = 10.000.
+
+  Después, A5 (jugadores). Pendientes: Understat, comisión de Betfair desde Chile, ClubElo.
 
 ## Registro
+
+### 2026-12-10 — Sesión 2 (cont.): ficha 005, baseline congelado
+- **Ficha 005** (`47df175` → código `c2540d6` → parámetros `4b085c6` → resultado `abd85d9`,
+  `f277785`), con el diseño revisado antes del código. La grilla de 768 combinaciones, solo en
+  2014/15–2018/19, eligió DC-005: ventana toda, ξ 0,0018, λ 0,5, λ de ascendidos 8, o −0,15.
+- En validación (no ciega, descriptivo): DC-005 tiene 0,98835 de log-loss y H1-tiros − DC-005 =
+  −0,0002 [−0,0017; +0,0014], así que "no se distingue". Auditoría sin fuga; revisión aceptada con
+  reservas, ya corregidas.
+- **Corrección al plan (A.9, Bronce):** ganarle en una sola mirada a los cuatro baselines congelados
+  (Dixon-Coles de referencia, DC-justo, DC-005 y CatBoost + pi), con IC 95 % bajo cero en log-loss y
+  Δ RPS ≤ 0. Cambiado después de ver validación y antes de la prueba final. Potencia: ≈ 0,0035
+  contra DC-005; hoy H1 está a −0,0002.
+- Tests movidos para que no predigan temporadas de validación con variantes no congeladas.
+  `make help` ahora muestra los targets con dígitos.
+- Prueba final: sin miradas.
 
 ### 2026-12-10 — Sesión 2: A4 (H1) y baseline justo
 **Hecho**
