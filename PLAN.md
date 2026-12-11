@@ -316,7 +316,7 @@ Cada resultado se reporta por separado para la parte "con Pinnacle" (2024/25) y 
 
 | Nivel | Criterio (en prueba final + en vivo) |
 |---|---|
-| Bronce | Mi modelo "puro" (sin variables de mercado) supera a Dixon-Coles y a CatBoost+pi-ratings en log-loss y RPS, con IC que excluye el cero |
+| Bronce | Mi modelo "puro" (sin variables de mercado), declarado por nombre y commit antes de `/prueba-final`, supera en la **primera y única** mirada a **todos** los baselines congelados: Dixon-Coles de referencia, DC-justo (ficha 004), DC-005 (ficha 005) y CatBoost + pi. En cada caso, IC 95 % de Δ log-loss entero bajo cero (bootstrap de bloques de fecha de decisión, percentil, B = 2.000, semilla 0) y Δ RPS ≤ 0. Cambio del 2026-12-10 (ficha 005): antes eran dos baselines y se pedía el IC también en RPS. Potencia: con ≈ 3.500 partidos, el 80 % exige ≈ 0,0035 contra los Dixon-Coles y ≈ 0,006 contra CatBoost + pi; si no pasa, reporto los IC y no concluyo que no hay ventaja |
 | Plata | Queda a menos de 1 % del log-loss del cierre de referencia y mejora al mercado cuando se mezcla con él (`w > 0` significativo) |
 | Oro | CLV promedio > 0 con IC al 95 % que excluye el cero en ≥ 500 apuestas de papel en un nicho definido de antemano |
 | Platino | Lo anterior sostenido una temporada completa en vivo con registro sellado |

@@ -161,6 +161,7 @@ def predict_cmd(workers: int) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["grid", "predict"])
+    # --workers solo reparte el trabajo en procesos; no cambia ningún resultado (ficha 005).
     ap.add_argument("--workers", type=int, default=14)
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
