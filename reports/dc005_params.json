@@ -1,0 +1,20 @@
+{
+  "xi": 0.0018,
+  "window": null,
+  "lam": 0.5,
+  "m": 16.0,
+  "o": -0.15,
+  "logloss_ajuste": 0.9752293541038254,
+  "n_ajuste": 9130,
+  "control": "control DC-justo 0.976847 (OK); variante del auditor 0.975427 (OK)",
+  "ampliacion_de_bordes": {
+    "lam": [
+      0.25
+    ],
+    "m": [
+      32.0
+    ]
+  },
+  "sigue_en_borde": [],
+  "combinaciones_con_error": 0
+}
