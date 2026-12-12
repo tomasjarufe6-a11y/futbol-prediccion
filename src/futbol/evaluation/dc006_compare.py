@@ -34,6 +34,8 @@ def sentence(e, d_ci, l_ci, d_rps) -> str:
     below = dhi < 0 and lhi < 0
     above = dlo > 0 and llo > 0
     one = ((dhi < 0 or dlo > 0) != (lhi < 0 or llo > 0))
+    # Auditoría 006, H3: ambos excluyen el cero con signos opuestos (no previsto en la ficha).
+    opposite = (dhi < 0 and llo > 0) or (dlo > 0 and lhi < 0)
     if below and d_rps <= 0:
         s = f"En validación, agregar tiros a Dixon-Coles baja el log-loss ({main}; {side})."
     elif below:
@@ -41,6 +43,9 @@ def sentence(e, d_ci, l_ci, d_rps) -> str:
              f"no el RPS (Δ RPS = {d_rps:+.5f}); no cumple el criterio.")
     elif above:
         s = f"En validación, agregar tiros a Dixon-Coles empeora el log-loss ({main}; {side})."
+    elif opposite:
+        s = (f"En validación, los dos esquemas excluyen el cero con signos opuestos ({main}; "
+             f"{side}); no cumple el criterio y no se distingue de forma robusta.")
     elif one:
         which = "bloques de fecha" if (dhi < 0 or dlo > 0) else "liga × temporada"
         other = "liga × temporada" if which == "bloques de fecha" else "bloques de fecha"

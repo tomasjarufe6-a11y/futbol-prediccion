@@ -4,7 +4,7 @@
   antes del commit (acepta con reservas; sus cambios están incorporados). El commit y el push de esta
   ficha son la prueba.
 - Fase: A4 (extensión) → candidato a "modelo puro" para A6/A7
-- Estado: abierta
+- Estado: cerrada (no cumple el criterio)
 
 ## Contexto y advertencia
 En la ficha 003, dentro de H1, la señal de tiros aportó −0,0014 a −0,0019 de log-loss con
@@ -196,7 +196,92 @@ cualquier predicción de validación de DC-tiros):
   - `dc006_params.json`: 882bc10f9bdd6e711be8c40d4a9d9152a95da1ac3b1152f27b9f93216b601dd6
   - `dc006_grid.csv`: 5ab6d753367d0dd5a14f9b4f4ed61b803b98b49555f10b6a05ac364ba55b842e
 
+**Validación** (2026-12-12, un solo cruce: `make dc006-predict` y `make dc006-eval` →
+`reports/dc006_validacion.md`). n = 8.954, 299 bloques de fecha y 25 de liga × temporada,
+B = 10.000, semilla 0; 0 partidos con ajuste de respaldo.
+
+| Modelo | Log-loss | RPS |
+|---|---|---|
+| **DC-tiros** | **0,98782** | **0,20102** |
+| H1-tiros | 0,98815 | 0,20101 |
+| DC-005 | 0,98835 | 0,20118 |
+| Mercado cierre | 0,97064 | 0,19555 |
+
+**Criterio** (DC-tiros − DC-005):
+- Δ log-loss, bloques de fecha (manda): −0,00054 [−0,00106; −0,00001].
+- Δ log-loss, liga × temporada: [−0,00110; +0,00002].
+- Δ RPS: −0,00016 [−0,00032; −0,00000].
+
+**No cumple el criterio**, porque el IC excluye el cero en un solo esquema.
+
+**Frase (regla pre-escrita, semilla 0).** El informe imprime 4 decimales ("−0,0000"); aquí
+transcribo la misma frase con 5: "En validación, el IC de bloques de fecha excluye el cero
+y el de liga × temporada no (Δ = −0,00054 [−0,00106; −0,00001]; liga × temporada:
+[−0,00110; +0,00002]); no cumple el criterio y no se distingue de forma robusta. La hipótesis salió
+de un análisis exploratorio en esta misma validación."
+
+**Fragilidad de la frase** (auditoría, diagnóstico con 200 semillas sobre las predicciones
+congeladas; no cambia el informe):
+- el extremo superior por fecha tiene una media de +0,0000009 y una DE de Monte Carlo de 0,0000075;
+- queda bajo cero en el 45,5 % de las semillas (frase 4) y sobre cero en el 54,5 % (frase 5,
+  "no se distingue");
+- con B = 400.000 da +0,0000014;
+- con liga × temporada, el extremo superior es > 0 en las 200 semillas (media +0,0000244, mínimo
+  +0,0000038).
+
+Este diagnóstico es posterior al cruce y no estaba pre-registrado.
+
+La elección entre las frases 4 y 5 no es estable; lo estable es que **no cumple** (ninguna semilla
+da "cumple"). Cito los IC con 5 decimales, porque con 4 el extremo se lee "−0,0000".
+
+**Secundarios (descriptivos, no cambian la frase):**
+- Δ por temporada: −0,0005, −0,0008, −0,0007, −0,0015 y +0,0008 (2023/24 con signo contrario).
+- Con ascendido: −0,0013 [−0,0024; −0,0002], n = 2.357. Sin ascendido: −0,0003
+  [−0,0009; +0,0004], n = 6.597. La estimación es mayor con ascendido, pero la diferencia entre los
+  dos grupos no se distingue del cero (≈ −0,0010, SE ≈ 0,0007). Además es la misma muestra de la
+  003, así que no es una réplica.
+- DC-tiros − H1-tiros: −0,0003 [−0,0019; +0,0011].
+
+**Lectura frente a lo esperado:**
+- Esperaba −0,0014 a −0,0019 en validación y salió −0,0005, del tamaño de la mejora en ajuste
+  (0,0004) y bajo el MDE anotado antes de cruzar (≈ 0,0009).
+- El aporte exploratorio de los tiros en la 003 (dentro de H1) no se traslada entero a Dixon-Coles.
+
+**Auditoría** (`auditor-leakage`, 2026-12-12): **sin fuga**.
+- Orden confirmado con el reflog del remoto y `gh api`: ficha → código → parámetros → predicción.
+- Mutantes propios con los parámetros reales (3 ligas, 6 decisiones de martes y viernes): los tiros
+  con D + 3 > decisión dan Δp = 0 exacto, y el control de poder cambia p.
+- Selección solo con ≤ 2018/19; nada toca 2024/25+; mismos partidos que DC-005.
+- Gradiente de `_negll_x` verificado; con w_x = 0 el camino es idéntico.
+- I1 reproducida bit a bit.
+
+Hallazgos menores:
+- H1: la frase depende de la semilla (arriba).
+- H2: 4 decimales en la frase impresa; cito 5.
+- H3: `sentence` no cubría el caso de IC con signos opuestos. Lo corregí con un test y el informe
+  regenerado es idéntico. Es un cambio de código posterior al cruce, solo de redacción: agrega una
+  sexta frase no pre-registrada, inalcanzable con estos datos. No toca ni el modelo ni la
+  selección, así que no corresponde repetir la selección.
+- H4: `dc006-predict` acepta `--workers`, que solo reparte procesos, y `dc006-eval` no verifica el
+  SHA del JSON. Lo cubrió la reproducción.
+- H5: es previo a la 006. El recorte de τ en `_negll` hace que el gradiente no sea exacto cuando
+  τ ≤ 0 lejos del óptimo.
+
+**SHA-256** `preds_dc006.parquet`: 52a0ad546aabfc01adc94072e759f47dc8ba435cc8668f09dd42eb0ebfaf2bfc
+
 ## Decisión
+- **Resultado negativo, tal como estaba pre-registrado:** DC-tiros no se distingue de DC-005 de
+  forma robusta. DC-005 sigue como baseline y DC-tiros **no** pasa a ser candidato a modelo puro.
+- **No hay segunda versión sobre esta validación.** No van otro rezago, `w_x` por liga, `o_x`
+  compartido ni ningún retoque.
+- La `disponible_desde` de los tiros queda declarada en `feature_availability` (D + 3; (verificar)
+  en vivo). Esto cierra el incumplimiento abierto de la 003.
+- **Lectura** (interpretación, no resultado): la estimación puntual es −0,0005, parecida a la de
+  ajuste (0,0004), pero esta muestra, no ciega y con sesgo a favor, no la distingue del cero. No
+  afirmo que los tiros aporten.
+- El estado de DC-tiros **no** pasa a A6 por esta ficha. Usar tiros en el combinador exige una
+  ficha propia, que tampoco sería ciega en esta validación.
+- **Siguiente:** A5 (jugadores). Bronce sigue exigiendo ≈ 0,0035 contra DC-005.
 
 ## Revisión estadística
 Revisión del diseño (2026-12-12, antes del código): **acepta con reservas**. Bloqueantes incorporados:
@@ -214,3 +299,14 @@ Menores incorporados:
 - "Qué espero" justificado;
 - reintento con `o_h`, `o_v`;
 - B = 10.000 explícito.
+
+Revisión final (2026-12-12): **acepta con reservas**. La conclusión sigue la regla pre-registrada y
+la parte de arriba de la ficha no cambió después de `a1deda0`. Reservas, todas corregidas arriba:
+- los secundarios sugerían una réplica en ascendidos (es la misma muestra y la diferencia entre
+  subgrupos no se distingue);
+- la "Lectura" afirmaba que los tiros aportan;
+- el paso a A6 no estaba previsto si no se cumplía el criterio;
+- faltaba respaldar "ninguna semilla da cumple" y declarar que ese diagnóstico es posterior;
+- la frase está transcrita con 5 decimales;
+- H3 es una sexta frase no pre-registrada;
+- 2023/24 tiene signo contrario.
