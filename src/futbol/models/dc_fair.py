@@ -88,14 +88,45 @@ def _negll(theta, hi, ai, gh, ga, w, n, prior, lam):
     return f, grad
 
 
+def _negll_x(theta, hi, ai, gh, ga, w, n, prior, lam, xh, xa, ws, wx):
+    """Ficha 006: DC + w_x·cuasi-Poisson de tiros con desplazamientos o_h, o_v (últimos 2).
+
+    `ws` = w_t de los partidos con tiros disponibles y 0 en el resto. Los goles son idénticos a
+    `_negll`; con w_x = 0 no se usa esta función (anidamiento exacto con DC-005).
+    """
+    f, g = _negll(theta[:-2], hi, ai, gh, ga, w, n, prior, lam)
+    a, d = theta[:n], theta[n:2 * n]
+    mu, hfa = theta[2 * n], theta[2 * n + 1]
+    oh, ov = theta[-2], theta[-1]
+    eh = mu + hfa + a[hi] - d[ai] + oh
+    ea = mu + a[ai] - d[hi] + ov
+    lh, la = np.exp(eh), np.exp(ea)
+    f = f - wx * (ws * (xh * eh - lh + xa * ea - la)).sum()
+    sh, sa = wx * ws * (xh - lh), wx * ws * (xa - la)  # derivadas de −f respecto de eh, ea
+    grad = np.empty_like(theta)
+    grad[:-2] = g
+    grad[:n] -= np.bincount(hi, sh, n) + np.bincount(ai, sa, n)
+    grad[n:2 * n] += np.bincount(ai, sh, n) + np.bincount(hi, sa, n)
+    grad[2 * n] -= sh.sum() + sa.sum()
+    grad[2 * n + 1] -= sh.sum()
+    grad[-2] = -sh.sum()
+    grad[-1] = -sa.sum()
+    return f, grad
+
+
 class FitFailed(RuntimeError):
     """L-BFGS no convergió (ni con el reintento)."""
 
 
 def fit_dc(tr: pd.DataFrame, teams: list[str], promoted: set[str], cut: pd.Timestamp,
            xi: float, lam: float, o: float, x0: np.ndarray | None = None,
-           m: float = 1.0) -> np.ndarray:
-    """λ_asc = λ·m para los recién ascendidos (ficha 005); m = 1 es DC-justo (ficha 004)."""
+           m: float = 1.0, wx: float = 0.0, shots: tuple | None = None) -> np.ndarray:
+    """λ_asc = λ·m para los recién ascendidos (ficha 005); m = 1 es DC-justo (ficha 004).
+
+    Ficha 006: con `wx` > 0 y `shots = (x_h, x_a, usable)` alineados con `tr` y algún partido
+    usable, agrega el término de tiros y devuelve θ con 2 componentes más (o_h, o_v). Si no, es
+    exactamente el ajuste de antes (2n + 3 componentes).
+    """
     idx = {t: i for i, t in enumerate(teams)}
     n = len(teams)
     hi = tr["home"].map(idx).to_numpy()
@@ -109,12 +140,23 @@ def fit_dc(tr: pd.DataFrame, teams: list[str], promoted: set[str], cut: pd.Times
             prior[idx[t]] = o
             prior[n + idx[t]] = o
             lamv[idx[t]] = lamv[n + idx[t]] = lam * m
+    use_x = wx > 0 and shots is not None and bool(np.any(shots[2]))
     if x0 is None:
         x0 = np.r_[prior, np.log(1.35), 0.25, -0.05]
-    res = minimize(_negll, x0, jac=True, method="L-BFGS-B",
-                   args=(hi, ai, tr["fthg"].to_numpy(float), tr["ftag"].to_numpy(float), w,
-                         n, prior, lamv),
-                   bounds=[(None, None)] * (2 * n + 2) + [(-0.3, 0.3)])
+        if use_x:
+            x0 = np.r_[x0, 0.0, 0.0]
+    gh, ga = tr["fthg"].to_numpy(float), tr["ftag"].to_numpy(float)
+    bounds = [(None, None)] * (2 * n + 2) + [(-0.3, 0.3)]
+    if use_x:
+        usable = np.asarray(shots[2], bool)
+        xh = np.where(usable, np.asarray(shots[0], float), 0.0)
+        xa = np.where(usable, np.asarray(shots[1], float), 0.0)
+        res = minimize(_negll_x, x0, jac=True, method="L-BFGS-B",
+                       args=(hi, ai, gh, ga, w, n, prior, lamv, xh, xa, w * usable, wx),
+                       bounds=bounds + [(None, None)] * 2)
+    else:
+        res = minimize(_negll, x0, jac=True, method="L-BFGS-B",
+                       args=(hi, ai, gh, ga, w, n, prior, lamv), bounds=bounds)
     if not res.success:  # auditoría 004, hallazgo 3: nunca devolver un ajuste fallido
         raise FitFailed(f"Dixon-Coles no convergió en {cut.date()}: {res.message}")
     return res.x
@@ -124,7 +166,7 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
             o: float, leagues: list[str] | None = None,
             season_teams: dict[tuple[str, int], set[str]] | None = None,
             window_days: int | None = WINDOW_DAYS, m: float = 1.0,
-            on_fail: str = "raise") -> pd.DataFrame:
+            on_fail: str = "raise", wx: float = 0.0, shot_lag_days: int = 3) -> pd.DataFrame:
     """`season_teams[(liga, temporada)]`: fixture conocido antes de la temporada (obligatorio en
     vivo, donde el archivo de la temporada en curso está incompleto).
 
@@ -132,7 +174,13 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
     ajuste no converge se reintenta una vez desde el último ajuste convergido de la liga; si vuelve
     a fallar, `on_fail="raise"` lanza `FitFailed` (grilla) y `on_fail="fallback"` predice con ese
     último ajuste convergido (equipos nuevos en su prior) y marca `fallback=True`.
+
+    Ficha 006: con `wx` > 0, `base` debe traer `x_h`, `x_a`. Los tiros de un partido del día D
+    entran al ajuste de la decisión del día C solo si D + `shot_lag_days` ≤ C (regla 1) y no son
+    NaN; los goles siguen la regla de siempre (D < C).
     """
+    if wx > 0 and not {"x_h", "x_a"} <= set(base.columns):
+        raise ValueError("wx > 0 requiere las columnas x_h, x_a")
     if seasons[1] > MAX_DEV_SEASON or base["season"].max() > MAX_DEV_SEASON:
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     out = []
@@ -146,7 +194,7 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
             st.update({s: sorted(t) for (lg2, s), t in season_teams.items() if lg2 == lg})
         target = L[L["season"].between(*seasons)]
         played = L[L["fthg"].notna() & L["ftag"].notna()]
-        last: tuple[dict[str, tuple[float, float]], np.ndarray] | None = None
+        last: tuple[dict[str, tuple[float, float]], np.ndarray, np.ndarray] | None = None
         for dec, rows in target.groupby("decision_utc", sort=True):
             cut = dec.tz_localize(None).normalize()
             s = rows["season"].iloc[0]
@@ -158,27 +206,38 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
             promoted = cur - set(st.get(s - 1, cur))
             teams = sorted(cur | set(tr["home"]) | set(tr["away"]))
             n = len(teams)
+            shots = None
+            if wx > 0:
+                usable = ((tr["day"] + pd.Timedelta(days=shot_lag_days) <= cut)
+                          & tr["x_h"].notna() & tr["x_a"].notna()).to_numpy()
+                shots = (tr["x_h"].to_numpy(float), tr["x_a"].to_numpy(float), usable)
+            use_x = shots is not None and bool(shots[2].any())
             fb = False
             try:
-                th = fit_dc(tr, teams, promoted, cut, xi, lam, o, m=m)
+                th = fit_dc(tr, teams, promoted, cut, xi, lam, o, m=m, wx=wx, shots=shots)
             except FitFailed:
                 if last is None:
                     raise
-                ad, glob = last
+                ad, glob, ox = last
                 x0 = np.r_[[ad.get(t, (o, o) if t in promoted else (0.0, 0.0))[0] for t in teams],
                            [ad.get(t, (o, o) if t in promoted else (0.0, 0.0))[1] for t in teams],
                            glob]
+                if use_x:
+                    x0 = np.r_[x0, ox]
                 try:
-                    th = fit_dc(tr, teams, promoted, cut, xi, lam, o, x0=x0, m=m)
+                    th = fit_dc(tr, teams, promoted, cut, xi, lam, o, x0=x0, m=m, wx=wx,
+                                shots=shots)
                 except FitFailed:
                     if on_fail != "fallback":
                         raise
                     th, fb = x0, True
             if not fb:
-                last = ({t: (th[i], th[n + i]) for i, t in enumerate(teams)}, th[2 * n:].copy())
+                ox = th[2 * n + 3:].copy() if use_x else np.zeros(2)
+                last = ({t: (th[i], th[n + i]) for i, t in enumerate(teams)},
+                        th[2 * n:2 * n + 3].copy(), ox)
             idx = {t: i for i, t in enumerate(teams)}
             a, d = th[:n], th[n:2 * n]
-            mu, hfa, rho = th[2 * n:]
+            mu, hfa, rho = th[2 * n:2 * n + 3]
             for mid, h, v in zip(rows["match_id"], rows["home"], rows["away"], strict=True):
                 lh = np.exp(mu + hfa + a[idx[h]] - d[idx[v]])
                 la = np.exp(mu + a[idx[v]] - d[idx[h]])
