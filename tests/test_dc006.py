@@ -94,6 +94,8 @@ def test_sentence_cases():
     assert "de forma robusta" in sentence(-0.002, (-0.003, -0.001), (-0.004, 0.0005), -0.001)
     assert "de forma robusta" in sentence(0.002, (0.001, 0.003), (-0.001, 0.004), 0.001)
     assert "no se distingue" in sentence(-0.001, (-0.002, 0.001), (-0.003, 0.001), -0.001)
+    assert "signos opuestos" in sentence(0.0, (-0.002, -0.001), (0.001, 0.002), 0.0)
+    assert "no se distingue del" in sentence(-0.001, (-0.002, 0.0), (-0.003, 0.0), -0.001)
     for s in (a,):
         assert s.endswith("La hipótesis salió de un análisis exploratorio en esta misma "
                           "validación.")
