@@ -6,50 +6,29 @@
   `DATA_REPO_KEY`; clave de cuotas en el secret `ODDS_API_KEY`).
 - **Fase:** A0–A3 hechas (post 1 de LinkedIn al final, con pruebas) · **A4 hecha con H1-tiros**
   (ficha 003; Understat en mantenimiento, ingesta y variantes xG pendientes) · fichas 004 y 005
-  cerradas: **DC-005 es el baseline congelado de referencia** · ficha 006 (tiros en Dixon-Coles)
-  por diseñar.
+  cerradas: **DC-005 es el baseline congelado de referencia** · **ficha 006 (tiros en Dixon-Coles)
+  cerrada, negativa**: no cumple el criterio.
 - **Prueba final (2024/25, 2025/26):** miradas = **0**.
-- **Miradas a validación (2019/20–2023/24):** ficha 003 (H1-goles, H1-tiros), 004 (DC-justo y 4
-  variantes post hoc del auditor) y 005 (DC-005, una sola configuración). La validación no es ciega
-  para Dixon-Coles con ventana larga y λ de ascendidos, ni para la señal de tiros.
-- **Siguiente (empezar aquí):** escribir la **ficha 006, tiros en Dixon-Coles**, siguiendo las
-  notas de diseño de abajo. Antes del código, pasar el diseño por `revisor-estadistico`; después,
-  commit y push de la ficha. Luego viene A5 (jugadores), que puede traer señal nueva de verdad: para
-  Bronce hace falta ganarle a DC-005 por ≈ 0,0035, y hoy H1-tiros está a −0,0002.
+- **Miradas a validación (2019/20–2023/24):** fichas 003, 004, 005 y 006 (DC-tiros, un solo cruce).
+  La validación no es ciega para Dixon-Coles con ventana larga y λ de ascendidos, ni para la señal
+  de tiros.
+- **Siguiente (empezar aquí):** **A5 (jugadores)**. Primero verificar el dataset de Transfermarkt
+  (`dcaribou/transfermarkt-datasets`: licencia, alineaciones, cobertura 2014+) con `/nueva-fuente`.
+  Después, ficha 007 con su hipótesis, pasada por `revisor-estadistico` antes del código. Es la
+  primera señal que no se ha mirado en validación. Para Bronce hace falta ganarle a DC-005 por
+  ≈ 0,0035; hoy el mejor (DC-tiros) está a −0,0005.
   Pendientes sueltos:
   - reintentar Understat (si vuelve, correr H1-xG y H1-xG-estado tal como dice la ficha 003, más
     el control H1-tiros con calentamiento desde 2014/15);
   - comisión de Betfair desde Chile;
-  - ClubElo.
-- **Notas de diseño para la ficha 006** (revisor, 2026-12-10):
-  - *Modelo:* anidado. DC-005 más un término de cuasi-Poisson de tiros con peso `w_x` sobre las
-    mismas log-tasas y un desplazamiento por liga estimado en cada ajuste. Con `w_x = 0` debe
-    reproducir DC-005 (control: 0,975229 ± 1e-5 en ajuste). La señal es la de la ficha 003,
-    congelada: c₁ = 0,275, c₂ = 0,0037. Sin ingeniería nueva.
-  - *Qué se ajusta:* solo `w_x`, en 2014/15–2018/19, con grilla declarada (p. ej.
-    {0; 0,125; 0,25; 0,5; 1; 2}) y una ronda de bordes. Los cinco hiperparámetros de DC-005
-    quedan fijos.
-  - *Regla 1:* fijar antes de correr el `disponible_desde` de los tiros (rezago de publicación de
-    Football-Data, ~2 veces por semana). Test de fuga con un mutante sobre los tiros, usando solo
-    temporadas ≤ 2018/19.
-  - *Compuerta en ajuste:* si gana `w_x = 0` o la mejora es menor que 0,0003, no se cruza a
-    validación y la ficha cierra como negativa.
-  - *Criterio (una sola prueba):* Δ log-loss DC-tiros − DC-005 con IC 95 % entero bajo cero, tanto en
-    bloques de fecha de decisión como en liga × temporada, y Δ RPS ≤ 0. B = 10.000. Tres frases
-    escritas de antemano que cierren con "la hipótesis salió de un análisis exploratorio en esta misma
-    validación".
-  - *Potencia:* calcularla antes de cruzar, con la dispersión del período de ajuste. El revisor
-    estima que el 80 % exige ≈ 0,0015, y lo esperado es −0,0014 a −0,0019, exploratorio. "No se
-    distingue" es un desenlace probable.
-  - *Contra el jardín de senderos:*
-    - un solo cruce a validación;
-    - comandos separados y JSON versionado en `reports/` con commit y push antes de predecir;
-    - SHA-256 de los artefactos;
-    - desempate ≥ 1e-5 y todas las constantes declaradas;
-    - si falla, no hay segunda versión sobre validación;
-    - si pasa, DC-tiros es candidato a "modelo puro", no baseline.
-  - *Fuera, cada una con su ficha:* prior asimétrico, olvido por escalón entre temporadas,
-    predicción exp(η + var/2), xG.
+  - ClubElo;
+  - verificar en vivo el rezago real de los tiros de Football-Data (regla D + 3 de la 006);
+  - abrir Claude Code **dentro de `futbol-prediccion`**, para que carguen los subagentes del
+    proyecto. Esta sesión se abrió en `D:\MPRED` y los usé como agentes generales con la misma
+    definición y modelo.
+- **Fuera, cada una con su ficha** (de la 005 y la 006): prior asimétrico, olvido por escalón entre
+  temporadas, predicción exp(η + var/2), xG. Los tiros en el combinador (A6) también necesitan una
+  ficha propia.
 - **Cómo trabajo** (lo aprendido en la sesión 2):
   - ficha → revisión del diseño → commit y push → código → commit y push → correr → auditoría →
     revisión, siempre en ese orden;
@@ -59,6 +38,26 @@
     `reports/`.
 
 ## Registro
+
+### 2026-12-12 — Sesión 3: ficha 006 (tiros en Dixon-Coles), negativa
+- **Ficha 006**: diseño revisado (`a1deda0`) → código (`81ce9d6`) → parámetros (`b9d765a`) →
+  resultado (`96681f2`). Cada paso con push antes del siguiente.
+- **Diseño:** DC-005 más un término de tiros con peso `w_x` (señal congelada de la 003). Usé
+  desplazamientos `o_h` y `o_v` separados por localía, decididos antes de correr. Los tiros entran
+  con rezago de D + 3 días; queda declarado en `feature_availability`, lo que cierra el
+  incumplimiento abierto de la 003.
+- **Ajuste:** el control con `w_x` = 0 reproduce DC-005 exacto. Gana `w_x` = 0,25 con una mejora de
+  0,00040, así que la compuerta (0,0003) quedó abierta por poco. MDE 80 % ≈ 0,0009.
+- **Validación:** DC-tiros − DC-005 = −0,00054.
+  - IC con bloques de fecha: [−0,00106; −0,00001]. Con liga × temporada: [−0,00110; +0,00002].
+  - Δ RPS = −0,00016.
+  - **No cumple** (el IC excluye el cero en un solo esquema). La elección entre las frases 4 y 5
+    depende de la semilla (45 % / 55 %), pero "no cumple" no depende de ella.
+- **Auditoría** (`auditor-leakage`): sin fuga. Mutantes con los parámetros reales, I1 reproducida
+  bit a bit. **Revisión final:** acepta con reservas; la redacción quedó corregida.
+- **Decisión:** DC-005 sigue como baseline. DC-tiros no es candidato a modelo puro y no hay segunda
+  versión sobre esta validación.
+- Prueba final: sin miradas.
 
 ### 2026-12-10 — Sesión 2 (cont.): ficha 005, baseline congelado
 - **Ficha 005** (`47df175` → código `c2540d6` → parámetros `4b085c6` → resultado `abd85d9`,
