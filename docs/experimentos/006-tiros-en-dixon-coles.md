@@ -172,7 +172,29 @@ exp(η + var/2) · xG (cuando vuelva Understat).
 ---
 
 ## Resultado
-(Completar después, sin tocar lo de arriba.)
+**Congelado** (2026-12-12, `make dc006-grid`, solo temporadas ≤ 2018/19, 4 min; antes de generar
+cualquier predicción de validación de DC-tiros):
+- **Controles:** c₁ = 0,27506 y c₂ = 0,00369 (OK, redondean a lo de la 003). `w_x` = 0 da
+  0,975229, con una diferencia máxima por partido frente a `preds_dc005` de 0 (OK).
+- **Grilla** (log-loss de ajuste, n = 9.130, sin errores de convergencia):
+
+  | `w_x` | 0 | 0,125 | **0,25** | 0,5 | 1 | 2 |
+  |---|---|---|---|---|---|---|
+  | log-loss | 0,975229 | 0,974888 | **0,974829** | 0,975123 | 0,976218 | 0,978247 |
+
+- **DC-tiros = DC-005 + `w_x` 0,25**, rezago 3 días. No cae en borde, así que no hubo ampliación.
+- **Compuerta:** mejora frente a `w_x` = 0 de **0,00040** ≥ 0,0003. **Abierta, por poco.** La
+  mejora queda **bajo** el rango esperado en ajuste (0,0005–0,0015).
+- **Sensibilidad** (rezago 7 días, descriptiva): 0,974925, es decir, conserva el 76 % de la mejora.
+- **Cobertura de tiros:** completa salvo D1 2005/06 (sin tiros), I1 2005/06 (96 %) y tres
+  liga × temporada al 99,7 %.
+- **Potencia** (antes de cruzar): SE escalado a n = 8.954 de 0,00033 (bloques de fecha) y 0,00032
+  (liga × temporada). **MDE 80 % ≈ 0,0009, cota inferior.** Si el efecto real en validación fuera
+  del tamaño del de ajuste (≈ 0,0004), la potencia sería ≈ 25 %: "no se distingue" es lo más
+  probable. Un efecto como el exploratorio de la 003 (0,0014–0,0019) sí sería detectable.
+- **SHA-256:**
+  - `dc006_params.json`: 882bc10f9bdd6e711be8c40d4a9d9152a95da1ac3b1152f27b9f93216b601dd6
+  - `dc006_grid.csv`: 5ab6d753367d0dd5a14f9b4f4ed61b803b98b49555f10b6a05ac364ba55b842e
 
 ## Decisión
 
