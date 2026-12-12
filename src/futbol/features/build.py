@@ -62,6 +62,10 @@ feature_availability = {
     "p_*_pre_*": "cuotas pre tomadas viernes/martes en la tarde: pre_odds_disponible_desde "
                  "(18:00 UTC, conservador) > decision_utc. Solo para el modelo de mercado, que "
                  "decide en decision_mkt_utc",
+    "hs, hst, as_, ast (tiros)": "Football-Data actualiza ~2 veces por semana: los tiros de un "
+                                 "partido del día D están disponibles desde D + 3 días, 00:00 UTC "
+                                 "(ficha 006; (verificar) en vivo). Se usan solo si D + 3 <= día "
+                                 "de la decisión",
     "p_*_close_*": "PROHIBIDO como feature T−24 h; solo para medir y para el modelo 'cierre'",
 }
 
