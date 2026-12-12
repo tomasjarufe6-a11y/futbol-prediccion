@@ -1,0 +1,39 @@
+{
+  "w_x": 0.25,
+  "c1": 0.275058612755679,
+  "c2": 0.0036908325250151245,
+  "shot_lag_days": 3,
+  "dc005": {
+    "xi": 0.0018,
+    "window": null,
+    "lam": 0.5,
+    "m": 16.0,
+    "o": -0.15
+  },
+  "logloss_ajuste": 0.9748285826092258,
+  "logloss_ajuste_wx0": 0.9752293541038254,
+  "mejora_vs_wx0": 0.0004007714945996055,
+  "n_ajuste": 9130,
+  "control": "w_x = 0: 0.975229; máx |Δp| vs preds_dc005 = 0.00e+00 (OK)",
+  "ampliacion_de_bordes": [],
+  "sigue_en_borde": false,
+  "combinaciones_con_error": 0,
+  "compuerta_abierta": true,
+  "cobertura_tiros_incompleta_ajuste": {
+    "D1_2005": 0.0,
+    "F1_2005": 0.9974,
+    "F1_2016": 0.9974,
+    "I1_2005": 0.9632,
+    "I1_2012": 0.9974
+  },
+  "potencia": {
+    "se_escalado": {
+      "fecha": 0.0003292867119176569,
+      "liga_temporada": 0.0003229968217717559
+    },
+    "se_usado": 0.0003292867119176569,
+    "mde_80": 0.0009220027933694393,
+    "nota": "cota inferior (ver ficha)"
+  },
+  "sensibilidad_rezago_7": 0.9749250679113864
+}
