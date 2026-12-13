@@ -1,0 +1,212 @@
+{
+  "_fixture": "DATOS INVENTADOS para desarrollo",
+  "generated_utc": "2026-12-18T12:04:00Z",
+  "decision_utc": "2026-12-18T12:00:00Z",
+  "model_version": "fixture-0.0",
+  "commit": "0000000fixture",
+  "dry_run": true,
+  "matches": [
+    {
+      "match_id": "FX-E0-0",
+      "league": "E0",
+      "kickoff_utc": "2026-12-19T12:30:00.000Z",
+      "home": "Atlético Ficticio",
+      "away": "Real Muestra",
+      "p_model": {
+        "h": 0.25,
+        "d": 0.2921,
+        "a": 0.4579
+      },
+      "p_market": {
+        "h": 0.2355,
+        "d": 0.2834,
+        "a": 0.4811
+      },
+      "market_source": "FIXTURE (inventado)",
+      "fair_odds": {
+        "h": 4,
+        "d": 3.4235,
+        "a": 2.1839
+      },
+      "lambda_home": 1.4393,
+      "lambda_away": 0.9293,
+      "diff": {
+        "h": 0.0145,
+        "d": 0.0087,
+        "a": -0.0232
+      }
+    },
+    {
+      "match_id": "FX-E0-2",
+      "league": "E0",
+      "kickoff_utc": "2026-12-20T14:30:00.000Z",
+      "home": "Sporting Ejemplo de Prueba",
+      "away": "Unión Inventada",
+      "p_model": {
+        "h": 0.5508,
+        "d": 0.2755,
+        "a": 0.1737
+      },
+      "p_market": {
+        "h": 0.5425,
+        "d": 0.2769,
+        "a": 0.1807
+      },
+      "market_source": "FIXTURE (inventado)",
+      "fair_odds": {
+        "h": 1.8155,
+        "d": 3.6298,
+        "a": 5.7571
+      },
+      "lambda_home": 1.7801,
+      "lambda_away": 0.842,
+      "diff": {
+        "h": 0.0083,
+        "d": -0.0014,
+        "a": -0.007
+      }
+    },
+    {
+      "match_id": "FX-E0-4",
+      "league": "E0",
+      "kickoff_utc": "2026-12-21T16:30:00.000Z",
+      "home": "Deportivo Maqueta",
+      "away": "Club Borrador",
+      "p_model": {
+        "h": 0.3997,
+        "d": 0.2708,
+        "a": 0.3295
+      },
+      "p_market": null,
+      "market_source": null,
+      "fair_odds": {
+        "h": 2.5019,
+        "d": 3.6928,
+        "a": 3.0349
+      },
+      "lambda_home": 1.6377,
+      "lambda_away": 0.6539,
+      "diff": null
+    },
+    {
+      "match_id": "FX-SP1-0",
+      "league": "SP1",
+      "kickoff_utc": "2026-12-19T18:30:00.000Z",
+      "home": "Racing Simulado",
+      "away": "Olímpico Falso",
+      "p_model": {
+        "h": 0.5236,
+        "d": 0.2468,
+        "a": 0.2296
+      },
+      "p_market": {
+        "h": 0.5487,
+        "d": 0.255,
+        "a": 0.1963
+      },
+      "market_source": "FIXTURE (inventado)",
+      "fair_odds": {
+        "h": 1.9099,
+        "d": 4.0519,
+        "a": 4.3554
+      },
+      "lambda_home": 1.4157,
+      "lambda_away": 1.5232,
+      "diff": {
+        "h": -0.0251,
+        "d": -0.0082,
+        "a": 0.0333
+      }
+    },
+    {
+      "match_id": "FX-SP1-2",
+      "league": "SP1",
+      "kickoff_utc": "2026-12-20T12:30:00.000Z",
+      "home": "CD Hipotético",
+      "away": "Juventud Ensayo",
+      "p_model": {
+        "h": 0.5254,
+        "d": 0.2644,
+        "a": 0.2102
+      },
+      "p_market": {
+        "h": 0.5037,
+        "d": 0.2662,
+        "a": 0.2301
+      },
+      "market_source": "FIXTURE (inventado)",
+      "fair_odds": {
+        "h": 1.9033,
+        "d": 3.7821,
+        "a": 4.7574
+      },
+      "lambda_home": 1.2467,
+      "lambda_away": 0.9354,
+      "diff": {
+        "h": 0.0217,
+        "d": -0.0018,
+        "a": -0.0199
+      }
+    },
+    {
+      "match_id": "FX-D1-0",
+      "league": "D1",
+      "kickoff_utc": "2026-12-21T14:30:00.000Z",
+      "home": "FC Plantilla",
+      "away": "SV Provisorio",
+      "p_model": {
+        "h": 0.5849,
+        "d": 0.2332,
+        "a": 0.1819
+      },
+      "p_market": {
+        "h": 0.5813,
+        "d": 0.2349,
+        "a": 0.1838
+      },
+      "market_source": "FIXTURE (inventado)",
+      "fair_odds": {
+        "h": 1.7097,
+        "d": 4.2882,
+        "a": 5.4975
+      },
+      "lambda_home": 1.1538,
+      "lambda_away": 1.5373,
+      "diff": {
+        "h": 0.0036,
+        "d": -0.0017,
+        "a": -0.0019
+      }
+    },
+    {
+      "match_id": "FX-D1-2",
+      "league": "D1",
+      "kickoff_utc": "2026-12-19T16:30:00.000Z",
+      "home": "TSV Ejemplo",
+      "away": "Rot-Weiß Ficticio",
+      "p_model": {
+        "h": 0.4729,
+        "d": 0.2729,
+        "a": 0.2541
+      },
+      "p_market": {
+        "h": 0.506,
+        "d": 0.2567,
+        "a": 0.2373
+      },
+      "market_source": "FIXTURE (inventado)",
+      "fair_odds": {
+        "h": 2.1146,
+        "d": 3.6643,
+        "a": 3.9355
+      },
+      "lambda_home": 1.4728,
+      "lambda_away": 1.1088,
+      "diff": {
+        "h": -0.0331,
+        "d": 0.0162,
+        "a": 0.0168
+      }
+    }
+  ]
+}

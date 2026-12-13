@@ -1,0 +1,151 @@
+---
+import '@fontsource-variable/host-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { FOOTBALL, href, REPO } from '../lib/site';
+import { USING_FIXTURES } from '../lib/data';
+
+interface Props {
+  title: string;
+  description: string;
+  current?: string;
+}
+const { title, description, current = '' } = Astro.props;
+const fullTitle = current === '' ? title : `${title} · Predicción de fútbol`;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Tomás Jarufe" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e100f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
+    {USING_FIXTURES && <meta name="robots" content="noindex" />}
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col bg-bg text-ink antialiased">
+    <a href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-bg">
+      Saltar al contenido
+    </a>
+
+    {USING_FIXTURES && (
+      <div class="border-b border-warn bg-warn-soft text-warn" role="note">
+        <p class="wrap py-2 text-sm font-medium">
+          Modo de desarrollo: datos de prueba inventados (<code class="num">src/fixtures</code>). Nada de esta página es un resultado real.
+        </p>
+      </div>
+    )}
+
+    <header class="sticky top-0 z-40 border-b border-line bg-bg/92 backdrop-blur supports-[backdrop-filter]:bg-bg/80">
+      <div class="wrap flex h-16 items-center justify-between gap-4">
+        <a href={href()} class="group flex min-h-11 items-center gap-3" aria-label="Predicción de fútbol, portada">
+          <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true" class="shrink-0">
+            <rect x="0" y="0" width="14" height="12" rx="1" fill="var(--seg-1)" />
+            <rect x="16" y="0" width="7" height="12" rx="1" fill="var(--seg-2)" />
+            <rect x="25" y="0" width="5" height="12" rx="1" fill="var(--accent)" class="transition-transform duration-200 group-hover:-translate-y-0.5" />
+          </svg>
+          <span class="text-[0.95rem] font-medium tracking-tight">Predicción de fútbol</span>
+        </a>
+
+        <nav aria-label="Secciones" class="hidden xl:block">
+          <ul class="flex items-center gap-1 text-sm">
+            {FOOTBALL.map((p) => (
+              <li>
+                <a href={href(p.slug)}
+                  aria-current={current === p.slug ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex min-h-11 items-center rounded-sm px-2.5 transition-colors',
+                    current === p.slug ? 'text-ink font-medium underline decoration-accent decoration-2 underline-offset-[0.45em]' : 'text-muted hover:text-ink',
+                  ]}>{p.short}</a>
+              </li>
+            ))}
+            <li class="ml-2 border-l border-line pl-3">
+              <span class="inline-flex min-h-11 items-center gap-1.5 text-muted/80" title="La sección de energía todavía no existe">
+                Energía <span class="eyebrow text-[0.65rem]">pronto</span>
+              </span>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="flex items-center gap-1">
+          <button type="button" data-theme-toggle
+            class="inline-flex size-11 items-center justify-center rounded-sm text-muted transition-colors hover:bg-surface hover:text-ink active:scale-95"
+            aria-label="Cambiar a modo oscuro">
+            <svg class="theme-icon-sun hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+          </button>
+          <button type="button" data-menu-toggle aria-expanded="false" aria-controls="menu-movil"
+            class="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-medium transition-colors hover:bg-surface active:scale-95 xl:hidden">
+            <span data-menu-label>Menú</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.5"><path d="M2 5h12M2 11h12"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </header>
+
+    <div id="menu-movil" hidden class="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-line bg-bg xl:hidden">
+      <nav aria-label="Secciones (móvil)" class="wrap py-6">
+        <p class="eyebrow mb-3">Fútbol</p>
+        <ul class="divide-y divide-line border-y border-line">
+          {FOOTBALL.map((p, i) => (
+            <li>
+              <a href={href(p.slug)} aria-current={current === p.slug ? 'page' : undefined}
+                class="flex min-h-14 items-baseline gap-4 py-3 text-lg transition-colors hover:text-accent">
+                <span class="num w-6 text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
+                <span class:list={[current === p.slug && 'font-medium text-accent']}>{p.label}</span>
+                {!p.ready && <span class="eyebrow ml-auto text-[0.65rem]">sin datos aún</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="eyebrow mb-3 mt-8">Energía</p>
+        <p class="text-muted">Demanda eléctrica del SEN: próximamente.</p>
+      </nav>
+    </div>
+
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-24 border-t border-line">
+      <div class="wrap grid gap-8 py-10 text-sm md:grid-cols-[1fr_auto] md:items-end">
+        <div class="space-y-2">
+          <p class="font-medium">Hecho por Tomás Jarufe · <a class="link" href="mailto:tjarufe@usm.cl">tjarufe@usm.cl</a></p>
+          <p class="max-w-[60ch] text-muted">
+            Sitio estático: cada página se reconstruye desde los JSON que escriben los workflows. Nada aquí es consejo de apuestas.
+          </p>
+        </div>
+        <ul class="flex flex-wrap gap-x-5 gap-y-1 text-muted">
+          <li><a class="link inline-flex min-h-11 items-center" href={REPO}>Código en GitHub</a></li>
+          <li><a class="link inline-flex min-h-11 items-center" href={`${REPO}/blob/main/docs/BITACORA.md`}>Bitácora</a></li>
+          <li><a class="link inline-flex min-h-11 items-center" href={`${REPO}/blob/main/PLAN.md`}>Plan</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script>
+      import { initChrome } from '../scripts/chrome';
+      initChrome();
+    </script>
+  </body>
+</html>

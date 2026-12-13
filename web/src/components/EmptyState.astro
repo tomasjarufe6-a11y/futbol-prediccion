@@ -1,0 +1,24 @@
+---
+import type { FileStatus } from '../lib/types';
+import { statusLabel } from '../lib/data';
+interface Props { title: string; files?: { file: string; status: FileStatus }[] }
+const { title, files = [] } = Astro.props;
+---
+<div class="relative overflow-hidden rounded-sm border border-dashed border-line-strong bg-surface/50 px-5 py-8 md:px-10 md:py-12">
+  <svg width="54" height="14" viewBox="0 0 54 14" aria-hidden="true" class="mb-6">
+    <rect x="0" y="0" width="26" height="14" rx="1" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3" />
+    <rect x="29" y="0" width="13" height="14" rx="1" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3" />
+    <rect x="45" y="0" width="9" height="14" rx="1" fill="var(--accent)" opacity="0.7" />
+  </svg>
+  <p class="max-w-[40ch] text-xl font-medium leading-snug md:text-2xl">{title}</p>
+  <div class="prose-site mt-4 max-w-[62ch] leading-relaxed text-muted">
+    <slot />
+  </div>
+  {files.length > 0 && (
+    <ul class="mt-6 space-y-1 text-xs">
+      {files.map((f) => (
+        <li class="num text-muted"><span class="text-ink">{f.file}</span> — {statusLabel(f.status)}</li>
+      ))}
+    </ul>
+  )}
+</div>

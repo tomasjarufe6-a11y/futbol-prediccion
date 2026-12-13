@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import ProbBar from '../components/ProbBar.astro';
+import Seal from '../components/Seal.astro';
+import { loadExperiments, loadRecord, loadUpcoming } from '../lib/data';
+import { FOOTBALL, href } from '../lib/site';
+import { kickoff, leagueName, pct } from '../lib/format';
+
+const up = loadUpcoming();
+const rec = loadRecord();
+const exp = loadExperiments();
+const preview = up.data?.matches.slice(0, 4) ?? [];
+const settled = rec.data?.filter((r) => r.result).length ?? 0;
+const lastExp = exp.data ? [...exp.data].sort((a, b) => b.numero.localeCompare(a.numero))[0] : undefined;
+---
+<Base title="Predicción de fútbol con registro sellado" description="Mis probabilidades de local, empate y visita para cinco ligas europeas, selladas con un commit antes de cada partido y medidas contra el cierre del mercado.">
+  <section class="wrap grid gap-12 pb-8 pt-12 md:pt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16" data-enter>
+    <div>
+      <p class="eyebrow mb-5">Proyecto A · fútbol · Premier, LaLiga, Bundesliga, Serie A, Ligue 1</p>
+      <h1 class="max-w-[16ch] text-[2.5rem] leading-[1.02] md:text-[4rem]">
+        Predicción de fútbol con registro sellado
+      </h1>
+      <div class="prose-site mt-8 max-w-[60ch] text-[1.0625rem] leading-relaxed">
+        <p>
+          Este es mi cuaderno público de predicción de fútbol. Los martes y viernes a las 12:00 UTC un workflow calcula
+          mis probabilidades de local, empate y visita y las fija con un commit antes de que empiece cada partido. Ese commit es
+          el sello: no puedo cambiar una predicción después de ver el resultado. Cuando el partido termina, la comparo con el
+          cierre del mercado sin margen.
+        </p>
+        <p class="text-muted">
+          No vendo pronósticos ni prometo ganarle a las casas. El cierre del mercado (Pinnacle, Betfair Exchange o el promedio,
+          en ese orden) es la vara más difícil que existe, y lo esperable es que mi modelo quede por debajo; si pasa, lo muestro
+          igual. Cada experimento tiene una ficha escrita antes de correrlo, y los que salen negativos se publican con su
+          intervalo de confianza. Las apuestas de este sitio son de papel.
+        </p>
+      </div>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href={href('jornada')} class="inline-flex min-h-12 items-center justify-center rounded-sm bg-ink px-5 font-medium text-bg transition-[transform,background-color] duration-150 hover:bg-accent hover:text-accent-ink active:translate-y-px">Ver la próxima jornada</a>
+        <a href={href('registro')} class="inline-flex min-h-12 items-center justify-center rounded-sm border border-line-strong px-5 font-medium transition-colors duration-150 hover:border-ink active:translate-y-px">Revisar el registro sellado</a>
+      </div>
+    </div>
+
+    <aside aria-labelledby="ultimo-sello" class="self-start rounded-sm border border-line bg-raised p-4 md:p-6">
+      <h2 id="ultimo-sello" class="eyebrow mb-4">{up.data?.dry_run ? 'Última corrida (ensayo, sin sellar)' : 'Último sello'}</h2>
+      {up.data && preview.length > 0 ? (
+        <>
+          <Seal commit={up.data.commit} commitUrl={up.data.commit_url} decision={up.data.decision_utc} generated={up.data.generated_utc} version={up.data.model_version} dryRun={up.data.dry_run} />
+          <ul class="mt-5 divide-y divide-line">
+            {preview.map((m) => (
+              <li class="py-3">
+                <p class="num flex justify-between text-xs text-muted"><span>{leagueName(m.league)}</span><span>{kickoff(m.kickoff_utc)}</span></p>
+                <p class="mt-1 flex justify-between gap-3 text-[0.95rem]"><span>{m.home}</span><span class="text-right">{m.away}</span></p>
+                <div class="mt-2"><ProbBar p={m.p_model} label={`Modelo, ${m.home} contra ${m.away}`} /></div>
+                <p class="num mt-1 flex justify-between text-xs text-muted"><span>{pct(m.p_model.h)}</span><span>{pct(m.p_model.d)}</span><span>{pct(m.p_model.a)}</span></p>
+              </li>
+            ))}
+          </ul>
+          {up.data.matches.length > preview.length && (
+            <a class="link mt-3 inline-flex min-h-11 items-center text-sm" href={href('jornada')}>Ver los {up.data.matches.length} partidos</a>
+          )}
+        </>
+      ) : (
+        <div class="space-y-3">
+          <div class="space-y-2" aria-hidden="true">
+            {[0.46, 0.38, 0.52].map((w) => (
+              <div class="flex h-2 gap-[2px]">
+                <span class="block rounded-l-[2px] border border-dashed border-line-strong" style={`width:${w * 100}%`}></span>
+                <span class="block border border-dashed border-line-strong" style={`width:${(1 - w) * 55}%`}></span>
+                <span class="block rounded-r-[2px] border border-dashed border-line-strong" style={`width:${(1 - w) * 45}%`}></span>
+              </div>
+            ))}
+          </div>
+          <p class="pt-2 text-lg font-medium leading-snug">Todavía no hay una jornada sellada.</p>
+          <p class="text-sm leading-relaxed text-muted">
+            La primera aparecerá aquí cuando el workflow <code class="num">predict</code> haga su primer commit de predicciones,
+            un martes o viernes a las 12:00 UTC.
+          </p>
+        </div>
+      )}
+    </aside>
+  </section>
+
+  <section class="wrap mt-16 md:mt-24" aria-labelledby="estado">
+    <h2 id="estado" class="sr-only">Estado del proyecto</h2>
+    <dl class="grid gap-6 border-y border-line py-6 sm:grid-cols-3">
+      <div>
+        <dt class="text-sm text-muted">Partidos en la próxima jornada</dt>
+        <dd class="num mt-1 text-3xl">{up.data ? up.data.matches.length : '—'}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted">Partidos liquidados en vivo</dt>
+        <dd class="num mt-1 text-3xl">{rec.status === 'missing' || rec.status === 'invalid' ? '—' : settled}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted">Último experimento</dt>
+        <dd class="mt-1 text-base leading-snug">
+          {lastExp ? <a class="link" href={href('versiones')}><span class="num text-muted">{lastExp.numero}</span> {lastExp.titulo}</a> : <span class="text-muted">Sin datos todavía</span>}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="wrap mt-16 md:mt-24" aria-labelledby="paginas">
+    <h2 id="paginas" class="text-[1.75rem] leading-tight">Las ocho páginas de fútbol</h2>
+    <ol class="mt-6 grid gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+      {FOOTBALL.map((p, i) => (
+        <li class="bg-bg">
+          <a href={href(p.slug)} class="group flex h-full min-h-40 flex-col p-5 transition-colors duration-150 hover:bg-raised">
+            <span class="num text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
+            <span class="mt-3 text-lg font-medium leading-snug group-hover:text-accent">{p.label}</span>
+            <span class="mt-2 text-sm leading-relaxed text-muted">{p.blurb}</span>
+            {!p.ready && <span class="eyebrow mt-auto pt-4 text-[0.65rem]">estructura lista · sin datos aún</span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-6 text-sm text-muted">La segunda sección del sitio, demanda eléctrica del SEN, viene después. Primero termino fútbol.</p>
+  </section>
+</Base>

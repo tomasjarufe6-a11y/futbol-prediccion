@@ -1,0 +1,32 @@
+---
+interface Props { kind: 'cumulative' | 'calibration' | 'forest' | 'equity'; payload: unknown; label: string; legend?: { name: string; tone: 'model' | 'market' | 'third' | 'band' | 'muted' }[] }
+const { kind, payload, label, legend = [] } = Astro.props;
+const rowCount = kind === 'forest' && payload && typeof payload === 'object' && 'rows' in payload && Array.isArray((payload as { rows: { label: string }[] }).rows)
+  ? new Set((payload as { rows: { label: string }[] }).rows.map((r) => r.label)).size : 0;
+const boxStyle = rowCount ? `height:max(20rem, ${rowCount * 3.6 + 4}rem)` : undefined;
+const toneClass = { model: 'bg-model', market: 'bg-market', third: 'bg-third', band: 'bg-line-strong', muted: 'bg-muted' } as const;
+---
+<figure class="rounded-sm border border-line bg-raised p-3 md:p-5">
+  {legend.length > 0 && (
+    <ul class="mb-2 flex flex-wrap gap-x-5 gap-y-1 px-1 text-sm text-muted" aria-hidden="true">
+      {legend.map((l) => (
+        <li class="flex items-center gap-2">
+          <span class:list={['inline-block', l.tone === 'band' ? 'h-2.5 w-4 rounded-[1px] opacity-60' : kind === 'calibration' && l.tone === 'market' ? 'size-2 rotate-45' : kind === 'forest' || kind === 'calibration' ? 'size-2.5 rounded-full' : 'h-0.5 w-4', toneClass[l.tone]]}></span>{l.name}
+        </li>
+      ))}
+    </ul>
+  )}
+  <div class="chart-box" style={boxStyle} data-chart={kind} data-payload={JSON.stringify(payload)} role="img" aria-label={label}>
+    <p class="flex h-full items-center justify-center text-sm text-muted" data-chart-fallback>Cargando gráfico… (la tabla de abajo tiene los mismos datos)</p>
+  </div>
+  <details class="group mt-3 border-t border-line pt-3">
+    <summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted hover:text-ink">
+      <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span> Ver los datos en tabla
+    </summary>
+    <div class="mt-2 overflow-x-auto"><slot /></div>
+  </details>
+</figure>
+<script>
+  import { mountCharts } from '../scripts/charts';
+  mountCharts();
+</script>

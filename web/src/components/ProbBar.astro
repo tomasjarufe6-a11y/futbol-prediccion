@@ -1,0 +1,15 @@
+---
+import type { Probs } from '../lib/types';
+import { pct } from '../lib/format';
+interface Props { p: Probs; label: string }
+const { p, label } = Astro.props;
+const total = p.h + p.d + p.a || 1;
+const seg = [
+  { k: 'Local', v: p.h / total, c: 'bg-seg-1' },
+  { k: 'Empate', v: p.d / total, c: 'bg-seg-2' },
+  { k: 'Visita', v: p.a / total, c: 'bg-seg-3' },
+];
+---
+<div class="flex h-2 w-full gap-[2px]" role="img" aria-label={`${label}: local ${pct(p.h)}, empate ${pct(p.d)}, visita ${pct(p.a)}`}>
+  {seg.map((s) => <span class:list={['block h-full first:rounded-l-[2px] last:rounded-r-[2px]', s.c]} style={`width:${(s.v * 100).toFixed(2)}%`}></span>)}
+</div>

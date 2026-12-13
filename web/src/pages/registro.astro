@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { loadRecord } from '../lib/data';
+import { fmt, fmtSigned, leagueName, OUTCOME_LABEL, pct, shortCommit, shortDate } from '../lib/format';
+import { href } from '../lib/site';
+
+const rec = loadRecord();
+const rows = rec.data ?? [];
+const leagues = [...new Set(rows.map((r) => r.league))].sort();
+const settled = rows.filter((r) => r.status === 'settled').length;
+const pending = rows.filter((r) => r.status === 'pending').length;
+---
+<Base title="Registro sellado" current="registro" description="Todas mis predicciones en vivo, con el enlace al commit que las fijó, el resultado, la probabilidad del cierre y las métricas.">
+  <PageHeader eyebrow="Fútbol · 2 de 8" title="Registro sellado de todas mis predicciones">
+    <p>
+      Cada fila es una predicción que fijé con un commit antes del partido. El enlace del sello lleva a ese commit en GitHub,
+      donde se puede comprobar la hora y el contenido. Aquí no se borra nada: las predicciones malas se quedan.
+    </p>
+  </PageHeader>
+
+  {rows.length > 0 ? (
+    <Section title="Predicciones" id="predicciones" note={`${rows.length} predicciones · ${settled} liquidadas · ${pending} pendientes`}>
+      <div class="mb-4 flex flex-wrap items-end gap-4">
+        <label class="flex flex-col gap-1 text-sm">
+          <span class="text-muted">Liga</span>
+          <select data-league-filter class="min-h-11 rounded-sm border border-line-strong bg-raised px-3 text-ink">
+            <option value="">Todas</option>
+            {leagues.map((l) => <option value={l}>{leagueName(l)}</option>)}
+          </select>
+        </label>
+        <p class="num pb-3 text-xs text-muted" aria-live="polite" data-league-count>{rows.length} filas</p>
+      </div>
+      <div class="max-h-[70vh] overflow-auto rounded-sm border border-line" tabindex="0" role="region" aria-label="Tabla del registro sellado (desplazable)">
+        <table class="data-table">
+          <caption class="sr-only">Registro de predicciones; P es la probabilidad asignada al resultado que ocurrió</caption>
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Liga</th>
+              <th scope="col">Partido</th>
+              <th scope="col">Resultado</th>
+              <th scope="col" class="r">P modelo</th>
+              <th scope="col" class="r">P cierre</th>
+              <th scope="col" class="r">Log-loss</th>
+              <th scope="col" class="r">RPS</th>
+              <th scope="col" class="r">CLV</th>
+              <th scope="col">Sello</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr data-league={r.league}>
+                <td class="num whitespace-nowrap">{shortDate(r.date)}</td>
+                <td class="whitespace-nowrap">{leagueName(r.league)}</td>
+                <td class="min-w-48">{r.home} <span class="text-muted">–</span> {r.away}</td>
+                <td class="whitespace-nowrap">
+                  {r.status === 'settled' && r.result ? (
+                    <>{r.home_goals != null && r.away_goals != null && <span class="num mr-2">{r.home_goals}–{r.away_goals}</span>}{OUTCOME_LABEL[r.result]}</>
+                  ) : r.status === 'no_result' ? <span class="text-muted">sin resultado</span> : <span class="text-muted">pendiente</span>}
+                </td>
+                <td class="r num">{r.result && r.p_model ? pct(r.p_model[r.result]) : '—'}</td>
+                <td class="r num">{r.result && r.p_market_close ? pct(r.p_market_close[r.result]) : '—'}</td>
+                <td class="r num">{fmt(r.logloss, 3)}</td>
+                <td class="r num">{fmt(r.rps, 3)}</td>
+                <td class="r num">{r.clv == null ? '—' : fmtSigned(r.clv * 100, 1) + ' %'}</td>
+                <td class="num">{r.commit_url ? <a class="link inline-flex min-h-8 items-center" href={r.commit_url}>{shortCommit(r.commit_url) || 'commit'}</a> : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-muted">
+        P modelo y P cierre son las probabilidades que cada uno le dio al resultado que ocurrió. El cierre es el último precio de mi
+        recolector antes del inicio. CLV compara la cuota tomada con el cierre justo; queda vacío mientras no exista la regla de
+        apuesta de papel. «Sin resultado» marca partidos que pasaron 10 días sin marcador (por ejemplo, aplazados) y quedan fuera de
+        las métricas. Archivo: <a class="link num" href={href('data/record.json')}>record.json</a>.
+      </p>
+    </Section>
+  ) : (
+    <div class="wrap">
+      <EmptyState title="El registro está vacío: todavía no hay predicciones en vivo." files={[{ file: rec.file, status: rec.status }]}>
+        <p>
+          La primera fila aparecerá cuando el workflow <code>predict</code> selle su primera jornada (martes o viernes, 12:00 UTC)
+          y el workflow <code>settle</code> traiga el resultado y la cuota de cierre.
+        </p>
+      </EmptyState>
+    </div>
+  )}
+
+  <script>
+    const sel = document.querySelector<HTMLSelectElement>('[data-league-filter]');
+    const count = document.querySelector('[data-league-count]');
+    sel?.addEventListener('change', () => {
+      let n = 0;
+      document.querySelectorAll<HTMLTableRowElement>('tr[data-league]').forEach((tr) => {
+        const show = !sel.value || tr.dataset.league === sel.value;
+        tr.hidden = !show;
+        if (show) n++;
+      });
+      if (count) count.textContent = `${n} filas`;
+    });
+  </script>
+</Base>

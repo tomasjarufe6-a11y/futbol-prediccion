@@ -1,0 +1,12 @@
+---
+interface Props { label: string; value: string; sub?: string; tone?: 'model' | 'market' | 'plain' }
+const { label, value, sub, tone = 'plain' } = Astro.props;
+---
+<div class="border-t border-line-strong pt-3">
+  <p class="flex items-center gap-2 text-sm text-muted">
+    {tone !== 'plain' && <span class:list={['inline-block size-2.5 rounded-full', tone === 'model' ? 'bg-model' : 'bg-market']} aria-hidden="true"></span>}
+    {label}
+  </p>
+  <p class="num mt-2 text-[1.75rem] leading-none tracking-tight md:text-[2.125rem]">{value}</p>
+  {sub && <p class="num mt-2 text-xs text-muted">{sub}</p>}
+</div>

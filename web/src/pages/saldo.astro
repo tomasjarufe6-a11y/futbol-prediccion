@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Stat from '../components/Stat.astro';
+import Chart from '../components/Chart.astro';
+import { loadMetrics, loadRecord, num, str } from '../lib/data';
+import { fmt, fmtInt, fmtSigned, shortDate } from '../lib/format';
+import { ciOf } from '../lib/tables';
+import { mean } from '../lib/stats';
+
+const met = loadMetrics();
+const rec = loadRecord();
+const paper = met.data?.paper ?? null;
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const curveRaw = paper ? (paper.equity ?? paper.curve ?? paper.by_date ?? paper.series) : null;
+const points = (Array.isArray(curveRaw) ? curveRaw : []).filter(isObj).map((p) => {
+  const x = str(p.date ?? p.x ?? p.fecha) ?? '';
+  const y = num(p.value ?? p.y ?? p.bankroll ?? p.saldo ?? p.equity);
+  const lo = num(p.lo ?? p.p5 ?? p.random_lo ?? p.band_lo ?? p.azar_lo);
+  const hi = num(p.hi ?? p.p95 ?? p.random_hi ?? p.band_hi ?? p.azar_hi);
+  return { x: x.length >= 10 ? x.slice(0, 10) : x, y, lo, hi };
+}).filter((p): p is { x: string; y: number; lo: number | null; hi: number | null } => p.y != null);
+
+const nBets = paper ? num(paper.n_bets ?? paper.n ?? paper.apuestas) : null;
+const dd = paper ? num(paper.max_drawdown ?? paper.drawdown) : null;
+const roi = paper ? num(paper.roi) : null;
+const clvMeanPaper = paper ? num(paper.clv_mean ?? paper.clv) : null;
+const clvCi = paper ? ciOf(paper, 'clv_') ?? ciOf(paper) : null;
+
+const clvs = (rec.data ?? []).map((r) => r.clv).filter((x): x is number => x != null);
+const clvMean = clvMeanPaper ?? mean(clvs);
+const clvN = nBets ?? clvs.length;
+const hasAny = points.length > 0 || clvs.length > 0 || nBets != null;
+---
+<Base title="Saldo de papel" current="saldo" description="Curva de capital simulada de mis apuestas de papel, contra la banda de lo que daría el azar, con drawdown y CLV.">
+  <PageHeader eyebrow="Fútbol · 4 de 8" title="Saldo de papel contra la banda del azar">
+    <p>
+      Aquí simulo apuestas sin dinero real: solo donde mi cuota justa supera a la del mercado con margen, también en el escenario
+      pesimista. La banda gris es lo que darían miles de estrategias al azar sobre los mismos partidos. Si la curva no sale de la
+      banda, no hay evidencia de nada. La métrica que importa es el CLV, porque tiene mucha menos varianza que la ganancia.
+    </p>
+  </PageHeader>
+
+  {hasAny ? (
+    <>
+      <Section title="Resumen" id="resumen">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          <Stat label="Apuestas de papel" value={fmtInt(clvN)} />
+          <Stat label="CLV promedio" value={clvMean == null ? '—' : `${fmtSigned(clvMean * 100, 2)} %`}
+            sub={clvCi ? `IC 95 % [${fmtSigned(clvCi[0] * 100, 2)}; ${fmtSigned(clvCi[1] * 100, 2)}] %` : 'sin intervalo todavía'} />
+          {roi != null && <Stat label="ROI" value={`${fmtSigned(roi * 100, 1)} %`} />}
+          {dd != null && <Stat label="Drawdown máximo" value={fmt(dd, 1)} />}
+        </div>
+        {clvN < 500 && (
+          <p class="mt-6 max-w-[70ch] text-sm text-muted">
+            El criterio Oro del plan pide CLV positivo con IC que excluya el cero en al menos 500 apuestas de un nicho declarado de antemano. Con {fmtInt(clvN)} no concluyo nada.
+          </p>
+        )}
+      </Section>
+      {points.length > 0 && (
+        <Section title="Curva de capital" id="curva" note="Unidades de stake; la banda es el rango de las estrategias aleatorias">
+          <Chart kind="equity" payload={{ points }} label="Saldo de papel acumulado frente a la banda de estrategias aleatorias"
+            legend={[{ name: 'Mi saldo de papel', tone: 'model' }, { name: 'Banda del azar', tone: 'band' }]}>
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th class="r">Saldo</th><th class="r">Azar (inf.)</th><th class="r">Azar (sup.)</th></tr></thead>
+              <tbody>{points.map((p) => <tr><td class="num">{/^\d{4}-\d{2}-\d{2}$/.test(p.x) ? shortDate(p.x) : p.x}</td><td class="r num">{fmt(p.y, 2)}</td><td class="r num">{fmt(p.lo, 2)}</td><td class="r num">{fmt(p.hi, 2)}</td></tr>)}</tbody>
+            </table>
+          </Chart>
+        </Section>
+      )}
+    </>
+  ) : (
+    <div class="wrap">
+      <EmptyState title="Todavía no hay apuestas de papel." files={[{ file: met.file, status: met.status }, { file: rec.file, status: rec.status }]}>
+        <p>
+          La regla de apuesta (H5: solo si la cuota supera mi valor justo también en el percentil pesimista, con ¼ de Kelly) se enciende
+          después de la fase A6. Antes de eso no simulo apuestas, porque elegir cuándo empezar a contar mirando los resultados sería trampa.
+        </p>
+        <p>Cuando haya apuestas, aquí irán la curva de capital, la banda de 2.000 estrategias al azar, el drawdown y el CLV con su intervalo.</p>
+      </EmptyState>
+    </div>
+  )}
+</Base>

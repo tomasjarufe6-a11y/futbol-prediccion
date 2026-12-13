@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Stat from '../components/Stat.astro';
+import Chart from '../components/Chart.astro';
+import DataTable from '../components/DataTable.astro';
+import { loadMetrics, loadRecord } from '../lib/data';
+import { calibration, cumulativeFromByDate, cumulativeFromRecord, lossOf, mean } from '../lib/stats';
+import { fmt, fmtInt, fmtSigned, leagueName, pct, shortDate } from '../lib/format';
+import { findLoglossDeltas, findTables, scalars, stringLists, titleFromPath } from '../lib/tables';
+import { href, REPO } from '../lib/site';
+
+const met = loadMetrics();
+const rec = loadRecord();
+const live = met.data?.live ?? null;
+const rows = rec.data ?? [];
+const settled = rows.filter((r) => r.result);
+
+const byDateCum = live ? cumulativeFromByDate(live.by_date) : [];
+const cum = byDateCum.length >= 1 ? byDateCum : cumulativeFromRecord(rows);
+const cumSource = byDateCum.length >= 1 ? 'metrics.json (by_date)' : 'record.json';
+const calModel = calibration(settled, 'model');
+const calMarket = calibration(settled, 'market');
+
+const n = live?.n ?? settled.length;
+const llModel = live?.logloss_model_same ?? live?.logloss_model ?? mean(settled.map((r) => r.logloss ?? lossOf(r.p_model, r.result)).filter((x): x is number => x != null));
+const llMarket = live?.logloss_market ?? mean(settled.map((r) => lossOf(r.p_market_close, r.result)).filter((x): x is number => x != null));
+const rpsModel = live?.rps_model_same ?? live?.rps_model ?? null;
+const rpsMarket = live?.rps_market ?? null;
+const hasLive = n > 0 && llModel != null;
+
+// Desglose por liga (promedios simples del registro).
+const leagues = [...new Set(settled.map((r) => r.league))].sort();
+const byLeague = leagues.map((lg) => {
+  const rs = settled.filter((r) => r.league === lg);
+  const m = mean(rs.map((r) => r.logloss ?? lossOf(r.p_model, r.result)).filter((x): x is number => x != null));
+  const k = mean(rs.map((r) => lossOf(r.p_market_close, r.result)).filter((x): x is number => x != null));
+  return { liga: leagueName(lg), n: rs.length, logloss_model: m, logloss_market: k, delta: m != null && k != null ? m - k : null };
+});
+
+// Validación histórica: todas las tablas salvo las del estudio de mercado (van al laboratorio).
+const isMarketStudy = (p: string[]) => p.some((k) => /a3|flb|mercado|market_study|h4/i.test(k));
+const valTables = met.data?.validation ? findTables(met.data.validation).filter((t) => !isMarketStudy(t.path)) : [];
+const valNotes = met.data?.validation ? scalars(met.data.validation) : [];
+const valPeriod = valNotes.find(([k]) => k === 'period')?.[1];
+const valN = valNotes.find(([k]) => k === 'n')?.[1];
+const valNote = valNotes.find(([k]) => k === 'note')?.[1];
+const valSources = met.data?.validation ? (stringLists(met.data.validation).find(([k]) => k === 'sources')?.[1] ?? []) : [];
+const deltas = met.data?.validation ? findLoglossDeltas(met.data.validation) : [];
+const deltaGroups = [...new Set(deltas.map((d) => d.group))];
+---
+<Base title="Modelo vs. mercado" current="modelo-vs-mercado" description="Log-loss y RPS de mi modelo contra el cierre del mercado, acumulados en el tiempo, con calibración y desglose por liga.">
+  <PageHeader eyebrow="Fútbol · 3 de 8" title="Modelo vs. mercado: log-loss, RPS y calibración">
+    <p>
+      La vara es el cierre del mercado sin margen. Uso log-loss (castiga la confianza equivocada) y RPS (castiga menos confundir
+      un empate con una victoria que una victoria con una derrota). En ambas, más bajo es mejor. Los intervalos son al 95 %,
+      por bootstrap de fechas de decisión.
+    </p>
+  </PageHeader>
+
+  {hasLive ? (
+    <>
+      <Section title="En vivo" id="vivo" note={live?.market_label ? `Mercado: ${live.market_label}` : 'Partidos liquidados desde que encendí el registro sellado'}>
+        <div class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          <Stat label="Partidos liquidados" value={fmtInt(n)} sub={live?.n_with_market != null && live.n_with_market !== n ? `${fmtInt(live.n_with_market)} con cierre; la comparación usa solo esos` : undefined} />
+          <Stat label="Log-loss modelo" value={fmt(llModel)} tone="model" />
+          <Stat label="Log-loss mercado" value={fmt(llMarket)} tone="market" />
+          <Stat label="Diferencia (modelo − mercado)" value={llMarket != null && llModel != null ? fmtSigned(llModel - llMarket) : '—'} sub="negativo = le gano al cierre" />
+          {rpsModel != null && <Stat label="RPS modelo" value={fmt(rpsModel)} tone="model" />}
+          {rpsMarket != null && <Stat label="RPS mercado" value={fmt(rpsMarket)} tone="market" />}
+        </div>
+        {n < 300 && (
+          <p class="mt-6 max-w-[70ch] text-sm text-muted">
+            Con {fmtInt(n)} partidos la diferencia todavía es ruido: en validación, distinguir 0,003 de log-loss del azar pide varios miles.
+          </p>
+        )}
+      </Section>
+
+      <Section title="Log-loss acumulado" id="acumulado" note={`Promedio desde el primer partido · fuente: ${cumSource}`}>
+        <Chart kind="cumulative" payload={{ points: cum, metric: 'logloss' }} label="Log-loss promedio acumulado del modelo y del mercado por fecha"
+          legend={[{ name: 'Modelo', tone: 'model' }, { name: 'Mercado al cierre', tone: 'market' }]}>
+          <table class="data-table">
+            <thead><tr><th>Fecha</th><th class="r">n</th><th class="r">Modelo</th><th class="r">Mercado</th></tr></thead>
+            <tbody>{cum.map((c) => <tr><td class="num">{shortDate(c.date)}</td><td class="r num">{c.n}</td><td class="r num">{fmt(c.model)}</td><td class="r num">{fmt(c.market)}</td></tr>)}</tbody>
+          </table>
+        </Chart>
+      </Section>
+
+      {calModel.length > 0 && (
+        <Section title="Curva de calibración" id="calibracion" note="Bins de 10 puntos sobre las tres salidas; el tamaño del punto es el número de casos y la línea vertical su IC de Wilson al 95 %">
+          <Chart kind="calibration" payload={{ model: calModel, market: calMarket }} label="Calibración: probabilidad anunciada contra frecuencia observada, modelo y mercado"
+            legend={[{ name: 'Modelo', tone: 'model' }, { name: 'Mercado al cierre', tone: 'market' }]}>
+            <table class="data-table">
+              <thead><tr><th>Fuente</th><th class="r">Anunciada</th><th class="r">Observada</th><th class="r">IC 95 %</th><th class="r">n</th></tr></thead>
+              <tbody>
+                {calModel.map((b) => <tr><td>Modelo</td><td class="r num">{pct(b.x, 1)}</td><td class="r num">{pct(b.y, 1)}</td><td class="r num">[{pct(b.lo)}; {pct(b.hi)}]</td><td class="r num">{b.n}</td></tr>)}
+                {calMarket.map((b) => <tr><td>Mercado</td><td class="r num">{pct(b.x, 1)}</td><td class="r num">{pct(b.y, 1)}</td><td class="r num">[{pct(b.lo)}; {pct(b.hi)}]</td><td class="r num">{b.n}</td></tr>)}
+              </tbody>
+            </table>
+          </Chart>
+        </Section>
+      )}
+
+      {byLeague.length > 0 && (
+        <Section title="Desglose por liga" id="por-liga" note="Promedios simples del registro, sin intervalo: con pocos partidos por liga son solo descriptivos">
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead><tr><th>Liga</th><th class="r">n</th><th class="r">Log-loss modelo</th><th class="r">Log-loss mercado</th><th class="r">Δ</th></tr></thead>
+              <tbody>{byLeague.map((r) => <tr><td>{r.liga}</td><td class="r num">{r.n}</td><td class="r num">{fmt(r.logloss_model)}</td><td class="r num">{fmt(r.logloss_market)}</td><td class="r num">{fmtSigned(r.delta)}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </Section>
+      )}
+    </>
+  ) : (
+    <div class="wrap">
+      <EmptyState title="Todavía no hay partidos en vivo para comparar." files={[{ file: met.file, status: met.status }, { file: rec.file, status: rec.status }]}>
+        <p>
+          El log-loss acumulado y la calibración en vivo aparecen cuando el workflow <code>settle</code> liquide la primera jornada sellada.
+          Hasta entonces, lo único que puedo mostrar es la validación histórica (abajo, si ya está exportada).
+        </p>
+      </EmptyState>
+    </div>
+  )}
+
+  <Section title="Validación histórica" id="validacion" note={`Walk-forward ${valPeriod ?? '2019/20–2023/24'}${valN ? `, n = ${valN} partidos` : ''}; la prueba final (2024/25 y 2025/26) sigue sin mirar`}>
+    {valTables.length > 0 ? (
+      <div class="space-y-14">
+        {valNote && <p class="max-w-[75ch] text-sm leading-relaxed text-muted">{valNote}</p>}
+        {deltas.length > 0 && (
+          <div>
+            <h3 class="mb-2 text-lg">Diferencias de log-loss entre modelos</h3>
+            <p class="mb-4 max-w-[70ch] text-sm text-muted">Primero menos segundo: bajo cero gana el primero. Si la línea del intervalo cruza el cero punteado, no se distinguen.</p>
+            <Chart kind="forest" payload={{ rows: deltas, groups: deltaGroups, ref: 0, digits: 4, signed: true, tones: ['model', 'market', 'third'], axis: 'Δ log-loss (bajo cero gana el primero)' }}
+              label="Diferencias de log-loss entre modelos con intervalo de confianza al 95 %"
+              legend={deltaGroups.map((g, i) => ({ name: g, tone: (['model', 'market', 'third'] as const)[i % 3]! }))}>
+              <table class="data-table">
+                <thead><tr><th>Comparación</th><th>Fuente</th><th class="r">Δ log-loss</th><th class="r">IC 95 %</th></tr></thead>
+                <tbody>{deltas.map((r) => <tr><td>{r.label}</td><td>{r.group}</td><td class="r num">{fmtSigned(r.slope, 5)}</td><td class="r num">{r.lo != null && r.hi != null ? `[${fmtSigned(r.lo, 5)}; ${fmtSigned(r.hi, 5)}]` : '—'}</td></tr>)}</tbody>
+              </table>
+            </Chart>
+          </div>
+        )}
+        {valTables.map((t) => (
+          <div>
+            <h3 class="mb-3 text-lg">{titleFromPath(t.path) || 'Tabla'}</h3>
+            <DataTable rows={t.rows} />
+          </div>
+        ))}
+        <p class="text-sm text-muted">
+          Copiado de informes auditados, sin recalcular nada:
+          {valSources.map((src, i) => <>{i > 0 && ', '}<a class="link num" href={`${REPO}/${src.includes('*') ? 'tree/main/reports' : `blob/main/${src}`}`}>{src}</a></>)}.
+          Archivo: <a class="link num" href={href('data/metrics.json')}>metrics.json</a>.
+        </p>
+      </div>
+    ) : (
+      <EmptyState title="La tabla de validación todavía no está exportada." files={[{ file: met.file, status: met.status }]}>
+        <p>
+          Los resultados de validación viven hoy en los informes del repositorio. Llegan a esta página solo después de pasar por la
+          auditoría de leakage y de exportarse a <code>metrics.json</code>.
+        </p>
+      </EmptyState>
+    )}
+  </Section>
+</Base>

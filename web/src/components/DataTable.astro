@@ -1,0 +1,21 @@
+---
+import { cell, colName, isNumericCol } from '../lib/tables';
+interface Props { rows: Record<string, unknown>[]; caption?: string; columns?: string[] }
+const { rows, caption, columns } = Astro.props;
+const cols = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => rows.some((r) => {
+  const v = r[k];
+  return v === null || typeof v !== 'object' || Array.isArray(v);
+}));
+const numeric = Object.fromEntries(cols.map((c) => [c, isNumericCol(rows, c)]));
+---
+<div class="overflow-x-auto">
+  <table class="data-table">
+    {caption && <caption class="pb-2 text-left text-sm text-muted">{caption}</caption>}
+    <thead><tr>{cols.map((c) => <th scope="col" class:list={[numeric[c] && 'r']}>{colName(c)}</th>)}</tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>{cols.map((c) => <td class:list={[numeric[c] && 'r num']}>{cell(c, r[c])}</td>)}</tr>
+      ))}
+    </tbody>
+  </table>
+</div>

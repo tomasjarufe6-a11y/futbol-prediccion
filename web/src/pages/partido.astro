@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import Planned from '../components/Planned.astro';
+import { href } from '../lib/site';
+---
+<Base title="Ficha de partido" current="partido" description="Por qué el modelo dice lo que dice en un partido concreto. Estructura lista; los datos llegan con las próximas fases.">
+  <PageHeader eyebrow="Fútbol · 6 de 8 · sin datos aún" title="Ficha de partido: por qué el modelo dice lo que dice">
+    <p>
+      Cada partido sellado va a tener su ficha: qué variables empujaron la probabilidad hacia un lado u otro, el mapa de tiros
+      después del partido y la grilla de marcadores probables. Todavía no exporto estos datos; mientras tanto, las probabilidades de
+      cada partido están en <a class="link" href={href('jornada')}>Próxima jornada</a>.
+    </p>
+  </PageHeader>
+  <Section title="Lo que va a haber aquí" id="plan">
+    <div class="grid gap-4 md:grid-cols-3">
+      <Planned shape="bars" title="Contribución de cada variable" status="Requiere el combinador de la fase A6 y su explicación por partido." />
+      <Planned shape="dots" title="Mapa de tiros" status="Depende de Understat (coordenadas de cada tiro), hoy en mantenimiento." />
+      <Planned shape="grid" title="Grilla de marcadores probables" status="Sale de los goles esperados del modelo; falta exportarla en upcoming.json." />
+    </div>
+  </Section>
+</Base>

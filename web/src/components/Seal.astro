@@ -1,0 +1,15 @@
+---
+import { REPO } from '../lib/site';
+import { shortCommit, stamp } from '../lib/format';
+interface Props { commit: string | null; commitUrl?: string | null; decision: string | null; generated: string | null; version: string | null; dryRun?: boolean }
+const { commit, commitUrl: givenUrl = null, decision, generated, version, dryRun = false } = Astro.props;
+const sc = shortCommit(commit ?? givenUrl);
+const commitUrl = givenUrl ?? (commit && /^https?:/.test(commit) ? commit : commit ? `${REPO}/commit/${commit}` : null);
+---
+<dl class="num grid grid-cols-2 gap-x-6 gap-y-3 rounded-sm border border-ink/80 px-4 py-3 text-xs sm:grid-cols-4 md:px-5">
+  <div><dt class="text-muted">Sello</dt><dd class="mt-1">{commitUrl ? <a class="link" href={commitUrl}>{sc || 'commit'}</a> : dryRun ? 'sin sello' : '—'}</dd></div>
+  <div><dt class="text-muted">Decisión (hora de Chile)</dt><dd class="mt-1">{stamp(decision)}</dd></div>
+  <div><dt class="text-muted">Modelo</dt><dd class="mt-1 break-all">{version ?? '—'}</dd></div>
+  <div><dt class="text-muted">Generado (hora de Chile)</dt><dd class="mt-1">{stamp(generated)}</dd></div>
+  {dryRun && <div class="col-span-full border-t border-line pt-2 text-warn">Ensayo (dry run): estas probabilidades no están selladas y no entran al registro.</div>}
+</dl>

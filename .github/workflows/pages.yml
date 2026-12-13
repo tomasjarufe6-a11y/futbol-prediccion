@@ -1,0 +1,63 @@
+name: pages
+
+# Construye el sitio de web/ (Astro) y lo publica en GitHub Pages.
+# Corre cuando cambia web/** en main y cuando terminan bien predict o settle
+# (que actualizan web/public/data/ con un commit).
+# Para activarlo: Settings → Pages → Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: [predict, settle]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # Base y dominio configurables: para un dominio propio, define las variables del repo
+      # PAGES_SITE_URL (p. ej. https://tomasjarufe.site) y PAGES_BASE_PATH (/).
+      SITE_URL: ${{ vars.PAGES_SITE_URL || 'https://tomasjarufe6-a11y.github.io' }}
+      BASE_PATH: ${{ vars.PAGES_BASE_PATH || '/futbol-prediccion/' }}
+    steps:
+      # En workflow_run hay que leer main actualizado: predict/settle acaban de hacer commit de los JSON.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,74 @@
+---
+import type { UpcomingMatch, Outcome } from '../lib/types';
+import { fmt, kickoff, leagueName, marketSource, pct, pp, stamp } from '../lib/format';
+import ProbBar from './ProbBar.astro';
+interface Props { m: UpcomingMatch }
+const { m } = Astro.props;
+const O: Outcome[] = ['h', 'd', 'a'];
+const diff = m.diff ?? (m.p_market ? { h: m.p_model.h - m.p_market.h, d: m.p_model.d - m.p_market.d, a: m.p_model.a - m.p_market.a } : null);
+const maxAbs = diff ? Math.max(...O.map((o) => Math.abs(diff[o]))) : 0;
+const headId = `m-${m.match_id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+---
+<article class="flex flex-col rounded-sm border border-line bg-raised p-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong md:p-5" aria-labelledby={headId}>
+  <p class="num flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-muted">
+    <span>{leagueName(m.league)}</span>
+    <span>{kickoff(m.kickoff_utc)} <span class="text-muted/80">CLT</span></span>
+  </p>
+
+  <h3 id={headId} class="mt-3 grid grid-cols-[1fr_auto_1fr] items-baseline gap-3 text-lg leading-snug tracking-tight md:text-xl">
+    <span>{m.home}</span>
+    <span class="num text-xs font-normal text-muted" aria-hidden="true">vs</span>
+    <span class="text-right">{m.away}</span>
+    <span class="sr-only">: {m.home} contra {m.away}</span>
+  </h3>
+  {(m.lambda_home != null && m.lambda_away != null) && (
+    <p class="num mt-1 grid grid-cols-[1fr_auto_1fr] gap-3 text-xs text-muted">
+      <span>λ {fmt(m.lambda_home, 2)}</span>
+      <span>goles esperados</span>
+      <span class="text-right">λ {fmt(m.lambda_away, 2)}</span>
+    </p>
+  )}
+
+  <div class="mt-5 space-y-1.5">
+    <div class="flex items-center gap-2"><span class="size-2 shrink-0 rounded-full bg-model" aria-hidden="true"></span><ProbBar p={m.p_model} label="Modelo" /></div>
+    {m.p_market && <div class="flex items-center gap-2"><span class="size-2 shrink-0 rotate-45 bg-market" aria-hidden="true"></span><ProbBar p={m.p_market} label="Mercado" /></div>}
+  </div>
+
+  <table class="mt-4 w-full text-sm">
+    <caption class="sr-only">Probabilidades de {m.home} contra {m.away}</caption>
+    <thead>
+      <tr class="text-xs text-muted">
+        <th scope="col" class="pb-1.5 text-left font-normal"><span class="sr-only">Fuente</span></th>
+        <th scope="col" class="pb-1.5 text-right font-normal">Local</th>
+        <th scope="col" class="pb-1.5 text-right font-normal">Empate</th>
+        <th scope="col" class="pb-1.5 text-right font-normal">Visita</th>
+      </tr>
+    </thead>
+    <tbody class="num">
+      <tr class="border-t border-line">
+        <th scope="row" class="py-1.5 text-left font-sans font-normal"><span class="mr-1.5 inline-block size-2 rounded-full bg-model align-middle" aria-hidden="true"></span>Modelo</th>
+        {O.map((o) => <td class="py-1.5 text-right">{pct(m.p_model[o])}</td>)}
+      </tr>
+      <tr class="border-t border-line">
+        <th scope="row" class="py-1.5 text-left font-sans font-normal"><span class="mr-1.5 inline-block size-2 rotate-45 bg-market align-middle" aria-hidden="true"></span>Mercado</th>
+        {O.map((o) => <td class="py-1.5 text-right">{m.p_market ? pct(m.p_market[o]) : '—'}</td>)}
+      </tr>
+      <tr class="border-t border-line">
+        <th scope="row" class="py-1.5 text-left font-sans font-normal text-muted">Diferencia</th>
+        {O.map((o) => (
+          <td class:list={['py-1.5 text-right', diff && Math.abs(diff[o]) === maxAbs && maxAbs > 0 ? 'font-semibold text-ink' : 'text-muted']}>
+            {diff ? pp(diff[o]) : '—'}
+          </td>
+        ))}
+      </tr>
+      <tr class="border-t border-line">
+        <th scope="row" class="py-1.5 text-left font-sans font-normal text-muted">Cuota justa</th>
+        {O.map((o) => <td class="py-1.5 text-right text-muted">{m.fair_odds ? fmt(m.fair_odds[o], 2) : fmt(1 / m.p_model[o], 2)}</td>)}
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="mt-auto pt-4 text-xs text-muted">
+    {m.p_market ? <>Mercado sin margen (Shin): {marketSource(m.market_source)}{m.market_snapshot_utc && <>, precio del <span class="num">{stamp(m.market_snapshot_utc)}</span></>}</> : 'Sin cuota de mercado al momento del sello.'}
+  </p>
+</article>

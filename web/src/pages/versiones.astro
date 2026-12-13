@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { loadExperiments, loadUpcoming } from '../lib/data';
+import { shortCommit } from '../lib/format';
+import { REPO } from '../lib/site';
+
+const exp = loadExperiments();
+const up = loadUpcoming();
+const list = [...(exp.data ?? [])].sort((a, b) => b.numero.localeCompare(a.numero, 'es', { numeric: true }));
+
+function kindOf(estado: string, resultado: string): { label: string; cls: string } {
+  const s = `${estado} ${resultado}`.toLowerCase();
+  if (/no cumple|negativ|descart|falla|no se distingue/.test(s)) return { label: 'Negativo', cls: 'border-ink text-ink' };
+  if (/cumple|cumplido|positiv|supera/.test(s)) return { label: 'Cumple', cls: 'border-accent text-accent' };
+  if (/abierta|en curso|pendiente|corriendo/.test(s)) return { label: 'Abierto', cls: 'border-dashed border-line-strong text-muted' };
+  return { label: 'Cerrado', cls: 'border-line-strong text-muted' };
+}
+const negatives = list.filter((e) => kindOf(e.estado, e.resultado).label === 'Negativo').length;
+---
+<Base title="Versiones y experimentos" current="versiones" description="Cada experimento del proyecto con su hipótesis, su estado y su resultado, incluidos los que no funcionaron.">
+  <PageHeader eyebrow="Fútbol · 8 de 8" title="Versiones y experimentos, incluidos los que fallaron">
+    <p>
+      Cada idea pasa por una ficha escrita y subida al repositorio antes de tocar el código; después viene el código, la corrida y
+      una auditoría. Si el resultado es negativo, queda aquí con el mismo tamaño de letra que los positivos.
+    </p>
+  </PageHeader>
+
+  {up.data?.model_version && (
+    <Section title="Versión del modelo en vivo" id="version" note="Nombre del modelo champion y hash de sus parámetros congelados">
+      <p class="num text-lg">{up.data.model_version}
+        {(up.data.commit_url || up.data.commit) && <span class="text-sm text-muted"> · commit <a class="link" href={up.data.commit_url ?? `${REPO}/commit/${up.data.commit}`}>{shortCommit(up.data.commit ?? up.data.commit_url)}</a></span>}
+      </p>
+    </Section>
+  )}
+
+  <Section title="Experimentos" id="experimentos" note={list.length ? `${list.length} fichas · ${negatives} con resultado negativo` : undefined}>
+    {list.length > 0 ? (
+      <ol class="divide-y divide-line border-y border-line">
+        {list.map((e) => {
+          const k = kindOf(e.estado, e.resultado);
+          return (
+            <li class="grid gap-x-8 gap-y-3 py-6 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1.3fr)]">
+              <p class="num text-3xl leading-none tracking-tight text-muted">{e.numero}</p>
+              <div>
+                <h3 class="text-lg leading-snug">{e.file ? <a class="link" href={`${REPO}/blob/main/${e.file}`}>{e.titulo}</a> : e.titulo}</h3>
+                <p class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  <span class:list={['num inline-flex items-center rounded-sm border px-2 py-0.5 uppercase tracking-wide', k.cls]}>{k.label}</span>
+                  <span class="text-muted">{e.estado}</span>
+                </p>
+              </div>
+              <p class="leading-relaxed text-muted md:text-ink">{e.resultado || 'Sin resultado todavía.'}</p>
+            </li>
+          );
+        })}
+      </ol>
+    ) : (
+      <EmptyState title="La lista de experimentos todavía no está exportada." files={[{ file: exp.file, status: exp.status }]}>
+        <p>Las fichas están en el repositorio, en <a class="link" href={`${REPO}/tree/main/docs/experimentos`}>docs/experimentos</a>, con su hipótesis, su criterio y su resultado.</p>
+      </EmptyState>
+    )}
+    <p class="mt-6 text-sm text-muted">Cada ficha completa, con hipótesis, criterio escrito antes y commits: <a class="link" href={`${REPO}/tree/main/docs/experimentos`}>docs/experimentos en GitHub</a>.</p>
+  </Section>
+</Base>

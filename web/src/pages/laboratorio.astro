@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Chart from '../components/Chart.astro';
+import DataTable from '../components/DataTable.astro';
+import { loadMetrics } from '../lib/data';
+import { fmt } from '../lib/format';
+import { findFlb, findTables, titleFromPath } from '../lib/tables';
+import { href, REPO } from '../lib/site';
+
+const met = loadMetrics();
+const val = met.data?.validation ?? null;
+const flb = val ? findFlb(val) : [];
+const groups = [...new Set(flb.map((r) => r.group))];
+const isMarketStudy = (p: string[]) => p.some((k) => /a3|flb|mercado|market_study|h4/i.test(k));
+const tables = val ? findTables(val).filter((t) => isMarketStudy(t.path)) : [];
+const flbTable = tables.find((t) => t.rows.some((r) => r.pendiente !== undefined || r.slope !== undefined));
+const otherTables = tables.filter((t) => t !== flbTable);
+const a3Notes = flbTable ? flbTable.notes : [];
+const period = a3Notes.find(([k]) => k === 'period')?.[1];
+---
+<Base title="Laboratorio de mercado" current="laboratorio" description="Estudio de eficiencia del mercado 1X2: sesgo favorito-longshot por casa, pre-cierre contra cierre y 1X2 derivado del hándicap asiático.">
+  <PageHeader eyebrow="Fútbol · 7 de 8" title="Laboratorio de mercado: dónde se equivoca el 1X2">
+    <p>
+      Antes de buscar ventaja estudio al rival. Tres preguntas, con fichas escritas antes de correr nada
+      (<a class="link" href={`${REPO}/tree/main/docs/experimentos`}>001 y 002</a>): ¿pagan de menos los longshots (sesgo
+      favorito-longshot)?, ¿cuánto mejora el cierre sobre el precio del viernes o del martes?, y ¿sirve el hándicap asiático
+      como ancla para encontrar cuotas 1X2 mal puestas? Muestra: top 5, {period ?? '2012/13–2023/24'}, sin tocar la prueba final.
+    </p>
+  </PageHeader>
+
+  <Section title="Sesgo favorito-longshot por casa" id="flb" note="Pendiente de la recta de calibración; 1 es calibración perfecta y la línea horizontal es su IC 95 %">
+    {flb.length > 0 ? (
+      <Chart kind="forest" payload={{ rows: flb, groups, ref: 1, digits: 3, tones: ['muted', 'third', 'ink'], axis: 'Pendiente de calibración (sobre 1 indica sesgo favorito-longshot)' }} label="Pendiente de calibración por casa y momento, con intervalo de confianza"
+        legend={groups.map((g, i) => ({ name: `Margen quitado: ${g}`, tone: (['muted', 'third', 'muted'] as const)[i % 3]! }))}>
+        <table class="data-table">
+          <thead><tr><th>Casa</th><th>Método</th><th class="r">Pendiente</th><th class="r">IC 95 %</th></tr></thead>
+          <tbody>{flb.map((r) => <tr><td>{r.label}</td><td>{r.group}</td><td class="r num">{fmt(r.slope, 3)}</td><td class="r num">{r.lo != null && r.hi != null ? `[${fmt(r.lo, 3)}; ${fmt(r.hi, 3)}]` : '—'}</td></tr>)}</tbody>
+        </table>
+      </Chart>
+    ) : (
+      <EmptyState title="El estudio de sesgo favorito-longshot todavía no está exportado a la web." files={[{ file: met.file, status: met.status }]}>
+        <p>
+          El estudio ya corrió y está en el repositorio (<a class="link" href={`${REPO}/blob/main/reports/a3_mercado.md`}>reports/a3_mercado.md</a>).
+          Aparece aquí cuando sus tablas pasen la auditoría y lleguen a <code>metrics.json</code>.
+        </p>
+      </EmptyState>
+    )}
+  </Section>
+
+  {otherTables.length > 0 ? (
+    otherTables.map((t) => (
+      <Section title={titleFromPath(t.path) || 'Tabla'} id={t.path[t.path.length - 1]}>
+        <div class:list={[t.rows.length > 14 && 'max-h-[34rem] overflow-y-auto rounded-sm border border-line']}>
+          <DataTable rows={t.rows} />
+        </div>
+      </Section>
+    ))
+  ) : (
+    <Section title="Pre-cierre contra cierre y hándicap asiático" id="pre-cierre">
+      <EmptyState title="Estas tablas llegan con la misma exportación.">
+        <p>
+          Pre-cierre contra cierre mide cuánta información entra al mercado en las últimas horas. El 1X2 derivado del hándicap
+          asiático y del over/under (H4) sirve para buscar casas cuyo 1X2 se aleja del mercado más eficiente.
+        </p>
+      </EmptyState>
+    </Section>
+  )}
+
+  {flb.length > 0 && <p class="wrap mt-8 text-sm text-muted">Archivo: <a class="link num" href={href('data/metrics.json')}>metrics.json</a>.</p>}
+</Base>

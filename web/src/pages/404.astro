@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/site';
+---
+<Base title="Página no encontrada" current="404" description="Esta dirección no existe en el sitio.">
+  <section class="wrap py-24">
+    <p class="eyebrow mb-4">Error 404</p>
+    <h1 class="text-[2.5rem] leading-tight">Esta página no existe</h1>
+    <p class="mt-4 text-muted">Puede que la dirección haya cambiado.</p>
+    <a href={href()} class="mt-8 inline-flex min-h-12 items-center rounded-sm bg-ink px-5 font-medium text-bg hover:bg-accent hover:text-accent-ink">Volver a la portada</a>
+  </section>
+</Base>

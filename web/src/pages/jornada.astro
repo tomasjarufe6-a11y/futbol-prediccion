@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import EmptyState from '../components/EmptyState.astro';
+import MatchCard from '../components/MatchCard.astro';
+import Seal from '../components/Seal.astro';
+import { loadUpcoming } from '../lib/data';
+import { leagueName } from '../lib/format';
+import { href } from '../lib/site';
+
+const up = loadUpcoming();
+const matches = up.data?.matches ?? [];
+const ORDER = ['E0', 'SP1', 'D1', 'I1', 'F1'];
+const rank = (l: string) => (ORDER.indexOf(l) < 0 ? 99 : ORDER.indexOf(l));
+const leagues = [...new Set(matches.map((m) => m.league))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+---
+<Base title="Próxima jornada" current="jornada" description="Mis probabilidades para los próximos partidos, las del mercado sin margen, la diferencia y la cuota justa.">
+  <PageHeader eyebrow="Fútbol · 1 de 8" title="Próxima jornada: mis probabilidades contra las del mercado">
+    <p>
+      Para cada partido muestro lo que dice mi modelo, lo que dice el mercado sin margen según el último precio que guardó mi recolector ese día, la
+      diferencia en puntos porcentuales y la cuota justa que se desprende de mi probabilidad. Los goles esperados (λ) dan una idea
+      de cuán abierto veo el partido. Una diferencia grande no es una recomendación: en validación, el mercado acierta más que yo.
+    </p>
+  </PageHeader>
+
+  {up.data && matches.length > 0 ? (
+    <>
+      <nav aria-label="Ligas de esta jornada" class="wrap mb-6">
+        <ul class="flex flex-wrap gap-2 text-sm">
+          {leagues.map((lg) => (
+            <li><a href={`#liga-${lg}`} class="inline-flex min-h-11 items-center gap-2 rounded-sm border border-line px-3 transition-colors hover:border-ink">
+              {leagueName(lg)} <span class="num text-xs text-muted">{matches.filter((m) => m.league === lg).length}</span>
+            </a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="wrap"><Seal commit={up.data.commit} commitUrl={up.data.commit_url} decision={up.data.decision_utc} generated={up.data.generated_utc} version={up.data.model_version} dryRun={up.data.dry_run} /></div>
+      {leagues.map((lg) => (
+        <Section title={leagueName(lg)} id={`liga-${lg}`} note={`${matches.filter((m) => m.league === lg).length} partidos · hora de Chile`}>
+          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {matches.filter((m) => m.league === lg).map((m) => <MatchCard m={m} />)}
+          </div>
+        </Section>
+      ))}
+      <div class="wrap mt-12 text-sm text-muted">
+        <p>
+          Las barras van de izquierda a derecha: local, empate, visita. Arriba el modelo, abajo el mercado.
+          Archivo fuente: <a class="link num" href={href('data/upcoming.json')}>upcoming.json</a>.
+        </p>
+      </div>
+    </>
+  ) : (
+    <div class="wrap">
+      <EmptyState title="Todavía no hay una jornada sellada." files={[{ file: up.file, status: up.status }]}>
+        <p>
+          Las predicciones se sellan los martes y viernes a las 12:00 UTC, con un commit del workflow <code>predict</code>.
+          Cuando exista el primer sello, aquí aparecerá cada partido con mis probabilidades, las del mercado, la diferencia y la cuota justa.
+        </p>
+        <p>Mientras tanto, la validación histórica está en <a class="link" href={href('modelo-vs-mercado')}>Modelo vs. mercado</a>.</p>
+      </EmptyState>
+    </div>
+  )}
+</Base>

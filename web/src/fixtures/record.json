@@ -1,0 +1,1530 @@
+[
+  {
+    "match_id": "FX-R-0-0",
+    "league": "E0",
+    "kickoff_utc": "2026-10-02T15:00:00+00:00",
+    "home": "Atlético Ficticio",
+    "away": "Real Muestra",
+    "decision_utc": "2026-10-02T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.4186,
+      "d": 0.2193,
+      "a": 0.3621
+    },
+    "p_market_close": {
+      "h": 0.4495,
+      "d": 0.2007,
+      "a": 0.3499
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.8708,
+    "rps": 0.2346,
+    "logloss_market_close": 0.7996,
+    "rps_market_close": null,
+    "clv": 0.0028
+  },
+  {
+    "match_id": "FX-R-0-1",
+    "league": "E0",
+    "kickoff_utc": "2026-10-03T15:00:00+00:00",
+    "home": "Real Muestra",
+    "away": "Sporting Ejemplo de Prueba",
+    "decision_utc": "2026-10-03T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 2,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.3162,
+      "d": 0.2406,
+      "a": 0.4432
+    },
+    "p_market_close": {
+      "h": 0.3078,
+      "d": 0.2422,
+      "a": 0.4501
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.4246,
+    "rps": 0.1482,
+    "logloss_market_close": 1.418,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-0-2",
+    "league": "E0",
+    "kickoff_utc": "2026-10-02T15:00:00+00:00",
+    "home": "Sporting Ejemplo de Prueba",
+    "away": "Unión Inventada",
+    "decision_utc": "2026-10-02T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 2,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.4956,
+      "d": 0.2233,
+      "a": 0.2811
+    },
+    "p_market_close": {
+      "h": 0.4983,
+      "d": 0.2091,
+      "a": 0.2926
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.4992,
+    "rps": 0.1623,
+    "logloss_market_close": 1.5649,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-0-3",
+    "league": "E0",
+    "kickoff_utc": "2026-10-03T15:00:00+00:00",
+    "home": "Unión Inventada",
+    "away": "Deportivo Maqueta",
+    "decision_utc": "2026-10-03T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 1,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.4565,
+      "d": 0.2505,
+      "a": 0.293
+    },
+    "p_market_close": {
+      "h": 0.4604,
+      "d": 0.2617,
+      "a": 0.2779
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.3843,
+    "rps": 0.1471,
+    "logloss_market_close": 1.3406,
+    "rps_market_close": null,
+    "clv": 0.0085
+  },
+  {
+    "match_id": "FX-R-0-4",
+    "league": "E0",
+    "kickoff_utc": "2026-10-02T15:00:00+00:00",
+    "home": "Deportivo Maqueta",
+    "away": "Club Borrador",
+    "decision_utc": "2026-10-02T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 2,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.3902,
+      "d": 0.2331,
+      "a": 0.3767
+    },
+    "p_market_close": {
+      "h": 0.3692,
+      "d": 0.237,
+      "a": 0.3938
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.9411,
+    "rps": 0.2569,
+    "logloss_market_close": 0.9964,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-0-5",
+    "league": "E0",
+    "kickoff_utc": "2026-10-03T15:00:00+00:00",
+    "home": "Club Borrador",
+    "away": "Atlético Ficticio",
+    "decision_utc": "2026-10-03T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 0,
+      "away_goals": 0,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.4127,
+      "d": 0.2154,
+      "a": 0.3719
+    },
+    "p_market_close": {
+      "h": 0.3932,
+      "d": 0.2441,
+      "a": 0.3627
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.5353,
+    "rps": 0.1543,
+    "logloss_market_close": 1.4102,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-1-0",
+    "league": "E0",
+    "kickoff_utc": "2026-10-06T15:00:00+00:00",
+    "home": "Unión Inventada",
+    "away": "Club Borrador",
+    "decision_utc": "2026-10-06T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.4328,
+      "d": 0.2593,
+      "a": 0.3079
+    },
+    "p_market_close": {
+      "h": 0.3964,
+      "d": 0.2711,
+      "a": 0.3325
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.178,
+    "rps": 0.3332,
+    "logloss_market_close": 1.1011,
+    "rps_market_close": null,
+    "clv": 0.0342
+  },
+  {
+    "match_id": "FX-R-1-1",
+    "league": "E0",
+    "kickoff_utc": "2026-10-07T15:00:00+00:00",
+    "home": "Deportivo Maqueta",
+    "away": "Atlético Ficticio",
+    "decision_utc": "2026-10-07T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 1,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.5545,
+      "d": 0.2275,
+      "a": 0.218
+    },
+    "p_market_close": {
+      "h": 0.5621,
+      "d": 0.2371,
+      "a": 0.2008
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.5897,
+    "rps": 0.123,
+    "logloss_market_close": 0.5761,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-1-2",
+    "league": "E0",
+    "kickoff_utc": "2026-10-06T15:00:00+00:00",
+    "home": "Club Borrador",
+    "away": "Real Muestra",
+    "decision_utc": "2026-10-06T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.5465,
+      "d": 0.2489,
+      "a": 0.2046
+    },
+    "p_market_close": {
+      "h": 0.5425,
+      "d": 0.2303,
+      "a": 0.2272
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.6042,
+    "rps": 0.1238,
+    "logloss_market_close": 0.6116,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-1-3",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-07T15:00:00+00:00",
+    "home": "Racing Simulado",
+    "away": "CD Hipotético",
+    "decision_utc": "2026-10-07T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 0,
+      "away_goals": 1,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.2973,
+      "d": 0.2489,
+      "a": 0.4537
+    },
+    "p_market_close": {
+      "h": 0.2608,
+      "d": 0.2687,
+      "a": 0.4705
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.7903,
+    "rps": 0.1934,
+    "logloss_market_close": 0.754,
+    "rps_market_close": null,
+    "clv": 0.0336
+  },
+  {
+    "match_id": "FX-R-1-4",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-06T15:00:00+00:00",
+    "home": "Olímpico Falso",
+    "away": "Juventud Ensayo",
+    "decision_utc": "2026-10-06T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.3253,
+      "d": 0.2969,
+      "a": 0.3779
+    },
+    "p_market_close": {
+      "h": 0.3326,
+      "d": 0.306,
+      "a": 0.3614
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.123,
+    "rps": 0.299,
+    "logloss_market_close": 1.1008,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-1-5",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-07T15:00:00+00:00",
+    "home": "CD Hipotético",
+    "away": "Racing Simulado",
+    "decision_utc": "2026-10-07T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.2709,
+      "d": 0.2769,
+      "a": 0.4521
+    },
+    "p_market_close": {
+      "h": 0.2801,
+      "d": 0.2787,
+      "a": 0.4412
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.306,
+    "rps": 0.368,
+    "logloss_market_close": 1.2726,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-2-0",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-10T15:00:00+00:00",
+    "home": "Racing Simulado",
+    "away": "Juventud Ensayo",
+    "decision_utc": "2026-10-10T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3023,
+      "d": 0.2688,
+      "a": 0.4289
+    },
+    "p_market_close": {
+      "h": 0.3198,
+      "d": 0.2398,
+      "a": 0.4404
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.8465,
+    "rps": 0.2088,
+    "logloss_market_close": 0.8201,
+    "rps_market_close": null,
+    "clv": 0.0379
+  },
+  {
+    "match_id": "FX-R-2-1",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-11T15:00:00+00:00",
+    "home": "Olímpico Falso",
+    "away": "Racing Simulado",
+    "decision_utc": "2026-10-11T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.556,
+      "d": 0.242,
+      "a": 0.2021
+    },
+    "p_market_close": {
+      "h": 0.5255,
+      "d": 0.2463,
+      "a": 0.2282
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.587,
+    "rps": 0.119,
+    "logloss_market_close": 0.6434,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-2-2",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-10T15:00:00+00:00",
+    "home": "CD Hipotético",
+    "away": "Olímpico Falso",
+    "decision_utc": "2026-10-10T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 1,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.6048,
+      "d": 0.2559,
+      "a": 0.1393
+    },
+    "p_market_close": {
+      "h": 0.586,
+      "d": 0.2577,
+      "a": 0.1563
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.5029,
+    "rps": 0.0878,
+    "logloss_market_close": 0.5344,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-2-3",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-11T15:00:00+00:00",
+    "home": "Juventud Ensayo",
+    "away": "CD Hipotético",
+    "decision_utc": "2026-10-11T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3295,
+      "d": 0.2312,
+      "a": 0.4394
+    },
+    "p_market_close": {
+      "h": 0.3445,
+      "d": 0.2347,
+      "a": 0.4208
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.8223,
+    "rps": 0.2115,
+    "logloss_market_close": 0.8656,
+    "rps_market_close": null,
+    "clv": -0.0224
+  },
+  {
+    "match_id": "FX-R-2-4",
+    "league": "D1",
+    "kickoff_utc": "2026-10-10T15:00:00+00:00",
+    "home": "FC Plantilla",
+    "away": "Rot-Weiß Ficticio",
+    "decision_utc": "2026-10-10T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 2,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.5081,
+      "d": 0.2135,
+      "a": 0.2784
+    },
+    "p_market_close": {
+      "h": 0.4961,
+      "d": 0.2108,
+      "a": 0.2931
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.2787,
+    "rps": 0.3894,
+    "logloss_market_close": 1.2272,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-2-5",
+    "league": "D1",
+    "kickoff_utc": "2026-10-11T15:00:00+00:00",
+    "home": "SV Provisorio",
+    "away": "FC Plantilla",
+    "decision_utc": "2026-10-11T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 3,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3249,
+      "d": 0.2447,
+      "a": 0.4305
+    },
+    "p_market_close": {
+      "h": 0.3038,
+      "d": 0.2559,
+      "a": 0.4403
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.8428,
+    "rps": 0.215,
+    "logloss_market_close": 0.8203,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-3-5",
+    "league": "E0",
+    "kickoff_utc": "2026-10-15T15:00:00+00:00",
+    "home": "Atlético Ficticio",
+    "away": "Deportivo Maqueta",
+    "decision_utc": "2026-10-15T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.5529,
+      "d": 0.2362,
+      "a": 0.2109
+    },
+    "p_market_close": {
+      "h": 0.5817,
+      "d": 0.2205,
+      "a": 0.1978
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.5926,
+    "rps": 0.1222,
+    "logloss_market_close": 0.5418,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-4-0",
+    "league": "D1",
+    "kickoff_utc": "2026-10-18T15:00:00+00:00",
+    "home": "TSV Ejemplo",
+    "away": "Rot-Weiß Ficticio",
+    "decision_utc": "2026-10-18T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3664,
+      "d": 0.2236,
+      "a": 0.4101
+    },
+    "p_market_close": {
+      "h": 0.3885,
+      "d": 0.2262,
+      "a": 0.3854
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.8914,
+    "rps": 0.2412,
+    "logloss_market_close": 0.9535,
+    "rps_market_close": null,
+    "clv": 0.0348
+  },
+  {
+    "match_id": "FX-R-4-1",
+    "league": "D1",
+    "kickoff_utc": "2026-10-19T15:00:00+00:00",
+    "home": "Rot-Weiß Ficticio",
+    "away": "FC Plantilla",
+    "decision_utc": "2026-10-19T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.614,
+      "d": 0.2681,
+      "a": 0.1179
+    },
+    "p_market_close": {
+      "h": 0.6265,
+      "d": 0.2398,
+      "a": 0.1337
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.4878,
+    "rps": 0.0814,
+    "logloss_market_close": 0.4676,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-4-2",
+    "league": "E0",
+    "kickoff_utc": "2026-10-18T15:00:00+00:00",
+    "home": "Atlético Ficticio",
+    "away": "Club Borrador",
+    "decision_utc": "2026-10-18T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.2648,
+      "d": 0.2136,
+      "a": 0.5216
+    },
+    "p_market_close": {
+      "h": 0.252,
+      "d": 0.2157,
+      "a": 0.5323
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.3288,
+    "rps": 0.4063,
+    "logloss_market_close": 1.3783,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-4-3",
+    "league": "E0",
+    "kickoff_utc": "2026-10-19T15:00:00+00:00",
+    "home": "Real Muestra",
+    "away": "Atlético Ficticio",
+    "decision_utc": "2026-10-19T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 3,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.3268,
+      "d": 0.2134,
+      "a": 0.4598
+    },
+    "p_market_close": {
+      "h": 0.3147,
+      "d": 0.229,
+      "a": 0.4563
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.5446,
+    "rps": 0.1591,
+    "logloss_market_close": 1.474,
+    "rps_market_close": null,
+    "clv": -0.0046
+  },
+  {
+    "match_id": "FX-R-4-4",
+    "league": "E0",
+    "kickoff_utc": "2026-10-18T15:00:00+00:00",
+    "home": "Sporting Ejemplo de Prueba",
+    "away": "Real Muestra",
+    "decision_utc": "2026-10-18T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 1,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.5195,
+      "d": 0.2774,
+      "a": 0.2031
+    },
+    "p_market_close": {
+      "h": 0.5363,
+      "d": 0.2875,
+      "a": 0.1762
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.6549,
+    "rps": 0.1361,
+    "logloss_market_close": 0.6231,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-4-5",
+    "league": "E0",
+    "kickoff_utc": "2026-10-19T15:00:00+00:00",
+    "home": "Unión Inventada",
+    "away": "Sporting Ejemplo de Prueba",
+    "decision_utc": "2026-10-19T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 0,
+      "away_goals": 0,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.311,
+      "d": 0.2926,
+      "a": 0.3965
+    },
+    "p_market_close": {
+      "h": 0.3238,
+      "d": 0.2883,
+      "a": 0.3879
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.2289,
+    "rps": 0.1269,
+    "logloss_market_close": 1.2438,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-5-5",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-23T15:00:00+00:00",
+    "home": "Racing Simulado",
+    "away": "CD Hipotético",
+    "decision_utc": "2026-10-23T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 0,
+      "away_goals": 1,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.2812,
+      "d": 0.2273,
+      "a": 0.4915
+    },
+    "p_market_close": {
+      "h": 0.2893,
+      "d": 0.2267,
+      "a": 0.4839
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.7103,
+    "rps": 0.1688,
+    "logloss_market_close": 0.7259,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-6-0",
+    "league": "E0",
+    "kickoff_utc": "2026-10-26T15:00:00+00:00",
+    "home": "Deportivo Maqueta",
+    "away": "Club Borrador",
+    "decision_utc": "2026-10-26T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.4154,
+      "d": 0.2314,
+      "a": 0.3532
+    },
+    "p_market_close": {
+      "h": 0.4024,
+      "d": 0.2267,
+      "a": 0.3709
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.8785,
+    "rps": 0.2333,
+    "logloss_market_close": 0.9103,
+    "rps_market_close": null,
+    "clv": 0.0238
+  },
+  {
+    "match_id": "FX-R-6-1",
+    "league": "E0",
+    "kickoff_utc": "2026-10-27T15:00:00+00:00",
+    "home": "Club Borrador",
+    "away": "Atlético Ficticio",
+    "decision_utc": "2026-10-27T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 2,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.5556,
+      "d": 0.2437,
+      "a": 0.2007
+    },
+    "p_market_close": {
+      "h": 0.5453,
+      "d": 0.2448,
+      "a": 0.2099
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.4118,
+    "rps": 0.1745,
+    "logloss_market_close": 1.4073,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-6-2",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-26T15:00:00+00:00",
+    "home": "Racing Simulado",
+    "away": "Juventud Ensayo",
+    "decision_utc": "2026-10-26T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 2,
+      "away_goals": 3,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3892,
+      "d": 0.2407,
+      "a": 0.3701
+    },
+    "p_market_close": {
+      "h": 0.387,
+      "d": 0.2393,
+      "a": 0.3736
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.994,
+    "rps": 0.2741,
+    "logloss_market_close": 0.9846,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-6-3",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-27T15:00:00+00:00",
+    "home": "Olímpico Falso",
+    "away": "Racing Simulado",
+    "decision_utc": "2026-10-27T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.5031,
+      "d": 0.2729,
+      "a": 0.224
+    },
+    "p_market_close": {
+      "h": 0.4927,
+      "d": 0.2646,
+      "a": 0.2428
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.687,
+    "rps": 0.1485,
+    "logloss_market_close": 0.7079,
+    "rps_market_close": null,
+    "clv": 0.0396
+  },
+  {
+    "match_id": "FX-R-6-4",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-26T15:00:00+00:00",
+    "home": "CD Hipotético",
+    "away": "Olímpico Falso",
+    "decision_utc": "2026-10-26T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3931,
+      "d": 0.2079,
+      "a": 0.399
+    },
+    "p_market_close": {
+      "h": 0.3733,
+      "d": 0.219,
+      "a": 0.4078
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.9188,
+    "rps": 0.2579,
+    "logloss_market_close": 0.897,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-6-5",
+    "league": "SP1",
+    "kickoff_utc": "2026-10-27T15:00:00+00:00",
+    "home": "Juventud Ensayo",
+    "away": "CD Hipotético",
+    "decision_utc": "2026-10-27T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.5648,
+      "d": 0.2207,
+      "a": 0.2145
+    },
+    "p_market_close": {
+      "h": 0.5669,
+      "d": 0.2425,
+      "a": 0.1906
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.5394,
+    "rps": 0.468,
+    "logloss_market_close": 1.6576,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-8-0",
+    "league": "D1",
+    "kickoff_utc": "2026-11-03T15:00:00+00:00",
+    "home": "FC Plantilla",
+    "away": "SV Provisorio",
+    "decision_utc": "2026-11-03T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 3,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.5041,
+      "d": 0.2711,
+      "a": 0.2248
+    },
+    "p_market_close": {
+      "h": 0.492,
+      "d": 0.2609,
+      "a": 0.2471
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.3053,
+    "rps": 0.1523,
+    "logloss_market_close": 1.3436,
+    "rps_market_close": null,
+    "clv": -0.0168
+  },
+  {
+    "match_id": "FX-R-8-1",
+    "league": "D1",
+    "kickoff_utc": "2026-11-04T15:00:00+00:00",
+    "home": "SV Provisorio",
+    "away": "TSV Ejemplo",
+    "decision_utc": "2026-11-04T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 1,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.5247,
+      "d": 0.2434,
+      "a": 0.2319
+    },
+    "p_market_close": {
+      "h": 0.5235,
+      "d": 0.2341,
+      "a": 0.2424
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.6449,
+    "rps": 0.1398,
+    "logloss_market_close": 0.6472,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-8-2",
+    "league": "D1",
+    "kickoff_utc": "2026-11-03T15:00:00+00:00",
+    "home": "TSV Ejemplo",
+    "away": "Rot-Weiß Ficticio",
+    "decision_utc": "2026-11-03T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 0,
+      "away_goals": 1,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3852,
+      "d": 0.2683,
+      "a": 0.3465
+    },
+    "p_market_close": {
+      "h": 0.4156,
+      "d": 0.2531,
+      "a": 0.3313
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.0599,
+    "rps": 0.2877,
+    "logloss_market_close": 1.1047,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-8-3",
+    "league": "D1",
+    "kickoff_utc": "2026-11-04T15:00:00+00:00",
+    "home": "Rot-Weiß Ficticio",
+    "away": "FC Plantilla",
+    "decision_utc": "2026-11-04T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 1,
+      "away_goals": 0,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.3027,
+      "d": 0.2397,
+      "a": 0.4575
+    },
+    "p_market_close": {
+      "h": 0.2641,
+      "d": 0.2471,
+      "a": 0.4888
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.195,
+    "rps": 0.3478,
+    "logloss_market_close": 1.3314,
+    "rps_market_close": null,
+    "clv": 0.0176
+  },
+  {
+    "match_id": "FX-R-8-4",
+    "league": "E0",
+    "kickoff_utc": "2026-11-03T15:00:00+00:00",
+    "home": "Atlético Ficticio",
+    "away": "Unión Inventada",
+    "decision_utc": "2026-11-03T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.3201,
+      "d": 0.2117,
+      "a": 0.4682
+    },
+    "p_market_close": {
+      "h": 0.3251,
+      "d": 0.1894,
+      "a": 0.4855
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.7589,
+    "rps": 0.1926,
+    "logloss_market_close": 0.7226,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-8-5",
+    "league": "E0",
+    "kickoff_utc": "2026-11-04T15:00:00+00:00",
+    "home": "Real Muestra",
+    "away": "Deportivo Maqueta",
+    "decision_utc": "2026-11-04T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "no_result",
+    "result": null,
+    "p_model": {
+      "h": 0.3012,
+      "d": 0.2331,
+      "a": 0.4656
+    },
+    "p_market_close": {
+      "h": 0.3064,
+      "d": 0.2418,
+      "a": 0.4518
+    },
+    "close_source": "FIXTURE",
+    "logloss": null,
+    "rps": null,
+    "logloss_market_close": null,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-9-0",
+    "league": "D1",
+    "kickoff_utc": "2026-11-07T15:00:00+00:00",
+    "home": "Rot-Weiß Ficticio",
+    "away": "SV Provisorio",
+    "decision_utc": "2026-11-07T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 0,
+      "away_goals": 0,
+      "outcome": "D"
+    },
+    "p_model": {
+      "h": 0.531,
+      "d": 0.2734,
+      "a": 0.1956
+    },
+    "p_market_close": {
+      "h": 0.5639,
+      "d": 0.2694,
+      "a": 0.1667
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.2968,
+    "rps": 0.1601,
+    "logloss_market_close": 1.3116,
+    "rps_market_close": null,
+    "clv": 0.0081
+  },
+  {
+    "match_id": "FX-R-9-1",
+    "league": "E0",
+    "kickoff_utc": "2026-11-08T15:00:00+00:00",
+    "home": "Atlético Ficticio",
+    "away": "Deportivo Maqueta",
+    "decision_utc": "2026-11-08T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 2,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.3504,
+      "d": 0.2223,
+      "a": 0.4273
+    },
+    "p_market_close": {
+      "h": 0.3462,
+      "d": 0.2188,
+      "a": 0.435
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.0487,
+    "rps": 0.3023,
+    "logloss_market_close": 1.0607,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-9-2",
+    "league": "E0",
+    "kickoff_utc": "2026-11-07T15:00:00+00:00",
+    "home": "Real Muestra",
+    "away": "Club Borrador",
+    "decision_utc": "2026-11-07T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 1,
+      "outcome": "H"
+    },
+    "p_model": {
+      "h": 0.5263,
+      "d": 0.2407,
+      "a": 0.2331
+    },
+    "p_market_close": {
+      "h": 0.5214,
+      "d": 0.2344,
+      "a": 0.2442
+    },
+    "close_source": "FIXTURE",
+    "logloss": 0.6419,
+    "rps": 0.1393,
+    "logloss_market_close": 0.6512,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-9-3",
+    "league": "E0",
+    "kickoff_utc": "2026-11-08T15:00:00+00:00",
+    "home": "Sporting Ejemplo de Prueba",
+    "away": "Atlético Ficticio",
+    "decision_utc": "2026-11-08T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "settled",
+    "result": {
+      "home_goals": 3,
+      "away_goals": 4,
+      "outcome": "A"
+    },
+    "p_model": {
+      "h": 0.5792,
+      "d": 0.2425,
+      "a": 0.1783
+    },
+    "p_market_close": {
+      "h": 0.5745,
+      "d": 0.2399,
+      "a": 0.1855
+    },
+    "close_source": "FIXTURE",
+    "logloss": 1.7243,
+    "rps": 0.5053,
+    "logloss_market_close": 1.6847,
+    "rps_market_close": null,
+    "clv": -0.0232
+  },
+  {
+    "match_id": "FX-R-9-4",
+    "league": "E0",
+    "kickoff_utc": "2026-11-07T15:00:00+00:00",
+    "home": "Unión Inventada",
+    "away": "Real Muestra",
+    "decision_utc": "2026-11-07T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "pending",
+    "result": null,
+    "p_model": {
+      "h": 0.5379,
+      "d": 0.2155,
+      "a": 0.2467
+    },
+    "p_market_close": {
+      "h": 0.4958,
+      "d": 0.2279,
+      "a": 0.2763
+    },
+    "close_source": "FIXTURE",
+    "logloss": null,
+    "rps": null,
+    "logloss_market_close": null,
+    "rps_market_close": null,
+    "clv": null
+  },
+  {
+    "match_id": "FX-R-9-5",
+    "league": "E0",
+    "kickoff_utc": "2026-11-08T15:00:00+00:00",
+    "home": "Deportivo Maqueta",
+    "away": "Sporting Ejemplo de Prueba",
+    "decision_utc": "2026-11-08T12:00:00+00:00",
+    "model_version": "fixture-0.0",
+    "commit": "0000000fixture",
+    "commit_kind": "seal",
+    "commit_url": "https://github.com/tomasjarufe6-a11y/futbol-prediccion/commit/0000000fixture",
+    "dry_run": false,
+    "status": "pending",
+    "result": null,
+    "p_model": {
+      "h": 0.6263,
+      "d": 0.287,
+      "a": 0.0867
+    },
+    "p_market_close": {
+      "h": 0.6605,
+      "d": 0.2771,
+      "a": 0.0623
+    },
+    "close_source": "FIXTURE",
+    "logloss": null,
+    "rps": null,
+    "logloss_market_close": null,
+    "rps_market_close": null,
+    "clv": null
+  }
+]

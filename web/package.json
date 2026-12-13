@@ -1,0 +1,28 @@
+{
+  "name": "futbol-prediccion-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev",
+    "dev:fixtures": "cross-env USE_FIXTURES=1 astro dev",
+    "check": "astro check",
+    "build": "astro check && astro build",
+    "build:fixtures": "cross-env USE_FIXTURES=1 astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/host-grotesk": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "astro": "^7.5.1",
+    "echarts": "^6.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "cross-env": "^10.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.0"
+  }
+}

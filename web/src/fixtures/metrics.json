@@ -1,0 +1,261 @@
+{
+  "_fixture": "DATOS INVENTADOS para desarrollo",
+  "live": {
+    "n": 44,
+    "logloss_model": null,
+    "logloss_market": null,
+    "rps_model": null,
+    "rps_market": null,
+    "by_date": []
+  },
+  "validation": {
+    "periodo": "FIXTURE inventado",
+    "modelos": [
+      {
+        "modelo": "Mercado cierre (fixture)",
+        "n": 1234,
+        "logloss": 0.9711,
+        "rps": 0.1951,
+        "skill": 0,
+        "ci": null
+      },
+      {
+        "modelo": "Modelo de prueba A",
+        "n": 1234,
+        "logloss": 0.9888,
+        "rps": 0.2011,
+        "skill": -0.0177,
+        "ci": [
+          -0.0211,
+          -0.0141
+        ]
+      },
+      {
+        "modelo": "Modelo de prueba B",
+        "n": 1234,
+        "logloss": 0.9901,
+        "rps": 0.2019,
+        "skill": -0.019,
+        "ci": [
+          -0.0229,
+          -0.015
+        ]
+      }
+    ],
+    "a3": {
+      "flb": [
+        {
+          "casa": "ps",
+          "momento": "close",
+          "desde": 2012,
+          "metodo": "multiplicative",
+          "pendiente": 1.04,
+          "ic": [
+            1.01,
+            1.07
+          ]
+        },
+        {
+          "casa": "ps",
+          "momento": "close",
+          "desde": 2012,
+          "metodo": "shin",
+          "pendiente": 1.01,
+          "ic": [
+            0.98,
+            1.04
+          ]
+        },
+        {
+          "casa": "avg",
+          "momento": "pre",
+          "desde": 2012,
+          "metodo": "multiplicative",
+          "pendiente": 1.08,
+          "ic": [
+            1.05,
+            1.11
+          ]
+        },
+        {
+          "casa": "avg",
+          "momento": "pre",
+          "desde": 2012,
+          "metodo": "shin",
+          "pendiente": 1.03,
+          "ic": [
+            1,
+            1.06
+          ]
+        },
+        {
+          "casa": "b365",
+          "momento": "pre",
+          "desde": 2012,
+          "metodo": "multiplicative",
+          "pendiente": 1.06,
+          "ic": [
+            1.03,
+            1.09
+          ]
+        },
+        {
+          "casa": "b365",
+          "momento": "pre",
+          "desde": 2012,
+          "metodo": "shin",
+          "pendiente": 1.02,
+          "ic": [
+            0.99,
+            1.05
+          ]
+        }
+      ],
+      "pre_vs_cierre": [
+        {
+          "casa": "ps",
+          "n": 999,
+          "logloss_pre": 0.97,
+          "logloss_close": 0.968,
+          "delta": -0.002,
+          "ci": [
+            -0.004,
+            -0.001
+          ]
+        }
+      ]
+    }
+  },
+  "paper": {
+    "n_bets": 20,
+    "max_drawdown": 4.5,
+    "roi": -0.021,
+    "clv_mean": 0.004,
+    "clv_ci": [
+      -0.011,
+      0.019
+    ],
+    "equity": [
+      {
+        "date": "2026-10-02",
+        "value": -0.7569,
+        "lo": -1.2,
+        "hi": 1.2
+      },
+      {
+        "date": "2026-10-03",
+        "value": -1.1007,
+        "lo": -1.6971,
+        "hi": 1.6971
+      },
+      {
+        "date": "2026-10-04",
+        "value": -1.0788,
+        "lo": -2.0785,
+        "hi": 2.0785
+      },
+      {
+        "date": "2026-10-05",
+        "value": -1.5153,
+        "lo": -2.4,
+        "hi": 2.4
+      },
+      {
+        "date": "2026-10-06",
+        "value": -2.2453,
+        "lo": -2.6833,
+        "hi": 2.6833
+      },
+      {
+        "date": "2026-10-07",
+        "value": -2.9465,
+        "lo": -2.9394,
+        "hi": 2.9394
+      },
+      {
+        "date": "2026-10-08",
+        "value": -3.4995,
+        "lo": -3.1749,
+        "hi": 3.1749
+      },
+      {
+        "date": "2026-10-09",
+        "value": -2.9308,
+        "lo": -3.3941,
+        "hi": 3.3941
+      },
+      {
+        "date": "2026-10-10",
+        "value": -2.6349,
+        "lo": -3.6,
+        "hi": 3.6
+      },
+      {
+        "date": "2026-10-11",
+        "value": -1.6086,
+        "lo": -3.7947,
+        "hi": 3.7947
+      },
+      {
+        "date": "2026-10-12",
+        "value": -0.6924,
+        "lo": -3.9799,
+        "hi": 3.9799
+      },
+      {
+        "date": "2026-10-13",
+        "value": -0.1608,
+        "lo": -4.1569,
+        "hi": 4.1569
+      },
+      {
+        "date": "2026-10-14",
+        "value": 0.8,
+        "lo": -4.3267,
+        "hi": 4.3267
+      },
+      {
+        "date": "2026-10-15",
+        "value": 1.1861,
+        "lo": -4.49,
+        "hi": 4.49
+      },
+      {
+        "date": "2026-10-16",
+        "value": 2.0728,
+        "lo": -4.6476,
+        "hi": 4.6476
+      },
+      {
+        "date": "2026-10-17",
+        "value": 3.7133,
+        "lo": -4.8,
+        "hi": 4.8
+      },
+      {
+        "date": "2026-10-18",
+        "value": 5.0146,
+        "lo": -4.9477,
+        "hi": 4.9477
+      },
+      {
+        "date": "2026-10-19",
+        "value": 6.7486,
+        "lo": -5.0912,
+        "hi": 5.0912
+      },
+      {
+        "date": "2026-10-20",
+        "value": 8.0317,
+        "lo": -5.2307,
+        "hi": 5.2307
+      },
+      {
+        "date": "2026-10-21",
+        "value": 9.1484,
+        "lo": -5.3666,
+        "hi": 5.3666
+      }
+    ]
+  }
+}
