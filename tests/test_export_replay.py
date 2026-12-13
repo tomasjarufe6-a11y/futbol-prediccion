@@ -63,7 +63,11 @@ def test_no_2026_and_roles():
 
 
 def test_reserva_nota_roles_and_n_pre():
+    from futbol.config import FEATURES
     from futbol.export import replay as R
+
+    if not (FEATURES / "base.parquet").exists():
+        pytest.skip("Falta base.parquet (CI sin datos)")
 
     idx, seasons = _load()
     txt = R.reserva()

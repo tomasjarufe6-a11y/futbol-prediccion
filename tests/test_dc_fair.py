@@ -71,6 +71,8 @@ def _same_day_decisions(b, n=3):
 def test_dc_fair_same_day_leak_has_power():
     """Fechas con partidos el día de la decisión (Bundesliga, viernes): el modelo real ignora el
     resultado de ese día; un mutante que lo usa sí cambia (control de poder, auditoría 004)."""
+    if not (FEATURES / "base.parquet").exists():
+        pytest.skip("Falta base.parquet (CI sin datos)")
     b = D.load_base(2018)
     b = b[(b["league"] == "D1") & (b["season"] >= 2013)].copy()
     decs = _same_day_decisions(b)

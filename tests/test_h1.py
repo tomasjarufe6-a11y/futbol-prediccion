@@ -85,6 +85,8 @@ def test_h1_prepare_guard():
 def test_shot_coefficients_ignore_validation():
     """Los coeficientes de la señal de tiros salen solo de 2005/06–2018/19."""
     from futbol.config import INTERIM
+    if not (INTERIM / "matches.parquet").exists():
+        pytest.skip("Falta matches.parquet (CI sin datos)")
     m = pd.read_parquet(INTERIM / "matches.parquet",
                         columns=["match_id", "season", "fthg", "ftag", "hs", "as_", "hst", "ast"])
     a = h1.shot_coefficients(m)
