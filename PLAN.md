@@ -332,11 +332,11 @@ Cada resultado se reporta por separado para la parte "con Pinnacle" (2024/25) y 
 | A2 | Mercado sin margen + baselines (Elo, Dixon-Coles, CatBoost+pi) + marco de evaluación | Tabla comparativa reproducible con `make eval` |
 | A3 | Estudio de eficiencia de mercado: sesgo favorito-longshot, pre-cierre vs. cierre, 1X2 vs. hándicap (H4) | Informe con resultados y significancia. **Primer post de LinkedIn** |
 | A4 | Ingesta Understat + modelo de estados H1 | H1 supera a Dixon-Coles en validación. **Cumplido el 2026-12-10 con H1-tiros** (tiros de Football-Data; ficha 003), porque Understat está en mantenimiento. La ingesta de Understat y las variantes xG quedan pendientes y se corren cuando vuelva |
-| A5 | Capa de jugadores H2 | Mejora medible al añadir el once |
-| A6 | Combinador, calibración, H3, H5 | Evaluación en prueba final (una sola vez) |
-| A7 | En vivo: workflows, registro sellado, web | Una jornada completa predicha y liquidada sola |
-| A8 | Capa de noticias con LLM (bajas, rotaciones) evaluada **solo en vivo** | Experimento de 8+ jornadas con y sin la capa |
-| A9 | Segundas divisiones y otros mercados (O/U, AH) | Nichos declarados y medidos |
+| A5 | Capa de jugadores H2 | Mejora medible al añadir el once. **Hecha el 2026-12-13, negativa** (ficha 007): con Transfermarkt (CC0), el once probable (valor, ausencias, expulsiones) no se distingue de DC-005 recalibrado (Δ = −0,0005 [−0,0016; +0,0006]). Transfermarkt está detenido desde julio de 2026, así que no sirve en vivo |
+| A6 | Combinador, calibración, H3, H5 | Evaluación en prueba final (una sola vez). **Hecha el 2026-12-13** (fichas 008 y 009): modelo puro S-log (apilamiento logístico). Prueba final mirada una vez: **Bronce** con una reserva declarada (un insumo sin el rezago de tiros; la ventaja se mantiene donde no influye); **sin Plata ni Oro** (w < 0: el mercado corrige mis desvíos) |
+| A7 | En vivo: workflows, registro sellado, web | Una jornada completa predicha y liquidada sola. **Encendido el 2026-12-13:** predict, settle y la web en GitHub Pages; champion DC-005 y challenger S-log. Cumplido cuando se liquide la primera jornada sola |
+| A8 | Capa de noticias con LLM (bajas, rotaciones) evaluada **solo en vivo** | Experimento de 8+ jornadas con y sin la capa. Diseñada (ficha 010), sin correr |
+| A9 | Segundas divisiones y otros mercados (O/U, AH) | Nichos declarados y medidos. Diseñada (ficha 011), sin correr |
 
 Nota sobre A8: un LLM no se puede validar con partidos pasados porque puede conocer los resultados por su entrenamiento. Solo cuenta la evaluación hacia adelante.
 

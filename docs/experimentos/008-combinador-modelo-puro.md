@@ -266,9 +266,9 @@ n = 3.504 (2024/25 y 2025/26, 1.752 cada una), 113 bloques de fecha y 0 predicci
   **sin** el rezago de 3 días que la ficha 006 fijó para DC-tiros.
   - Es el incumplimiento de la regla 1 que la ficha 003 dejó declarado como abierto, y que nunca
     corregí en H1.
-  - Afecta a los partidos con algún partido de su liga en [C − 2, C − 1]: 685 de 3.504 (2.819 de
-    8.955 en validación).
-  - **En los 2.819 partidos donde no puede actuar, S-log sigue ganándole a los cuatro baselines:**
+  - Afecta a los partidos con algún partido de su liga en [C − 2, C − 1]: 685 de 3.504.
+  - **Análisis post hoc:** en los 2.819 partidos donde el rezago no altera directamente la
+    predicción de H1-tiros, S-log sigue ganándole a los cuatro baselines (detalle en Decisión):
     - DC-005: −0,00436 [−0,00742; −0,00110];
     - Dixon-Coles de referencia: −0,00652;
     - DC-justo: −0,00695;
@@ -286,6 +286,63 @@ n = 3.504 (2024/25 y 2025/26, 1.752 cada una), 113 bloques de fecha y 0 predicci
   - Las cinco ligas quedan entre −0,0042 y −0,0062.
 
 ## Decisión
+**Declaración tardía (falla de protocolo):** H1-tiros arrastraba el incumplimiento de la regla 1
+(tiros sin `disponible_desde`), que la ficha 003 dejó abierto con la indicación "declararlo antes
+de A6/A7". No lo declaré ni lo corregí antes de congelar. Esta ficha decía que los insumos eran
+"walk-forward y sin fuga", y eso no era del todo cierto para los tiros de H1.
+
+**Bronce del modelo declarado: alcanzado**, según el criterio literal de A.9:
+- S-log estaba declarado y congelado antes de la mirada, y hubo una sola mirada;
+- los cuatro IC (B = 2.000) quedan bajo cero, con Δ RPS < 0 en los cuatro.
+
+La cláusula "los corrijo, reporto las dos versiones y no reclamo Bronce con la corregida" no le
+quita el Bronce al declarado, pero obliga a reportar la versión corregida (abajo).
+
+**Análisis post hoc del auditor** (después de la mirada): partidos sin ningún partido de su liga en
+[C − 2, C − 1], es decir, donde el rezago no altera directamente la predicción de H1-tiros. Los pesos
+del apilador sí se entrenaron con H1 sin rezago, así que este análisis no aísla del todo el efecto.
+
+| S-log contra | 2.819 partidos "limpios" | 685 partidos afectados |
+|---|---|---|
+| Dixon-Coles de referencia | −0,00652 [−0,00980; −0,00317] | −0,00502 [−0,01142; +0,00143] |
+| DC-justo | −0,00695 [−0,01056; −0,00336] | −0,00640 [−0,01252; +0,00014] |
+| DC-005 | −0,00436 [−0,00742; −0,00110] | −0,00841 [−0,01451; −0,00206] |
+| CatBoost + pi | −0,00401 [−0,00715; −0,00085] | −0,00624 [−0,01305; +0,00106] |
+
+Δ RPS limpio: −0,0022, −0,0023, −0,0015 y −0,0013. El Δ mayor en los afectados contra DC-005 es
+compatible tanto con ruido como con una ventaja por tiros todavía no publicados: no se puede
+distinguir.
+
+**Versión corregida, pre-declarada antes de correrla (S-log-r3, sin reclamo):**
+- **Especificación:** idéntica a S-log, con un solo cambio. H1-tiros se reemplaza por H1-tiros-r3:
+  - un partido del día D aporta sus tiros a H1 solo si D + 3 ≤ C;
+  - sus goles siguen con D < C;
+  - no cambia ningún hiperparámetro de H1 (`reports/h1_params_tiros.json`).
+- **Datos:** el apilador se reentrena con las predicciones de H1-tiros-r3 de 2014/15 en adelante,
+  con la misma regla por temporada.
+- **Evaluación:** sobre la misma muestra de la prueba (n = 3.504), con el mismo criterio y el mismo
+  bootstrap. Se anota en `reports/prueba_final/miradas.json` como "corrida correctiva, sin reclamo".
+- **Redacción escrita ahora:**
+  - si S-log-r3 queda con IC bajo cero contra los cuatro baselines: "La versión corregida
+    (S-log-r3) también le gana a los cuatro baselines (Δ contra DC-005 [IC]); el Bronce queda
+    confirmado con insumos disponibles en tiempo real";
+  - si algún IC incluye el cero: "Bronce formal del modelo declarado; no confirmado con insumos
+    disponibles en tiempo real (S-log-r3: [lista de Δ e IC])".
+- La corrida se hace cuando exista el rezago opcional en `h1.run_filter`, que reproduce exactamente
+  H1-tiros con el valor por defecto.
+
+**Frase pública:** queda pendiente hasta tener la corrida correctiva, y se escribe con la redacción
+que corresponda de arriba. Base: "En la prueba final (2024/25–2025/26, cinco ligas, una sola
+mirada), mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor
+log-loss que mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0052
+[−0,0079; −0,0024]). Sigue siendo 1,5 % peor que el cierre del mercado y no muestra ventaja para
+apostar (sin Plata ni Oro)."
+
+**Otras decisiones:**
+- El Δ esperable a futuro es probablemente menor que −0,005. El promedio 2017–2023 fue −0,0020
+  [−0,0037; −0,0002].
+- Las versiones posteriores no reclaman Bronce sobre esta muestra.
+- **En vivo:** el challenger S-log usa H1-tiros-r3.
 
 ## Revisión estadística
 Revisión del diseño (2026-12-13, antes del código): **acepta con reservas**. Bloqueantes
@@ -306,22 +363,6 @@ Menores incorporados:
 - recorte, intercepto, `thread_count` y ascendidos de 2014/15;
 - B = 2.000 de A.9 para el veredicto y 10.000 al lado;
 - redacción con "queda peor" y la condición que falla.
-
-**Decisión tras la prueba final:**
-- **Bronce alcanzado**, con la reserva declarada arriba. El criterio se cumple con el modelo
-  declarado y también en la submuestra donde la violación del rezago de H1-tiros no puede actuar.
-- **Frase pública acotada:** "En la prueba final (2024/25–2025/26, cinco ligas, una sola mirada),
-  mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor log-loss que
-  los cuatro baselines congelados, incluido un Dixon-Coles con historia larga (Δ = −0,0052
-  [−0,0079; −0,0025]). Sigue 1,5 % por debajo del cierre del mercado. Un insumo usaba tiros sin el
-  rezago de publicación; en los partidos donde eso no influye, la ventaja se mantiene
-  (Δ = −0,0044 [−0,0074; −0,0011])."
-- El Δ esperable a futuro es probablemente menor que −0,005. El promedio 2017–2023 fue −0,0020
-  [−0,0037; −0,0002].
-- **Lo que no cambia:** las versiones posteriores (p. ej. H1-tiros con rezago) no reclaman Bronce
-  sobre esta muestra.
-- **Para el vivo:** H1-tiros debe aplicar el rezago de tiros. Eso es una versión nueva (H1-tiros-r3),
-  que entra como insumo del challenger S-log en vivo, declarado como tal.
 
 Revisión final antes de la mirada (2026-12-13): **acepta con reservas**, sin bloqueantes
 estadísticos.
@@ -350,3 +391,11 @@ dar resultado. Corregidos sin decisiones nuevas:
   - el manifiesto informa los ajustes de respaldo y el SHA de `base.parquet`;
   - las predicciones de desarrollo se verifican contra `modelo_puro.json` antes de mezclarlas;
   - el informe trae el desglose por temporada.
+
+Revisión del resultado (2026-12-13, después de la mirada): **acepta con reservas**.
+- El criterio literal de Bronce se cumple, y la cláusula de errores no le quita el Bronce al
+  declarado.
+- Faltaba reportar la versión corregida (pre-declarada arriba como S-log-r3) y declarar la falla de
+  protocolo.
+- La submuestra queda rotulada como post hoc, y la frase pública queda corregida y en espera de la
+  corrida correctiva.

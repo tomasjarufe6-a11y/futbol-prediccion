@@ -172,10 +172,11 @@ que el veredicto de Plata y de Oro salga de la misma mirada que Bronce (fase B d
 - **Pinnacle pre en 2024/25** (descriptivo): log-loss 0,96247, frente a 0,96286 del promedio pre.
 
 ## Decisión
-- **Plata y Oro no se alcanzan.** Se cumple el criterio de "no hay edge" de A.9 para el nicho
-  declarado, y se publica tal cual.
+- **Plata y Oro no se alcanzan.** En la prueba final no hay evidencia de edge en el nicho
+  declarado. El criterio de "no hay edge" de A.9 se evalúa en vivo, tras una temporada.
 - La mezcla con el mercado le gana al promedio pre, pero lo hace recalibrándolo (M0 ya lo hace):
-  mi modelo no agrega información sobre el mercado (w < 0 de forma consistente).
+  no se detecta que mi modelo agregue información sobre el mercado (la 2b incluye el cero; w < 0 de
+  forma consistente).
 - **Siguiente:** no se buscan nichos sobre esta muestra. Las segundas divisiones (ficha 011) son una
   muestra nueva.
 
