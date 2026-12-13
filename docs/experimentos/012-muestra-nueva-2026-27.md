@@ -3,7 +3,7 @@
 - Escrita: 2026-12-13 (hora de Chile), antes del código y antes de calcular cualquier predicción
   de 2026/27 con el modelo declarado. El commit y el push son la prueba.
 - Fase: A6/A7 (confirmación fuera de muestra)
-- Estado: abierta
+- Estado: cerrada (no se distingue del cierre de las casas)
 
 ## Por qué
 La prueba final (2024/25–2025/26) ya se miró. Los 657 partidos de 2026/27 que ya se jugaron
@@ -61,5 +61,42 @@ tamaño de la muestra.
 ---
 
 ## Resultado
+(2026-12-13. Ficha `a629d95` → código `66cbd9b` → fase A `2477652` → mirada `1f7e6aa` → resultado
+`446223b`; `reports/muestra_2627/informe.md`.) n = 657, todos con cierre de Betfair Exchange, 0
+predicciones inválidas y 0 ajustes de respaldo.
+
+| Comparación | Δ log-loss [IC 95 %, B = 2.000] |
+|---|---|
+| **S-log − cierre de las casas** (log-loss 0,96780 vs. 0,95974) | **+0,00806 [−0,00142; +0,01718]** |
+| S-log − mercado pre (n = 650) | +0,00426 [−0,00410; +0,01290] |
+| S-log − DC-005 | −0,00603 [−0,01349; +0,00036] |
+| S-log − Dixon-Coles de referencia | −0,00591 [−0,01508; +0,00235] |
+| S-log − DC-justo | −0,00904 [−0,02119; +0,00062] |
+| S-log − CatBoost + pi | −0,00708 [−0,01454; +0,00027] |
+
+**Frase (regla pre-escrita):** "No se puede decir: en 2026/27 (657 partidos) mi modelo y el cierre de
+las casas no se distinguen (Δ = +0,00806 [−0,00142; +0,01718])."
+
+**En palabras simples:** no les ganamos a las casas. Su cierre tuvo un error algo menor (0,960 contra
+0,968, ≈ 0,8 %), aunque con tan pocos partidos la diferencia no es concluyente.
+
+**Apuestas H5** (descriptivo): 4 apuestas, las 4 perdidas; CLV −14,1 % [−20,3; −7,9].
+
+**Auditoría** (`auditor-leakage`, 2026-12-13): **correcta y sin fuga**.
+- Orden verificado con los hashes nuevos.
+- Mutantes en 3 cortes de 2026/27: sin efecto sobre las decisiones anteriores al corte (≤ 3e-16),
+  con control de poder.
+- Reproducción idéntica; con otra semilla o con B = 20.000 el IC sigue incluyendo el cero.
+
+**Observaciones:**
+- Hay solo 21 bloques, así que el IC percentil es algo optimista, lo que refuerza "no se puede
+  decir".
+- **Omisión:** la ficha prometía S-log-r3 "al lado" y no se calculó. No lo agrego después de mirar.
+  En la prueba final, la diferencia entre ambos fue de +0,00002.
+- El S-log declarado usa H1-tiros sin el rezago de tiros (reserva de la ficha 008).
 
 ## Decisión
+- Respuesta a la pregunta de Tomás: **no le ganamos al cierre de las casas** en esta muestra; la
+  diferencia no es concluyente.
+- Esta muestra queda como información para el modelo, tal como estaba escrito: los insumos ya la usan
+  en cada decisión en vivo. No se usa para elegir ni ajustar nada.

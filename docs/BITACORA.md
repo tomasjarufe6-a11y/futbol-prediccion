@@ -8,6 +8,7 @@
   encendida** (predict y settle en GitHub Actions, web en
   https://tomasjarufe6-a11y.github.io/futbol-prediccion/), y se cumple cuando la primera jornada se
   liquide sola. A8 y A9 diseñadas (fichas 010 y 011), sin correr.
+- **Muestra 2026/27 hasta el 07/12** (ficha 012): miradas = **1**.
 - **Prueba final (2024/25, 2025/26):** miradas = **1** (2026-12-13 14:12 UTC, `c695d4e`), más una
   corrida correctiva pre-declarada y sin reclamo (S-log-r3). **No se vuelve a mirar.**
 - **Miradas a validación (2019/20–2023/24):** fichas 003–009.
@@ -86,6 +87,13 @@ Tomás autorizó: modo persistente con subagentes, correr la prueba final sin co
   - web Astro en GitHub Pages;
   - S-log como challenger con sello paralelo;
   - presupuesto de The Odds API de ≈ 475 créditos al mes (día de reinicio: 10).
+
+- **Ficha 012, muestra nueva 2026/27** (657 partidos ya jugados, una sola mirada): S-log − cierre
+  de las casas = +0,0081 [−0,0014; +0,0172], **"no se puede decir"**. En simple: no les ganamos a
+  las casas (su cierre tuvo un error ≈ 0,8 % menor), aunque no es concluyente. Contra DC-005:
+  −0,0060 [−0,0135; +0,0004]. Auditada: correcta.
+- **Coautor:** quité la línea de coautor de los 53 commits (reescritura de la historia, sin cambiar
+  contenidos ni fechas). Las equivalencias de hashes están en `docs/equivalencias_commits.md`.
 
 **Correcciones al plan:**
 - A.7: el cierre de Betfair va con la cuota cruda, sin comisión;
