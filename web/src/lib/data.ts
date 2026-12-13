@@ -277,6 +277,7 @@ export function loadExperiments(): Loaded<Experiment[]> {
     titulo: str(e.titulo ?? e.title) ?? '',
     estado: str(e.estado ?? e.status) ?? '',
     resultado: str(e.resultado ?? e.result) ?? '',
+    result_from: str(e.result_from),
     file: str(e.file),
   })).filter((e) => e.titulo !== '');
   return { file, status: rows.length ? 'ok' : 'empty', data: rows.length ? rows : null };

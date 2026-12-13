@@ -12,6 +12,15 @@ export function fmt(x: number | null | undefined, digits = 4): string {
   return (x < 0 && Number(s.replace(/\./g, '').replace(',', '.')) !== 0 ? MINUS : '') + s;
 }
 
+/** Frases copiadas de informes: "−" tipográfico ante números y nombres de modelo legibles
+ *  ("s_log" → "S-log", "s_log_r3" → "S-log-r3"). */
+export function typo(s: string | null | undefined): string {
+  if (!s) return '';
+  return s
+    .replace(/\bs_log(?:_(r\d+))?\b/g, (_m, r: string | undefined) => (r ? `S-log-${r}` : 'S-log'))
+    .replace(/(^|[\s(\[=;:,])-(?=\d)/g, `$1${MINUS}`);
+}
+
 /** Con signo explícito (+/−), para diferencias. */
 export function fmtSigned(x: number | null | undefined, digits = 4): string {
   if (x == null || !Number.isFinite(x)) return '—';
@@ -68,6 +77,15 @@ export function longDate(iso: string | null | undefined): string {
 }
 
 /** "13-12-2026". */
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+
+/** Mes AAAA-MM → "dic 2024". */
+export function monthLabel(ym: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(ym ?? '');
+  if (!m) return '—';
+  return `${MONTHS[Number(m[2]) - 1] ?? m[2]} ${m[1]}`;
+}
+
 export function shortDate(iso: string | null | undefined): string {
   const d = toDate(iso);
   if (!d) return '—';

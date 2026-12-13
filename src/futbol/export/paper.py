@@ -9,8 +9,10 @@ Usa la regla H5 congelada (`market_layer.h5_bets`, ficha 009) sobre la mezcla M1
     exportación. Nada de 2026/27 (ficha 012).
 Banda del azar: 2.000 estrategias aleatorias con la lógica de `market_layer.random_strategies`
 (mismo N, muestra usable con cuota <= 6, `default_rng(0)`, mismas extracciones que `bet_summary`),
-ordenadas por fecha de decisión; percentiles 5 y 95 de la curva acumulada en cada número de
-apuesta k (eje x = k-ésima apuesta, que se alinea con las fechas de las apuestas reales).
+acumulado de cada una a fin de cada temporada con apuestas reales; percentiles 5 y 95 en esos
+cortes. Solo se publican agregados (resumen y curva por temporada; una temporada con 1 sola apuesta
+se fusiona con la siguiente o la anterior); por apuesta: mes, liga y partido, sin selección ni
+resultado. Nada publicado permite deducir una cuota (términos de Football-Data).
 """
 
 from __future__ import annotations
@@ -29,9 +31,9 @@ from futbol.models import walkforward as W
 
 OUT = ROOT / "web" / "public" / "data" / "paper.json"
 CONFIRM = W.FINAL_TEST_CONFIRM
+MIN_PER_CUT = 3  # apuestas mínimas por corte de la curva
 CONTEXT = ("La regla apuesta muy poco y con CLV negativo: no hay ventaja (fichas 009 y 012). "
            "Es dinero de papel: nunca hubo dinero real.")
-OUTCOME = ["Local", "Empate", "Visita"]
 SPLITS = {
     "validacion": {"label": "Validación 2019/20–2023/24", "max_season": 2023, "first": 2019,
                    "preds": FEATURES / "preds_mezcla.parquet", "final": False},
@@ -40,7 +42,12 @@ SPLITS = {
 }
 
 
-def kelly_path(bets: pd.DataFrame) -> list[float]:
+def month_end(dec: pd.Series | np.ndarray) -> np.ndarray:
+    """Mes (AAAA-MM) de cada fecha de decisión."""
+    return pd.to_datetime(pd.Series(np.asarray(dec))).dt.strftime("%Y-%m").to_numpy()
+
+
+def kelly_by_decision(bets: pd.DataFrame) -> pd.Series:
     """Misma lógica que `market_layer.kelly_bank`, guardando el banco tras cada apuesta."""
     bank, out = ML.BANK0, {}
     for _, g in bets.groupby("decision_utc", sort=True):
@@ -48,23 +55,49 @@ def kelly_path(bets: pd.DataFrame) -> list[float]:
         bank += float((bank * f.clip(lower=0) * g["profit"]).sum())
         for mid in g.index:
             out[mid] = bank
-    return [round(out[m], 4) for m in bets.index]
+    return pd.Series([out[m] for m in bets.index], index=bets.index)
 
 
-def random_band(mk: pd.DataFrame, n: int, rng: np.random.Generator) -> tuple[list, list]:
-    """Percentiles 5-95 de la curva acumulada de N_RANDOM estrategias al azar (como
-    `random_strategies`, mismas extracciones), con las apuestas ordenadas por fecha."""
+def season_groups(counts: dict[int, int]) -> list[list[int]]:
+    """Agrupa temporadas consecutivas (con apuestas) para que cada corte tenga >= 2 apuestas: una
+    temporada con 1 sola apuesta se fusiona con la siguiente (la última, con la anterior). Con un
+    corte de 1 apuesta, la diferencia del acumulado dejaría deducir su cuota."""
+    groups: list[list[int]] = []
+    cur: list[int] = []
+    for s_ in sorted(counts):
+        cur.append(s_)
+        if sum(counts[x] for x in cur) >= MIN_PER_CUT:
+            groups.append(cur)
+            cur = []
+    if cur:
+        if groups:
+            groups[-1].extend(cur)
+        else:
+            groups.append(cur)
+    return groups
+
+
+def season_label(g: list[int]) -> str:
+    lab = [f"{x}/{(x + 1) % 100:02d}" for x in (g[0], g[-1])]
+    return lab[0] if len(g) == 1 else f"{lab[0]}–{lab[1]}"
+
+
+def random_band(mk: pd.DataFrame, n: int, cuts: list[int],
+                rng: np.random.Generator) -> tuple[list, list]:
+    """Percentiles 5-95, a fin de cada corte (última temporada del grupo), del beneficio plano
+    acumulado de N_RANDOM estrategias al azar (como `random_strategies`, mismas extracciones):
+    para cada estrategia, suma de sus apuestas de esa temporada o anteriores."""
     c = mk[["odds_h", "odds_d", "odds_a"]].to_numpy()
     ok = (c <= ML.MAX_ODDS) & mk["usable"].to_numpy()[:, None]
     pool = np.flatnonzero(ok.any(axis=1))
     y = mk["y"].to_numpy()
-    dec = mk["decision_utc"].to_numpy()
-    curves = np.empty((ML.N_RANDOM, min(n, len(pool))))
+    sea = mk["season"].to_numpy()
+    curves = np.empty((ML.N_RANDOM, len(cuts)))
     for r in range(ML.N_RANDOM):
         idx = rng.choice(pool, size=min(n, len(pool)), replace=False)
         ks = np.array([rng.choice(np.flatnonzero(ok[i])) for i in idx])
         pr = np.where(y[idx] == ks, c[idx, ks] - 1, -1.0)
-        curves[r] = np.cumsum(pr[np.argsort(dec[idx], kind="stable")])
+        curves[r] = [(pr[sea[idx] <= cut]).sum() for cut in cuts]
     lo, hi = np.percentile(curves, [5, 95], axis=0)
     return [round(float(v), 4) for v in lo], [round(float(v), 4) for v in hi]
 
@@ -77,7 +110,8 @@ def _num(x: float, nd: int = 0, sign: bool = False) -> str:
 
 def band_note() -> str:
     return (f"Banda puntual (no simultánea) de {_num(ML.N_RANDOM)} estrategias al azar con el "
-            "mismo número de apuestas; con n pequeño la curva puede salir de la banda por azar. "
+            "mismo número de apuestas, evaluada a fin de cada temporada con apuestas; con n "
+            "pequeño la curva puede salir de la banda por azar. "
             "Manda el CLV: si su IC queda bajo cero, no hay ventaja aunque el beneficio sea "
             "positivo.")
 
@@ -99,29 +133,32 @@ def build_split(name: str) -> dict:
     summ = ML.bet_summary(bets, mk)
     ti = pd.read_parquet(ML.INTERIM / "matches.parquet", columns=["match_id", "home", "away"])
     ti = ti.set_index("match_id").reindex(bets.index)
-    cum = bets["profit"].cumsum()
-    lo, hi = random_band(mk, len(bets), np.random.default_rng(ML.SEED))
-    rows = []
-    for (_mid, b), (_, t), cu, bk in zip(bets.iterrows(), ti.iterrows(), cum, kelly_path(bets),
-                                        strict=True):
-        rows.append({
-            "date": pd.Timestamp(b["decision_utc"]).strftime("%Y-%m-%d"),
-            "match": f"{t['home']} – {t['away']}", "bet": OUTCOME[int(b["k"])],
-            "clv": round(float(b["clv"]), 4), "won": bool(b["win"]),
-            # Sin beneficio por apuesta: con él se deduce la cuota cruda (términos de
-            # Football-Data). La curva acumulada es un agregado propio.
-            "cum_profit": round(float(cu), 4),
-            "bank_kelly": bk})
-    n_below = sum(r["cum_profit"] < v for r, v in zip(rows, lo, strict=True))
+    mon = month_end(bets["decision_utc"].to_numpy())
+    # Solo agregados: nada por apuesta permite deducir la cuota (términos de Football-Data).
+    # Curva por temporada (cortes de >= 2 apuestas); por apuesta, sin selección ni resultado.
+    groups = season_groups(bets["season"].value_counts().to_dict())
+    cuts = [g[-1] for g in groups]
+    cum_all = bets["profit"].cumsum()
+    bank_all = kelly_by_decision(bets)
+    sea = bets["season"].to_numpy()
+    last = [int(np.flatnonzero(sea <= cut)[-1]) for cut in cuts]
+    lo, hi = random_band(mk, len(bets), cuts, np.random.default_rng(ML.SEED))
+    rows = [{"month": m, "league": str(mk.at[mid, "league"]),
+             "match": f"{ti.at[mid, 'home']} – {ti.at[mid, 'away']}"}
+            for mid, m in zip(bets.index, mon, strict=True)]
+    cp = [round(float(cum_all.iloc[i]), 4) for i in last]
+    n_below = sum(v < low for v, low in zip(cp, lo, strict=True))
     out = {"label": cfg["label"], "n_bets": len(rows), "band_note": band_note(),
            "n_below_band": n_below, "bets": rows,
-            "curve": {"cum_profit": [r["cum_profit"] for r in rows], "lo": lo, "hi": hi,
-                      "bank_kelly": [r["bank_kelly"] for r in rows]},
-            "summary": {"n": summ["n"], "clv": summ["clv"], "clv_ci": summ["clv_ic"],
-                        "roi_flat": summ["roi_plano"], "drawdown_flat": summ["drawdown_plano"],
-                        "bank_kelly": summ["banco_kelly"], "drawdown_kelly": summ["drawdown_kelly"],
-                        "clv_random_percentile": summ["percentil_clv_azar"],
-                        "roi_random_percentile": summ["percentil_roi_azar"]}}
+           "curve": {"season": [season_label(g) for g in groups],
+                     "n": [int(np.isin(sea, g).sum()) for g in groups],
+                     "cum_profit": cp, "lo": lo, "hi": hi,
+                     "bank_kelly": [round(float(bank_all.iloc[i]), 4) for i in last]},
+           "summary": {"n": summ["n"], "clv": summ["clv"], "clv_ci": summ["clv_ic"],
+                       "roi_flat": summ["roi_plano"], "drawdown_flat": summ["drawdown_plano"],
+                       "bank_kelly": summ["banco_kelly"], "drawdown_kelly": summ["drawdown_kelly"],
+                       "clv_random_percentile": summ["percentil_clv_azar"],
+                       "roi_random_percentile": summ["percentil_roi_azar"]}}
     if cfg["final"]:
         out["n_note"] = n_note(out["summary"])
     return out

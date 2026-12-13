@@ -1,7 +1,7 @@
 ---
 // Franja de la portada: veredicto de la prueba final (una sola mirada) y la frase pública.
 import type { FinalTest } from '../lib/types';
-import { fmt, fmtInt } from '../lib/format';
+import { fmtInt, pct, typo } from '../lib/format';
 import { href } from '../lib/site';
 
 interface Props { ft: FinalTest }
@@ -10,7 +10,7 @@ const levels = [
   { name: 'Bronce', ok: ft.verdict.bronce,
     why: ft.verdict.bronce ? `Le gana a los ${ft.comparisons.length} baselines congelados` : 'No le gana a todos los baselines' },
   { name: 'Plata', ok: ft.verdict.plata,
-    why: ft.gap_close != null ? `Su log-loss queda ${fmt(ft.gap_close, 4)} sobre el del cierre del mercado` : 'No se acerca al cierre del mercado' },
+    why: ft.gap_close != null ? `Su log-loss queda ${pct(ft.gap_close, 2)} sobre el del cierre del mercado` : 'No se acerca al cierre del mercado' },
   { name: 'Oro', ok: ft.verdict.oro,
     why: ft.bets != null ? `${fmtInt(ft.bets)} apuestas de papel: muy pocas para reclamarlo` : 'Sin ventaja demostrada para apostar' },
 ];
@@ -36,10 +36,10 @@ const levels = [
       <div>
         {ft.public_phrase && (
           <blockquote class="border-l-2 border-accent pl-4 text-[1.0625rem] leading-relaxed">
-            <p>{ft.public_phrase}</p>
+            <p>{typo(ft.public_phrase)}</p>
           </blockquote>
         )}
-        {ft.reservation && <p class="mt-4 text-sm leading-relaxed text-muted"><span class="font-medium text-ink">Reserva declarada:</span> {ft.reservation}</p>}
+        {ft.reservation && <p class="mt-4 text-sm leading-relaxed text-muted"><span class="font-medium text-ink">Reserva declarada:</span> {typo(ft.reservation)}</p>}
         <a class="link mt-4 inline-flex min-h-11 items-center text-sm" href={`${href('modelo-vs-mercado')}#prueba-final`}>Ver la tabla completa con los intervalos</a>
       </div>
     </div>

@@ -128,14 +128,14 @@ function decimalsOf(x: number): number {
   return i < 0 ? 0 : s.length - i - 1;
 }
 
-function fmtIntervalText(raw: string, key: string): string {
+function fmtIntervalText(raw: string, key: string, digits?: number): string {
   const m = raw.replace(/−/g, '-').match(/^\s*([\[(])\s*([^,;]+?)\s*[,;]\s*([^\])]+?)\s*([\])])\s*$/);
   if (!m) return raw;
   const a = m[2]!, b = m[3]!;
   if (Number.isNaN(Number(a)) || Number.isNaN(Number(b))) return raw;
   const signed = /^[+-]/.test(a) || /^[+-]/.test(b) || isDeltaKey(key);
   const dec = (x: string) => x.split('.')[1]?.length ?? 0;
-  const d = Math.max(dec(a), dec(b));
+  const d = digits ?? Math.max(dec(a), dec(b));
   const f = (s: string) => (signed ? fmtSigned(Number(s), d) : fmt(Number(s), d));
   return `${m[1]}${f(a)}; ${f(b)}${m[4]}`;
 }
@@ -145,16 +145,40 @@ function isDeltaKey(k: string): boolean {
   return s === 'delta' || s.startsWith('d') && (s === 'dlogloss' || s === 'drps') || s.startsWith('dif') || s === 'roi' || s.startsWith('ic') || s.endsWith('_ic') || s.includes('skill');
 }
 
-export function cell(key: string, v: unknown): string {
+/** Columnas que no son medidas (conteos, temporadas): no fijan los decimales de la tabla. */
+function isCountKey(k: string): boolean {
+  return k === 'n' || k.startsWith('n_') || k === 'desde' || k === 'season' || k === 'temporada' || k === 'grupo';
+}
+
+/** Decimales comunes de una tabla: los de su medida más fina (entre 2 y 5), para que todos los
+ *  números de la misma tabla lleven la misma cantidad. */
+export function tableDigits(rows: Obj[], cols: string[]): number {
+  let d = 0;
+  const see = (x: number) => { if (!Number.isInteger(x)) d = Math.max(d, decimalsOf(x)); };
+  for (const r of rows) for (const c of cols) {
+    const k = c.toLowerCase();
+    if (isCountKey(k)) continue;
+    const v = r[c];
+    if (typeof v === 'number') see(v);
+    else if (Array.isArray(v)) { const iv = parseInterval(v); if (iv) iv.forEach(see); }
+    else if (typeof v === 'string' && /^\s*[\[(]/.test(v)) {
+      const m = v.replace(/−/g, '-').match(NUM_RE);
+      if (m) for (const s of m) { const dd = s.split('.')[1]?.length ?? 0; d = Math.max(d, dd); }
+    }
+  }
+  return Math.min(5, Math.max(2, d));
+}
+
+export function cell(key: string, v: unknown, digits?: number): string {
   if (v == null) return '—';
   const k = key.toLowerCase();
   if (Array.isArray(v)) {
     const iv = parseInterval(v);
-    return iv ? `[${fmtSigned(iv[0], 4)}; ${fmtSigned(iv[1], 4)}]` : v.join(', ');
+    return iv ? `[${fmtSigned(iv[0], digits ?? 4)}; ${fmtSigned(iv[1], digits ?? 4)}]` : v.join(', ');
   }
   if (typeof v === 'boolean') return v ? 'sí' : 'no';
   if (typeof v === 'string') {
-    if (/^\s*[\[(]/.test(v)) return fmtIntervalText(v, k);
+    if (/^\s*[\[(]/.test(v)) return fmtIntervalText(v, k, digits);
     if (k === 'grupo' && /^[A-Z]{1,3}\d$/.test(v)) return leagueName(v);
     if (k === 'model' || k === 'modelo' || k === 'contra') return modelName(v);
     if (k === 'casa') return bookName(v);
@@ -168,8 +192,8 @@ export function cell(key: string, v: unknown): string {
   if (k === 'grupo' && Number.isInteger(x) && x > 1900) return `${x}/${String((x + 1) % 100).padStart(2, '0')}`;
   if (k === 'desde' || k === 'season' || k === 'temporada') return String(x);
   if (k === 'n' || k.startsWith('n_')) return fmtInt(x);
-  if (k === 'p' || k.startsWith('p_unilateral') || k.startsWith('p_holm')) return x < 0.0001 ? '< 0,0001' : fmt(x, 4);
-  const d = k === 'pendiente' ? 3 : Math.min(5, Math.max(2, decimalsOf(x)));
+  if (k === 'p' || k.startsWith('p_unilateral') || k.startsWith('p_holm')) return x < 0.0001 ? '< 0,0001' : fmt(x, digits ?? 4);
+  const d = digits ?? (k === 'pendiente' ? 3 : Math.min(5, Math.max(2, decimalsOf(x))));
   return isDeltaKey(k) ? fmtSigned(x, d) : fmt(x, d);
 }
 

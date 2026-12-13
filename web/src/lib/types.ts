@@ -132,6 +132,8 @@ export interface Experiment {
   titulo: string;
   estado: string;
   resultado: string;
+  /** Número de la ficha de donde sale la frase vigente, si no es esta misma. */
+  result_from: string | null;
   file: string | null;
 }
 

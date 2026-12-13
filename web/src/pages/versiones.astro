@@ -5,23 +5,30 @@ import Section from '../components/Section.astro';
 import EmptyState from '../components/EmptyState.astro';
 import { loadExperiments, loadUpcoming } from '../lib/data';
 import { shortCommit } from '../lib/format';
+import type { Experiment } from '../lib/types';
 import { REPO } from '../lib/site';
 
 const exp = loadExperiments();
 const up = loadUpcoming();
 const list = [...(exp.data ?? [])].sort((a, b) => b.numero.localeCompare(a.numero, 'es', { numeric: true }));
 
-function kindOf(estado: string, resultado: string): { label: string; cls: string } {
-  const s = `${estado} ${resultado}`.toLowerCase();
-  const e = estado.toLowerCase();
+// Etiqueta de cada ficha. "Negativo" = una hipótesis propia que no cumplió su criterio. Las fichas
+// de baseline (004, 005) no prueban un modelo propio: no cuentan como negativas aunque su frase
+// vigente hable de H1. "No se puede decir" (012) es no concluyente, no negativo.
+function kindOf(x: Experiment): { label: string; cls: string } {
+  const s = `${x.estado} ${x.resultado}`.toLowerCase();
+  const e = x.estado.toLowerCase();
   if (/^diseñada/.test(e)) return { label: 'Diseñada', cls: 'border-dashed border-line-strong text-muted' };
   if (/prueba final/.test(e) && /bronce/.test(e)) return { label: 'Bronce', cls: 'border-accent text-accent' };
-  if (/no cumple|negativ|descart|falla|no se distingue/.test(s)) return { label: 'Negativo', cls: 'border-ink text-ink' };
+  if (/no se puede decir|no concluyente/.test(s)) return { label: 'No concluyente', cls: 'border-line-strong text-muted' };
+  if (/\bbaseline\b/i.test(x.titulo)) return { label: 'Baseline', cls: 'border-line-strong text-muted' };
+  if (/no cumple|negativ|descart|falla|no alcanza|no se distingue/.test(s)) return { label: 'Negativo', cls: 'border-ink text-ink' };
   if (/cumple|cumplido|positiv|supera/.test(s)) return { label: 'Cumple', cls: 'border-accent text-accent' };
   if (/abierta|en curso|pendiente|corriendo/.test(s)) return { label: 'Abierto', cls: 'border-dashed border-line-strong text-muted' };
   return { label: 'Cerrado', cls: 'border-line-strong text-muted' };
 }
-const negatives = list.filter((e) => kindOf(e.estado, e.resultado).label === 'Negativo').length;
+const negList = list.filter((e) => kindOf(e).label === 'Negativo').map((e) => e.numero).sort();
+const negatives = negList.length;
 ---
 <Base title="Versiones y experimentos" current="versiones" description="Cada experimento del proyecto con su hipótesis, su estado y su resultado, incluidos los que no funcionaron.">
   <PageHeader eyebrow="El proyecto · versiones" title="Versiones y experimentos, incluidos los que fallaron">
@@ -39,11 +46,11 @@ const negatives = list.filter((e) => kindOf(e.estado, e.resultado).label === 'Ne
     </Section>
   )}
 
-  <Section title="Experimentos" id="experimentos" note={list.length ? `${list.length} fichas · ${negatives} con resultado negativo` : undefined}>
+  <Section title="Experimentos" id="experimentos" note={list.length ? `${list.length} fichas · ${negatives} con resultado negativo${negatives ? ` (${negList.join(', ')})` : ''}` : undefined}>
     {list.length > 0 ? (
       <ol class="divide-y divide-line border-y border-line">
         {list.map((e) => {
-          const k = kindOf(e.estado, e.resultado);
+          const k = kindOf(e);
           return (
             <li class="grid gap-x-8 gap-y-3 py-6 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1.3fr)]">
               <p class="num text-3xl leading-none tracking-tight text-muted">{e.numero}</p>
@@ -54,7 +61,7 @@ const negatives = list.filter((e) => kindOf(e.estado, e.resultado).label === 'Ne
                   <span class="text-muted">{e.estado}</span>
                 </p>
               </div>
-              <p class="leading-relaxed text-muted md:text-ink">{e.resultado || 'Sin resultado todavía.'}</p>
+              <p class="leading-relaxed text-muted md:text-ink">{e.resultado || 'Sin resultado todavía.'}{e.result_from && <span class="num text-sm text-muted"> (frase vigente: ficha {e.result_from})</span>}</p>
             </li>
           );
         })}

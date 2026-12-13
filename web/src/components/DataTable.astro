@@ -1,12 +1,14 @@
 ---
-import { cell, colName, isNumericCol } from '../lib/tables';
-interface Props { rows: Record<string, unknown>[]; caption?: string; columns?: string[] }
-const { rows, caption, columns } = Astro.props;
+import { cell, colName, isNumericCol, tableDigits } from '../lib/tables';
+// uniform: todos los números de medida con los mismos decimales (los de la medida más fina).
+interface Props { rows: Record<string, unknown>[]; caption?: string; columns?: string[]; uniform?: boolean }
+const { rows, caption, columns, uniform = false } = Astro.props;
 const cols = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => rows.some((r) => {
   const v = r[k];
   return v === null || typeof v !== 'object' || Array.isArray(v);
 }));
 const numeric = Object.fromEntries(cols.map((c) => [c, isNumericCol(rows, c)]));
+const digits = uniform ? tableDigits(rows, cols) : undefined;
 ---
 <div class="overflow-x-auto">
   <table class="data-table">
@@ -14,7 +16,7 @@ const numeric = Object.fromEntries(cols.map((c) => [c, isNumericCol(rows, c)]));
     <thead><tr>{cols.map((c) => <th scope="col" class:list={[numeric[c] && 'r']}>{colName(c)}</th>)}</tr></thead>
     <tbody>
       {rows.map((r) => (
-        <tr>{cols.map((c) => <td class:list={[numeric[c] && 'r num']}>{cell(c, r[c])}</td>)}</tr>
+        <tr>{cols.map((c) => <td class:list={[numeric[c] && 'r num']}>{cell(c, r[c], digits)}</td>)}</tr>
       ))}
     </tbody>
   </table>

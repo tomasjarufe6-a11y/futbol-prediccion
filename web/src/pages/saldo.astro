@@ -7,14 +7,14 @@ import Stat from '../components/Stat.astro';
 import Chart from '../components/Chart.astro';
 import Term from '../components/Term.astro';
 import { loadPaper } from '../lib/data2';
-import { fmt, fmtInt, fmtSigned, shortDate } from '../lib/format';
+import { fmt, fmtInt, fmtSigned, leagueName, monthLabel } from '../lib/format';
 
 const pp = loadPaper();
 const paper = pp.data;
 const pctS = (x: number | null, d = 1) => (x == null ? '—' : `${fmtSigned(x * 100, d)} %`);
 const ord = (x: number | null) => (x == null ? '—' : `${fmt(x, 0)}`);
 ---
-<Base title="Saldo de papel" current="saldo" description="Qué habría pasado apostando con dinero de papel con mi regla congelada: curva acumulada contra la banda del azar, cada apuesta y el CLV con su intervalo.">
+<Base title="Saldo de papel" current="saldo" description="Qué habría pasado apostando con dinero de papel con mi regla congelada: curva por temporada contra la banda del azar, la lista de apuestas y el CLV promedio con su intervalo.">
   <PageHeader eyebrow="¿Funciona? · saldo de papel" title="Saldo de papel: ¿hay ventaja para apostar?">
     <p>
       Simulo apuestas sin dinero real con una regla congelada antes de mirar los resultados. Lo que manda es el{' '}
@@ -34,14 +34,16 @@ const ord = (x: number | null) => (x == null ? '—' : `${fmt(x, 0)}`);
       )}
       {paper.splits.map((sp) => {
         const s = sp.summary;
-        const pts = sp.curve.cum_profit.map((y, i) => ({
-          x: String(i + 1), y, lo: sp.curve.lo[i] ?? null, hi: sp.curve.hi[i] ?? null,
-          tip: `Apuesta ${i + 1}${sp.bets[i] ? ` · ${shortDate(sp.bets[i]!.date)} · ${sp.bets[i]!.match}` : ''}`,
-        })).filter((p): p is { x: string; y: number; lo: number | null; hi: number | null; tip: string } => p.y != null);
+        const pts = sp.curve.cum_profit.map((y, i) => {
+          const m = sp.curve.season[i] ?? '';
+          const k = sp.curve.n[i] ?? 0;
+          return { x: m, n: k, y, lo: sp.curve.lo[i] ?? null, hi: sp.curve.hi[i] ?? null, bank: sp.curve.bank_kelly[i] ?? null,
+            tip: `Fin de ${m} · ${k} ${k === 1 ? 'apuesta' : 'apuestas'}` };
+        }).filter((p): p is { x: string; n: number; y: number; lo: number | null; hi: number | null; bank: number | null; tip: string } => p.y != null);
         return (
           <Section title={sp.label} id={sp.key === 'prueba_final' ? 'prueba-final' : sp.key} note={sp.key === 'prueba_final' ? 'Prueba final: una sola mirada' : 'Validación: aquí se eligió la regla'}>
             <div class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
-              <Stat label="Apuestas" value={fmtInt(s.n ?? sp.n_bets)} sub={sp.bets.length ? `${shortDate(sp.bets[0]!.date)} a ${shortDate(sp.bets[sp.bets.length - 1]!.date)}` : undefined} />
+              <Stat label="Apuestas" value={fmtInt(s.n ?? sp.n_bets)} sub={sp.bets.length ? `${monthLabel(sp.bets[0]!.month)} a ${monthLabel(sp.bets[sp.bets.length - 1]!.month)}` : undefined} />
               <Stat label="CLV promedio" tone="model" value={pctS(s.clv, 2)}
                 sub={s.clv_ci ? `IC 95 % [${fmtSigned(s.clv_ci[0] * 100, 2)}; ${fmtSigned(s.clv_ci[1] * 100, 2)}] %` : 'sin intervalo'} />
               <Stat label="Ganancia plana por apuesta (ROI)" value={pctS(s.roi_flat, 1)} sub={s.drawdown_flat != null ? `peor racha: −${fmt(s.drawdown_flat, 1)} unidades` : undefined} />
@@ -57,17 +59,17 @@ const ord = (x: number | null) => (x == null ? '—' : `${fmt(x, 0)}`);
             )}
             {pts.length > 0 && (
               <div class="mt-8">
-                <Chart kind="equity" payload={{ points: pts, xName: 'Número de apuesta' }} label={`Ganancia acumulada de papel en ${sp.label}, contra la banda del azar`}
+                <Chart kind="equity" payload={{ points: pts, xName: 'Temporada' }} label={`Ganancia acumulada de papel a fin de cada temporada en ${sp.label}, contra la banda del azar`}
                   legend={[{ name: 'Ganancia acumulada (unidades)', tone: 'model' }, { name: 'Banda del azar (5–95 %)', tone: 'band' }]}>
                   <table class="data-table">
-                    <thead><tr><th class="r">#</th><th class="r">Acumulado</th><th class="r">Azar (5 %)</th><th class="r">Azar (95 %)</th></tr></thead>
-                    <tbody>{pts.map((p) => <tr><td class="r num">{p.x}</td><td class="r num">{fmt(p.y, 2)}</td><td class="r num">{fmt(p.lo, 2)}</td><td class="r num">{fmt(p.hi, 2)}</td></tr>)}</tbody>
+                    <thead><tr><th>Temporada</th><th class="r">Apuestas</th><th class="r">Acumulado</th><th class="r">Azar (5 %)</th><th class="r">Azar (95 %)</th><th class="r">Banco ¼ Kelly</th></tr></thead>
+                    <tbody>{pts.map((p) => <tr><td class="num whitespace-nowrap">{p.x}</td><td class="r num">{p.n}</td><td class="r num">{fmt(p.y, 2)}</td><td class="r num">{fmt(p.lo, 2)}</td><td class="r num">{fmt(p.hi, 2)}</td><td class="r num">{fmt(p.bank, 2)}</td></tr>)}</tbody>
                   </table>
                 </Chart>
                 {(sp.band_note || sp.n_note) && (
                   <div class="mt-4 max-w-[78ch] space-y-2 text-sm leading-relaxed text-muted">
                     {sp.band_note && <p><span class="font-medium text-ink">Sobre la banda:</span> {sp.band_note}</p>}
-                    {sp.n_below_band != null && pts.length > 0 && <p>La curva quedó bajo la banda en <span class="num text-ink">{sp.n_below_band}</span> de las {pts.length} apuestas.</p>}
+                    {sp.n_below_band != null && pts.length > 0 && <p>A fin de temporada, la curva quedó bajo la banda en <span class="num text-ink">{sp.n_below_band}</span> de {pts.length} {pts.length === 1 ? 'corte' : 'cortes'}. Una temporada con una sola apuesta va junto con la vecina, para que ningún corte deje deducir una cuota.</p>}
                     {sp.n_note && <p><span class="font-medium text-ink">Sobre el tamaño:</span> {sp.n_note}</p>}
                   </div>
                 )}
@@ -76,18 +78,15 @@ const ord = (x: number | null) => (x == null ? '—' : `${fmt(x, 0)}`);
             {sp.bets.length > 0 && (
               <details class="group mt-6 border-t border-line pt-2">
                 <summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted hover:text-ink">
-                  <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span> Ver las {sp.bets.length} apuestas una por una
+                  <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span> Ver las {sp.bets.length} apuestas una por una (sin selección, resultado, cuotas ni CLV por apuesta)
                 </summary>
                 <div class="mt-2 overflow-x-auto">
                   <table class="data-table">
-                    <thead><tr><th class="r">#</th><th>Fecha</th><th>Partido</th><th>Apuesta</th><th class="r">CLV</th><th>Resultado</th><th class="r">Acumulado</th></tr></thead>
+                    <thead><tr><th class="r">#</th><th>Mes</th><th>Liga</th><th>Partido</th></tr></thead>
                     <tbody>
                       {sp.bets.map((b, i) => (
                         <tr>
-                          <td class="r num text-muted">{i + 1}</td><td class="num whitespace-nowrap">{shortDate(b.date)}</td><td class="min-w-[12rem]">{b.match}</td><td>{b.bet}</td>
-                          <td class:list={['r num', b.clv != null && b.clv < 0 ? 'text-third' : 'text-model']}>{pctS(b.clv, 1)}</td>
-                          <td>{b.won == null ? '—' : b.won ? 'Ganada' : 'Perdida'}</td>
-                          <td class="r num">{fmtSigned(b.cum_profit, 2)}</td>
+                          <td class="r num text-muted">{i + 1}</td><td class="num whitespace-nowrap">{monthLabel(b.month)}</td><td class="whitespace-nowrap">{leagueName(b.league)}</td><td class="min-w-[12rem]">{b.match}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -102,7 +101,7 @@ const ord = (x: number | null) => (x == null ? '—' : `${fmt(x, 0)}`);
   ) : (
     <div class="wrap">
       <EmptyState title="Todavía no hay apuestas de papel publicadas." files={[{ file: pp.file, status: pp.status }]}>
-        <p>Cuando corra <code>python -m futbol.export.paper</code>, aquí irán la curva acumulada contra la banda del azar, cada apuesta y el CLV con su intervalo.</p>
+        <p>Cuando corra <code>python -m futbol.export.paper</code>, aquí irán la curva por temporada contra la banda del azar, la lista de apuestas y el CLV promedio con su intervalo.</p>
       </EmptyState>
     </div>
   )}

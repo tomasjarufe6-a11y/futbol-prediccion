@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-13T15:51:40Z",
+ "generated_utc": "2026-12-13T16:09:42Z",
  "context": "La regla apuesta muy poco y con CLV negativo: no hay ventaja (fichas 009 y 012). Es dinero de papel: nunca hubo dinero real.",
  "rule": "H5 (ficha 009), ¼ Kelly, banco inicial 100",
  "band": "percentiles 5–95 de 2.000 estrategias al azar, mismo N, semilla 0",
@@ -7,329 +7,159 @@
   "validacion": {
    "label": "Validación 2019/20–2023/24",
    "n_bets": 24,
-   "band_note": "Banda puntual (no simultánea) de 2.000 estrategias al azar con el mismo número de apuestas; con n pequeño la curva puede salir de la banda por azar. Manda el CLV: si su IC queda bajo cero, no hay ventaja aunque el beneficio sea positivo.",
-   "n_below_band": 7,
+   "band_note": "Banda puntual (no simultánea) de 2.000 estrategias al azar con el mismo número de apuestas, evaluada a fin de cada temporada con apuestas; con n pequeño la curva puede salir de la banda por azar. Manda el CLV: si su IC queda bajo cero, no hay ventaja aunque el beneficio sea positivo.",
+   "n_below_band": 1,
    "bets": [
     {
-     "date": "2020-06-26",
-     "match": "Union Berlin – Fortuna Dusseldorf",
-     "bet": "Visita",
-     "clv": -0.0933,
-     "won": false,
-     "cum_profit": -1.0,
-     "bank_kelly": 99.0925
+     "month": "2020-06",
+     "league": "D1",
+     "match": "Union Berlin – Fortuna Dusseldorf"
     },
     {
-     "date": "2020-07-17",
-     "match": "Espanol – Celta",
-     "bet": "Visita",
-     "clv": -0.084,
-     "won": false,
-     "cum_profit": -2.0,
-     "bank_kelly": 97.3149
+     "month": "2020-07",
+     "league": "SP1",
+     "match": "Espanol – Celta"
     },
     {
-     "date": "2020-07-17",
-     "match": "Leganes – Real Madrid",
-     "bet": "Local",
-     "clv": -0.1943,
-     "won": false,
-     "cum_profit": -3.0,
-     "bank_kelly": 97.3149
+     "month": "2020-07",
+     "league": "SP1",
+     "match": "Leganes – Real Madrid"
     },
     {
-     "date": "2020-07-24",
-     "match": "West Ham – Aston Villa",
-     "bet": "Visita",
-     "clv": -0.1765,
-     "won": false,
-     "cum_profit": -4.0,
-     "bank_kelly": 96.0293
+     "month": "2020-07",
+     "league": "E0",
+     "match": "West Ham – Aston Villa"
     },
     {
-     "date": "2020-07-24",
-     "match": "Bologna – Lecce",
-     "bet": "Visita",
-     "clv": -0.2211,
-     "won": false,
-     "cum_profit": -5.0,
-     "bank_kelly": 96.0293
+     "month": "2020-07",
+     "league": "I1",
+     "match": "Bologna – Lecce"
     },
     {
-     "date": "2020-07-31",
-     "match": "Juventus – Roma",
-     "bet": "Visita",
-     "clv": -0.2762,
-     "won": true,
-     "cum_profit": -3.74,
-     "bank_kelly": 96.7533
+     "month": "2020-07",
+     "league": "I1",
+     "match": "Juventus – Roma"
     },
     {
-     "date": "2020-07-31",
-     "match": "Genoa – Verona",
-     "bet": "Local",
-     "clv": -0.1462,
-     "won": true,
-     "cum_profit": -3.2,
-     "bank_kelly": 96.7533
+     "month": "2020-07",
+     "league": "I1",
+     "match": "Genoa – Verona"
     },
     {
-     "date": "2020-07-31",
-     "match": "Lecce – Parma",
-     "bet": "Local",
-     "clv": -0.0467,
-     "won": false,
-     "cum_profit": -4.2,
-     "bank_kelly": 96.7533
+     "month": "2020-07",
+     "league": "I1",
+     "match": "Lecce – Parma"
     },
     {
-     "date": "2022-05-10",
-     "match": "Real Madrid – Levante",
-     "bet": "Visita",
-     "clv": -0.204,
-     "won": false,
-     "cum_profit": -5.2,
-     "bank_kelly": 96.503
+     "month": "2022-05",
+     "league": "SP1",
+     "match": "Real Madrid – Levante"
     },
     {
-     "date": "2022-05-13",
-     "match": "Leverkusen – Freiburg",
-     "bet": "Visita",
-     "clv": -0.1347,
-     "won": false,
-     "cum_profit": -6.2,
-     "bank_kelly": 93.7632
+     "month": "2022-05",
+     "league": "D1",
+     "match": "Leverkusen – Freiburg"
     },
     {
-     "date": "2022-05-13",
-     "match": "Empoli – Salernitana",
-     "bet": "Visita",
-     "clv": -0.1425,
-     "won": false,
-     "cum_profit": -7.2,
-     "bank_kelly": 93.7632
+     "month": "2022-05",
+     "league": "I1",
+     "match": "Empoli – Salernitana"
     },
     {
-     "date": "2022-05-13",
-     "match": "Napoli – Genoa",
-     "bet": "Visita",
-     "clv": -0.198,
-     "won": false,
-     "cum_profit": -8.2,
-     "bank_kelly": 93.7632
+     "month": "2022-05",
+     "league": "I1",
+     "match": "Napoli – Genoa"
     },
     {
-     "date": "2022-05-13",
-     "match": "Levante – Alaves",
-     "bet": "Visita",
-     "clv": -0.0555,
-     "won": false,
-     "cum_profit": -9.2,
-     "bank_kelly": 93.7632
+     "month": "2022-05",
+     "league": "SP1",
+     "match": "Levante – Alaves"
     },
     {
-     "date": "2022-05-20",
-     "match": "Nantes – St Etienne",
-     "bet": "Visita",
-     "clv": -0.1094,
-     "won": false,
-     "cum_profit": -10.2,
-     "bank_kelly": 94.2699
+     "month": "2022-05",
+     "league": "F1",
+     "match": "Nantes – St Etienne"
     },
     {
-     "date": "2022-05-20",
-     "match": "Osasuna – Mallorca",
-     "bet": "Visita",
-     "clv": -0.1793,
-     "won": true,
-     "cum_profit": -9.0,
-     "bank_kelly": 94.2699
+     "month": "2022-05",
+     "league": "SP1",
+     "match": "Osasuna – Mallorca"
     },
     {
-     "date": "2023-05-26",
-     "match": "RB Leipzig – Schalke 04",
-     "bet": "Visita",
-     "clv": -0.1252,
-     "won": false,
-     "cum_profit": -10.0,
-     "bank_kelly": 93.8654
+     "month": "2023-05",
+     "league": "D1",
+     "match": "RB Leipzig – Schalke 04"
     },
     {
-     "date": "2023-06-02",
-     "match": "Betis – Valencia",
-     "bet": "Visita",
-     "clv": -0.0699,
-     "won": false,
-     "cum_profit": -11.0,
-     "bank_kelly": 93.2747
+     "month": "2023-06",
+     "league": "SP1",
+     "match": "Betis – Valencia"
     },
     {
-     "date": "2024-02-16",
-     "match": "Newcastle – Bournemouth",
-     "bet": "Visita",
-     "clv": 0.0176,
-     "won": false,
-     "cum_profit": -12.0,
-     "bank_kelly": 92.9874
+     "month": "2024-02",
+     "league": "E0",
+     "match": "Newcastle – Bournemouth"
     },
     {
-     "date": "2024-04-05",
-     "match": "Dortmund – Stuttgart",
-     "bet": "Visita",
-     "clv": -0.2102,
-     "won": true,
-     "cum_profit": -10.15,
-     "bank_kelly": 93.8414
+     "month": "2024-04",
+     "league": "D1",
+     "match": "Dortmund – Stuttgart"
     },
     {
-     "date": "2024-05-03",
-     "match": "Dortmund – Augsburg",
-     "bet": "Visita",
-     "clv": 0.043,
-     "won": false,
-     "cum_profit": -11.15,
-     "bank_kelly": 93.2099
+     "month": "2024-05",
+     "league": "D1",
+     "match": "Dortmund – Augsburg"
     },
     {
-     "date": "2024-05-17",
-     "match": "Hoffenheim – Bayern Munich",
-     "bet": "Local",
-     "clv": -0.1743,
-     "won": true,
-     "cum_profit": -9.15,
-     "bank_kelly": 94.7439
+     "month": "2024-05",
+     "league": "D1",
+     "match": "Hoffenheim – Bayern Munich"
     },
     {
-     "date": "2024-05-17",
-     "match": "Wolfsburg – Mainz",
-     "bet": "Visita",
-     "clv": -0.0651,
-     "won": true,
-     "cum_profit": -7.94,
-     "bank_kelly": 94.7439
+     "month": "2024-05",
+     "league": "D1",
+     "match": "Wolfsburg – Mainz"
     },
     {
-     "date": "2024-05-24",
-     "match": "Atalanta – Torino",
-     "bet": "Visita",
-     "clv": -0.2874,
-     "won": false,
-     "cum_profit": -8.94,
-     "bank_kelly": 94.5732
+     "month": "2024-05",
+     "league": "I1",
+     "match": "Atalanta – Torino"
     },
     {
-     "date": "2024-05-24",
-     "match": "Empoli – Roma",
-     "bet": "Local",
-     "clv": -0.1419,
-     "won": true,
-     "cum_profit": -7.95,
-     "bank_kelly": 94.5732
+     "month": "2024-05",
+     "league": "I1",
+     "match": "Empoli – Roma"
     }
    ],
    "curve": {
+    "season": [
+     "2019/20",
+     "2021/22",
+     "2022/23–2023/24"
+    ],
+    "n": [
+     8,
+     7,
+     9
+    ],
     "cum_profit": [
-     -1.0,
-     -2.0,
-     -3.0,
-     -4.0,
-     -5.0,
-     -3.74,
-     -3.2,
      -4.2,
-     -5.2,
-     -6.2,
-     -7.2,
-     -8.2,
-     -9.2,
-     -10.2,
      -9.0,
-     -10.0,
-     -11.0,
-     -12.0,
-     -10.15,
-     -11.15,
-     -9.15,
-     -7.94,
-     -8.94,
      -7.95
     ],
     "lo": [
-     -1.0,
-     -2.0,
-     -3.0,
-     -4.0,
-     -5.0,
-     -4.911,
-     -5.7705,
-     -6.5905,
-     -7.051,
-     -7.3105,
-     -7.751,
-     -8.152,
-     -8.471,
-     -8.8605,
-     -9.29,
-     -9.441,
-     -9.76,
-     -9.9505,
-     -10.2025,
-     -10.4115,
-     -10.93,
-     -11.3405,
-     -11.7305,
+     -4.651,
+     -8.822,
      -11.82
     ],
     "hi": [
-     2.7705,
-     3.62,
-     3.9405,
-     4.8105,
-     5.1825,
-     5.57,
-     6.082,
-     6.6305,
-     6.8115,
-     7.291,
-     7.6515,
-     7.782,
-     7.8805,
-     8.46,
-     8.5745,
-     8.8,
-     8.9115,
-     9.111,
-     9.15,
-     9.56,
-     9.763,
-     10.172,
-     10.403,
+     5.0305,
+     8.74,
      10.4425
     ],
     "bank_kelly": [
-     99.0925,
-     97.3149,
-     97.3149,
-     96.0293,
-     96.0293,
      96.7533,
-     96.7533,
-     96.7533,
-     96.503,
-     93.7632,
-     93.7632,
-     93.7632,
-     93.7632,
      94.2699,
-     94.2699,
-     93.8654,
-     93.2747,
-     92.9874,
-     93.8414,
-     93.2099,
-     94.7439,
-     94.7439,
-     94.5732,
      94.5732
     ]
    },
@@ -351,277 +181,133 @@
   "prueba_final": {
    "label": "Prueba final 2024/25–2025/26",
    "n_bets": 20,
-   "band_note": "Banda puntual (no simultánea) de 2.000 estrategias al azar con el mismo número de apuestas; con n pequeño la curva puede salir de la banda por azar. Manda el CLV: si su IC queda bajo cero, no hay ventaja aunque el beneficio sea positivo.",
+   "band_note": "Banda puntual (no simultánea) de 2.000 estrategias al azar con el mismo número de apuestas, evaluada a fin de cada temporada con apuestas; con n pequeño la curva puede salir de la banda por azar. Manda el CLV: si su IC queda bajo cero, no hay ventaja aunque el beneficio sea positivo.",
    "n_below_band": 0,
    "bets": [
     {
-     "date": "2024-12-06",
-     "match": "Tottenham – Chelsea",
-     "bet": "Visita",
-     "clv": -0.102,
-     "won": true,
-     "cum_profit": 1.07,
-     "bank_kelly": 100.9958
+     "month": "2024-12",
+     "league": "E0",
+     "match": "Tottenham – Chelsea"
     },
     {
-     "date": "2025-03-07",
-     "match": "Tottenham – Bournemouth",
-     "bet": "Visita",
-     "clv": -0.0231,
-     "won": false,
-     "cum_profit": 0.07,
-     "bank_kelly": 100.1168
+     "month": "2025-03",
+     "league": "E0",
+     "match": "Tottenham – Bournemouth"
     },
     {
-     "date": "2025-05-02",
-     "match": "Arsenal – Bournemouth",
-     "bet": "Visita",
-     "clv": -0.3725,
-     "won": true,
-     "cum_profit": 2.54,
-     "bank_kelly": 102.8945
+     "month": "2025-05",
+     "league": "E0",
+     "match": "Arsenal – Bournemouth"
     },
     {
-     "date": "2025-05-02",
-     "match": "Strasbourg – Paris SG",
-     "bet": "Local",
-     "clv": -0.0034,
-     "won": true,
-     "cum_profit": 3.97,
-     "bank_kelly": 102.8945
+     "month": "2025-05",
+     "league": "F1",
+     "match": "Strasbourg – Paris SG"
     },
     {
-     "date": "2025-05-09",
-     "match": "Leverkusen – Dortmund",
-     "bet": "Visita",
-     "clv": -0.1036,
-     "won": true,
-     "cum_profit": 5.36,
-     "bank_kelly": 104.1819
+     "month": "2025-05",
+     "league": "D1",
+     "match": "Leverkusen – Dortmund"
     },
     {
-     "date": "2025-05-16",
-     "match": "Aston Villa – Tottenham",
-     "bet": "Local",
-     "clv": 0.0315,
-     "won": true,
-     "cum_profit": 5.68,
-     "bank_kelly": 107.9599
+     "month": "2025-05",
+     "league": "E0",
+     "match": "Aston Villa – Tottenham"
     },
     {
-     "date": "2025-05-16",
-     "match": "St Etienne – Toulouse",
-     "bet": "Local",
-     "clv": -0.1952,
-     "won": false,
-     "cum_profit": 4.68,
-     "bank_kelly": 107.9599
+     "month": "2025-05",
+     "league": "F1",
+     "match": "St Etienne – Toulouse"
     },
     {
-     "date": "2025-05-16",
-     "match": "Lecce – Torino",
-     "bet": "Local",
-     "clv": -0.144,
-     "won": true,
-     "cum_profit": 5.54,
-     "bank_kelly": 107.9599
+     "month": "2025-05",
+     "league": "I1",
+     "match": "Lecce – Torino"
     },
     {
-     "date": "2025-05-16",
-     "match": "Monza – Empoli",
-     "bet": "Visita",
-     "clv": -0.0227,
-     "won": true,
-     "cum_profit": 6.28,
-     "bank_kelly": 107.9599
+     "month": "2025-05",
+     "league": "I1",
+     "match": "Monza – Empoli"
     },
     {
-     "date": "2025-05-16",
-     "match": "Barcelona – Villarreal",
-     "bet": "Visita",
-     "clv": -0.1829,
-     "won": true,
-     "cum_profit": 8.98,
-     "bank_kelly": 107.9599
+     "month": "2025-05",
+     "league": "SP1",
+     "match": "Barcelona – Villarreal"
     },
     {
-     "date": "2025-05-16",
-     "match": "Las Palmas – Leganes",
-     "bet": "Visita",
-     "clv": 0.0471,
-     "won": true,
-     "cum_profit": 10.37,
-     "bank_kelly": 107.9599
+     "month": "2025-05",
+     "league": "SP1",
+     "match": "Las Palmas – Leganes"
     },
     {
-     "date": "2025-05-23",
-     "match": "Man United – Aston Villa",
-     "bet": "Visita",
-     "clv": 0.0082,
-     "won": false,
-     "cum_profit": 9.37,
-     "bank_kelly": 109.2953
+     "month": "2025-05",
+     "league": "E0",
+     "match": "Man United – Aston Villa"
     },
     {
-     "date": "2025-05-23",
-     "match": "Tottenham – Brighton",
-     "bet": "Visita",
-     "clv": -0.1276,
-     "won": true,
-     "cum_profit": 10.08,
-     "bank_kelly": 109.2953
+     "month": "2025-05",
+     "league": "E0",
+     "match": "Tottenham – Brighton"
     },
     {
-     "date": "2025-05-23",
-     "match": "Getafe – Celta",
-     "bet": "Visita",
-     "clv": 0.0352,
-     "won": true,
-     "cum_profit": 10.94,
-     "bank_kelly": 109.2953
+     "month": "2025-05",
+     "league": "SP1",
+     "match": "Getafe – Celta"
     },
     {
-     "date": "2025-09-19",
-     "match": "Wolves – Leeds",
-     "bet": "Visita",
-     "clv": 0.0097,
-     "won": true,
-     "cum_profit": 12.68,
-     "bank_kelly": 110.2053
+     "month": "2025-09",
+     "league": "E0",
+     "match": "Wolves – Leeds"
     },
     {
-     "date": "2025-09-26",
-     "match": "Brentford – Man United",
-     "bet": "Visita",
-     "clv": -0.0577,
-     "won": false,
-     "cum_profit": 11.68,
-     "bank_kelly": 109.3423
+     "month": "2025-09",
+     "league": "E0",
+     "match": "Brentford – Man United"
     },
     {
-     "date": "2026-04-24",
-     "match": "Ath Madrid – Ath Bilbao",
-     "bet": "Visita",
-     "clv": -0.1509,
-     "won": false,
-     "cum_profit": 10.68,
-     "bank_kelly": 108.9434
+     "month": "2026-04",
+     "league": "SP1",
+     "match": "Ath Madrid – Ath Bilbao"
     },
     {
-     "date": "2026-05-01",
-     "match": "Valencia – Ath Madrid",
-     "bet": "Local",
-     "clv": 0.0062,
-     "won": false,
-     "cum_profit": 9.68,
-     "bank_kelly": 107.1761
+     "month": "2026-05",
+     "league": "SP1",
+     "match": "Valencia – Ath Madrid"
     },
     {
-     "date": "2026-05-15",
-     "match": "Sassuolo – Lecce",
-     "bet": "Visita",
-     "clv": -0.1478,
-     "won": true,
-     "cum_profit": 11.29,
-     "bank_kelly": 108.0077
+     "month": "2026-05",
+     "league": "I1",
+     "match": "Sassuolo – Lecce"
     },
     {
-     "date": "2026-05-22",
-     "match": "Betis – Levante",
-     "bet": "Visita",
-     "clv": 0.0172,
-     "won": false,
-     "cum_profit": 10.29,
-     "bank_kelly": 107.6489
+     "month": "2026-05",
+     "league": "SP1",
+     "match": "Betis – Levante"
     }
    ],
    "curve": {
+    "season": [
+     "2024/25",
+     "2025/26"
+    ],
+    "n": [
+     14,
+     6
+    ],
     "cum_profit": [
-     1.07,
-     0.07,
-     2.54,
-     3.97,
-     5.36,
-     5.68,
-     4.68,
-     5.54,
-     6.28,
-     8.98,
-     10.37,
-     9.37,
-     10.08,
      10.94,
-     12.68,
-     11.68,
-     10.68,
-     9.68,
-     11.29,
      10.29
     ],
     "lo": [
-     -1.0,
-     -2.0,
-     -3.0,
-     -4.0,
-     -5.0,
-     -6.0,
-     -5.8005,
-     -6.63,
-     -7.08,
-     -7.17,
-     -7.6705,
-     -7.6605,
-     -8.1805,
-     -8.49,
-     -9.0005,
-     -9.0905,
-     -9.432,
-     -9.7355,
-     -9.8905,
+     -7.0605,
      -10.271
     ],
     "hi": [
-     2.781,
-     3.75,
-     4.561,
-     4.932,
-     5.341,
-     5.9905,
-     6.46,
-     6.9925,
-     7.0405,
-     7.75,
-     8.1215,
-     8.55,
-     8.6,
-     8.7325,
-     9.091,
-     9.42,
-     9.5515,
-     9.482,
-     9.733,
+     7.9605,
      10.221
     ],
     "bank_kelly": [
-     100.9958,
-     100.1168,
-     102.8945,
-     102.8945,
-     104.1819,
-     107.9599,
-     107.9599,
-     107.9599,
-     107.9599,
-     107.9599,
-     107.9599,
      109.2953,
-     109.2953,
-     109.2953,
-     110.2053,
-     109.3423,
-     108.9434,
-     107.1761,
-     108.0077,
      107.6489
     ]
    },

@@ -26,7 +26,7 @@ const answers = ft ? [
     sub: vsDc ? `Δ log-loss contra DC-005 ${fmtSigned(vsDc.d, 4)} ${ci(vsDc.lo, vsDc.hi, 4)}` : '' },
   { level: 'Plata', ok: ft.verdict.plata,
     head: ft.verdict.plata ? 'Sí: se acerca al mercado' : 'No: no le gana al mercado',
-    sub: ft.gap_close != null ? `log-loss ${fmt(ft.gap_close, 4)} peor que el cierre${ft.gap_ci ? ` [${fmt(ft.gap_ci[0], 4)}; ${fmt(ft.gap_ci[1], 4)}]` : ''}` : '' },
+    sub: ft.gap_close != null ? `log-loss ${pct(ft.gap_close, 2)} peor que el cierre${ft.gap_ci ? ` [${fmt(ft.gap_ci[0] * 100, 2)}; ${fmt(ft.gap_ci[1] * 100, 2)}] %` : ''}` : '' },
   { level: 'Oro', ok: ft.verdict.oro,
     head: ft.verdict.oro ? 'Sí: hay ventaja para apostar' : 'No: sin ventaja para apostar',
     sub: ft.clv != null ? `CLV ${fmtSigned(ft.clv * 100, 1)} %${ft.clv_ci ? ` [${fmtSigned(ft.clv_ci[0] * 100, 1)}; ${fmtSigned(ft.clv_ci[1] * 100, 1)}] %` : ''} en ${ft.bets ?? '—'} apuestas de papel` : '' },

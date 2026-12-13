@@ -128,13 +128,12 @@ export function loadReplayIndex(): Loaded<ReplayIndex> {
 }
 
 // ---------- saldo de papel ----------
-export interface PaperBet {
-  date: string; match: string; bet: string;
-  clv: number | null; won: boolean | null; cum_profit: number | null; bank_kelly: number | null;
-}
+// Por apuesta, sin nada que deje deducir la cuota (términos de Football-Data).
+export interface PaperBet { month: string; league: string; match: string }
 export interface PaperSplit {
   key: string; label: string; n_bets: number | null; bets: PaperBet[]; band_note: string | null; n_note: string | null; n_below_band: number | null;
-  curve: { cum_profit: (number | null)[]; lo: (number | null)[]; hi: (number | null)[]; bank_kelly: (number | null)[] };
+  /** Curva por temporada (cortes de >= 2 apuestas), valores a fin de cada corte. */
+  curve: { season: string[]; n: (number | null)[]; cum_profit: (number | null)[]; lo: (number | null)[]; hi: (number | null)[]; bank_kelly: (number | null)[] };
   summary: { n: number | null; clv: number | null; clv_ci: [number, number] | null; roi_flat: number | null; drawdown_flat: number | null;
     bank_kelly: number | null; drawdown_kelly: number | null; clv_random_percentile: number | null; roi_random_percentile: number | null };
 }
@@ -155,11 +154,9 @@ export function loadPaper(): Loaded<Paper> {
     return {
       key, label: str(s.label) ?? key, n_bets: num(s.n_bets), band_note: str(s.band_note), n_note: str(s.n_note), n_below_band: num(s.n_below_band),
       bets: arr(s.bets).filter(isObj).map((b) => ({
-        date: str(b.date) ?? '', match: str(b.match) ?? '', bet: str(b.bet) ?? '',
-        clv: num(b.clv),
-        won: typeof b.won === 'boolean' ? b.won : null, cum_profit: num(b.cum_profit), bank_kelly: num(b.bank_kelly),
+        month: str(b.month) ?? '', league: str(b.league) ?? '', match: str(b.match) ?? '',
       })),
-      curve: { cum_profit: nums(c.cum_profit), lo: nums(c.lo), hi: nums(c.hi), bank_kelly: nums(c.bank_kelly) },
+      curve: { season: arr(c.season).map((m) => str(m) ?? ''), n: nums(c.n), cum_profit: nums(c.cum_profit), lo: nums(c.lo), hi: nums(c.hi), bank_kelly: nums(c.bank_kelly) },
       summary: {
         n: num(m.n), clv: num(m.clv), clv_ci: ci.length === 2 && ci[0] != null && ci[1] != null ? [ci[0], ci[1]] : null,
         roi_flat: num(m.roi_flat), drawdown_flat: num(m.drawdown_flat), bank_kelly: num(m.bank_kelly), drawdown_kelly: num(m.drawdown_kelly),
