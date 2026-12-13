@@ -98,19 +98,27 @@ def structural_checks(preds: dict[str, pd.DataFrame], ids: pd.Index) -> dict:
     return rep
 
 
-def merged(name: str, new: pd.DataFrame, seasons: tuple[int, int]) -> pd.DataFrame:
-    """Predicciones de desarrollo (≤ temporada previa a `seasons`) + las nuevas de `seasons`."""
-    src = FEATURES / f"preds_{name}.parquet"
+def merged(name: str, new: pd.DataFrame, seasons: tuple[int, int],
+           old_dir: Path = FEATURES) -> pd.DataFrame:
+    """Predicciones previas (≤ temporada previa a `seasons`) + las nuevas de `seasons`.
+    `old_dir` = FEATURES (desarrollo) o PF (desarrollo + prueba final, ficha 012)."""
+    src = old_dir / f"preds_{name}.parquet"
     frozen = json.loads((REPORTS / "modelo_puro.json").read_text("utf-8"))["sha256"]
-    if f"{name}.parquet" in frozen and _sha(src) != frozen[f"{name}.parquet"]:
-        raise RuntimeError(f"preds_{name}.parquet no coincide con modelo_puro.json")
+    if old_dir == FEATURES:
+        if f"{name}.parquet" in frozen and _sha(src) != frozen[f"{name}.parquet"]:
+            raise RuntimeError(f"preds_{name}.parquet no coincide con modelo_puro.json")
+    else:
+        man = json.loads((OUT / "fase_a_manifest.json").read_text("utf-8"))["sha256"]
+        if _sha(src) != man[f"preds_{name}.parquet"]:
+            raise RuntimeError(f"preds_{name}.parquet no coincide con la fase A")
     old = pd.read_parquet(src)
     b = pd.read_parquet(FEATURES / "base.parquet", columns=["match_id", "season"])
     keep = old["match_id"].isin(b.loc[b["season"] < seasons[0], "match_id"])
     return pd.concat([old[keep], new], ignore_index=True)
 
 
-def run_pipeline(seasons: tuple[int, int], max_season: int, dest: Path) -> dict:
+def run_pipeline(seasons: tuple[int, int], max_season: int, dest: Path,
+                 old_dir: Path = FEATURES) -> dict:
     """Todo el flujo de 008/009 sobre `seasons`; escribe predicciones en `dest`."""
     from futbol.models import market_layer as ML
     from futbol.models import stack as S
@@ -122,7 +130,7 @@ def run_pipeline(seasons: tuple[int, int], max_season: int, dest: Path) -> dict:
     ids = pd.Index(b.loc[b["season"].between(*seasons), "match_id"])
     new = predict_baselines_and_inputs(seasons, max_season)
     for k, v in new.items():
-        merged(k, v, seasons).to_parquet(dest / f"preds_{k}.parquet", index=False)
+        merged(k, v, seasons, old_dir).to_parquet(dest / f"preds_{k}.parquet", index=False)
     if use_h2:
         from futbol.features import h2
         h2.build_all(max_season).to_parquet(dest / "h2_features.parquet", index=False)

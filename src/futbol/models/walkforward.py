@@ -25,9 +25,28 @@ MAX_DEV_SEASON = VALID[1]
 _FINAL_OPEN = False
 
 
+_HOLDOUT_OPEN = False
+HOLDOUT_2026 = 2026  # ficha 012: 2026/27 ya jugada (muestra nueva, una sola mirada)
+
+
 def dev_limit() -> int:
     """Última temporada que el código puede cargar o predecir en este momento."""
+    if _HOLDOUT_OPEN:
+        return HOLDOUT_2026
     return TEST[1] if _FINAL_OPEN else MAX_DEV_SEASON
+
+
+@contextmanager
+def holdout_2026_open(confirm: str) -> Iterator[None]:
+    """Ficha 012: abre hasta 2026/27. Solo lo usa `futbol.evaluation.muestra_2627`."""
+    global _HOLDOUT_OPEN
+    if confirm != "abro la muestra 2026/27 una sola vez":
+        raise PermissionError("Confirmación inválida para abrir la muestra 2026/27")
+    _HOLDOUT_OPEN = True
+    try:
+        yield
+    finally:
+        _HOLDOUT_OPEN = False
 
 
 @contextmanager
