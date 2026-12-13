@@ -9,10 +9,6 @@ on:
   push:
     branches: [main]
     paths: ['web/**', '.github/workflows/pages.yml']
-  workflow_run:
-    workflows: [predict, settle]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:

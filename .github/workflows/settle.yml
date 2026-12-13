@@ -9,7 +9,7 @@ name: settle
 # cruda de `scores` se guardan en el repo PRIVADO; al público solo van predicciones y métricas.
 on:
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "17 5 * * *"   # fuera de la hora en punto: GitHub atrasa los cron de :00
   workflow_dispatch:
     inputs:
       scores:

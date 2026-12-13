@@ -4,7 +4,7 @@
 - **Repos:** código público `github.com/tomasjarufe6-a11y/futbol-prediccion`; snapshots crudos en
   el privado `tomasjarufe6-a11y/futbol-datos` (deploy key de escritura solo para ese repo, secret
   `DATA_REPO_KEY`; clave de cuotas en el secret `ODDS_API_KEY`).
-- **Fase:** A0–A7 hechas. **A6 cerrada con Bronce** (prueba final mirada una vez); **A7
+- **Fase:** A0–A6 hechas. **A6 cerrada con Bronce** (prueba final mirada una vez); **A7
   encendida** (predict y settle en GitHub Actions, web en
   https://tomasjarufe6-a11y.github.io/futbol-prediccion/), y se cumple cuando la primera jornada se
   liquide sola. A8 y A9 diseñadas (fichas 010 y 011), sin correr.
@@ -18,8 +18,14 @@
 
   Champion/challenger según A.8: el reemplazo pide N jornadas en vivo.
 - **Siguiente (empezar aquí):**
-  - martes 15/12 a las 12:00 UTC, primer sello real: revisar que `predict` selle champion y
-    challenger, y que `settle` complete la historia con `scores`;
+  - **primer sello real: viernes 18/12** (12:07 UTC). Entre el 15 y el 17 de diciembre no hay
+    partidos, así que el martes 15 `predict` corre y no sella nada. Hay que revisar que selle
+    champion y challenger, y que `settle` (05:17 UTC diario, más el paso previo dentro de
+    `predict`) complete la historia con `scores`;
+  - los cron de GitHub llegan con horas de atraso: si un sello no aparece, dispararlo a mano
+    (`gh workflow run predict.yml`) dentro de las 24 h de la decisión;
+  - antes del viernes, refrescar Football-Data a mano y volver a subir `live_history.parquet`. Así
+    se cubre la posibilidad de partidos del 8 al 10 de diciembre y vuelven los tiros recientes;
   - después de la primera jornada liquidada, cerrar A7 en el plan;
   - para A9 (ficha 011), revisar el diseño con `revisor-estadistico` y la fuente con
     `/nueva-fuente`;
@@ -40,7 +46,7 @@
     revisión, siempre en ese orden;
   - ningún número a la bitácora ni a la web sin pasar por `auditor-leakage`;
   - el auditor no corre variantes nuevas en validación sin ficha;
-  - comandos: `make help`. Fichas en `docs/experimentos/` (003–005 cerradas) e informes en
+  - comandos: `make help`. Fichas en `docs/experimentos/` (001, 002 y 004–009 y 012 cerradas; 003 con xG pendiente; 010 y 011 diseñadas) e informes en
     `reports/`.
 
 ## Registro
@@ -70,7 +76,7 @@ Tomás autorizó: modo persistente con subagentes, correr la prueba final sin co
 - **Prueba final** (una sola mirada, protocolo en dos fases; la mirada se subió antes de las
   métricas):
   - **Bronce: sí.** S-log le gana a los cuatro baselines congelados. Contra DC-005:
-    −0,00515 [−0,00789; −0,00245]; contra los otros tres, entre −0,0045 y −0,0068, todos con IC bajo
+    −0,00515 [−0,00789; −0,00245]; contra los otros tres, entre −0,0044 y −0,0068, todos con IC bajo
     cero y Δ RPS < 0.
   - **Plata: no.** Brecha de 1,53 % con el cierre, w < 0 y la 2b incluye el cero.
   - **Oro: no.** 20 apuestas, menos de 500; CLV −7,4 %.
@@ -86,7 +92,7 @@ Tomás autorizó: modo persistente con subagentes, correr la prueba final sin co
   - auditado; once hallazgos corregidos;
   - web Astro en GitHub Pages;
   - S-log como challenger con sello paralelo;
-  - presupuesto de The Odds API de ≈ 475 créditos al mes (día de reinicio: 10).
+  - presupuesto de The Odds API de ≈ 495 créditos en el peor mes, de 500 (día de reinicio: 10; `scores` con clave propia).
 
 - **Ficha 012, muestra nueva 2026/27** (657 partidos ya jugados, una sola mirada): S-log − cierre
   de las casas = +0,0081 [−0,0014; +0,0172], **"no se puede decir"**. En simple: no les ganamos a

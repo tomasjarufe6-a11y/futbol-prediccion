@@ -58,7 +58,7 @@ SCORES_DAYS_FROM = 3
 CREDITS_PER_CALL = 2  # con daysFrom
 FINISH_AFTER = pd.Timedelta(hours=2, minutes=30)
 WAIT_FOR_ROUND = pd.Timedelta(hours=20)
-FORCE_AFTER = pd.Timedelta(hours=48)
+FORCE_AFTER = pd.Timedelta(hours=36)  # revisión del 13/12: los cron de GitHub llegan tarde
 GIVE_UP_AFTER = pd.Timedelta(days=10)
 MIN_CREDITS_RESERVE = 60
 # Calendario de .github/workflows/odds-snapshot.yml (día de semana de Python, lunes = 0):
@@ -138,7 +138,8 @@ def scores_window(now: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp]:
             now + WAIT_FOR_ROUND + pd.Timedelta(seconds=1))
 
 
-def leagues_to_query(events: pd.DataFrame, known: dict, now: pd.Timestamp) -> list[str]:
+def leagues_to_query(events: pd.DataFrame, known: dict, now: pd.Timestamp,
+                     all_pending: bool = False) -> list[str]:
     """Regla de gasto de `scores` (ver docstring del módulo). `events`: partidos de los snapshots
     (`fixtures.expected_events`) con league, season, home, away y kickoff_utc."""
     out = []
@@ -154,7 +155,7 @@ def leagues_to_query(events: pd.DataFrame, known: dict, now: pd.Timestamp) -> li
         if done and ko >= lo and _key(lg, m.season, m.home, m.away) not in known:
             by_lg.setdefault(lg, []).append(ko)
     for lg, kos in sorted(by_lg.items()):
-        if not upcoming.get(lg) or now - min(kos) >= FORCE_AFTER:
+        if all_pending or not upcoming.get(lg) or now - min(kos) >= FORCE_AFTER:
             out.append(lg)
     return out
 
@@ -312,7 +313,10 @@ def update_history(now: pd.Timestamp, snaps: list[FX.Snapshot], get=requests.get
         raise SystemExit("--scores requiere ODDS_API_KEY u ODDS_API_KEY_SCORES")
     team_map = FX.load_team_map()
     events = FX.expected_events(snaps, *scores_window(now), team_map)
-    lgs = leagues_to_query(events, known, now)
+    # SCORES_ALL_PENDING=1 (paso previo de predict.yml): toda liga con resultados pendientes,
+    # para que la historia quede al día justo antes de sellar aunque settle no haya corrido.
+    lgs = leagues_to_query(events, known, now,
+                           all_pending=os.environ.get("SCORES_ALL_PENDING") == "1")
     credits = None if own else last_known_credits()
     need = CREDITS_PER_CALL * len(lgs)
     reserve = credit_reserve(now)

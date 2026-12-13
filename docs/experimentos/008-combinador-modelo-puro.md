@@ -4,7 +4,7 @@
   antes del commit (acepta con reservas; sus cambios están incorporados). El commit y el push de
   esta ficha son la prueba.
 - Fase: A6
-- Estado: cerrada (prueba final mirada una vez: Bronce, con una reserva declarada)
+- Estado: cerrada (prueba final mirada una vez: Bronce, confirmado con la versión corregida S-log-r3)
 
 ## Contexto y advertencia
 Ningún modelo propio se distingue de DC-005 de forma robusta (fichas 003–006). El mejor punto es
@@ -281,8 +281,8 @@ n = 3.504 (2024/25 y 2025/26, 1.752 cada una), 113 bloques de fecha y 0 predicci
     2018). La prueba se parece a 2018 y 2023; la validación incluía 2020 y 2021 (pandemia), donde
     H1-tiros y CatBoost + pi rindieron peor.
   - En la prueba, H1-tiros − DC-005 = −0,0031 (en validación, −0,0002).
-  - El aporte del apilado sobre su mejor insumo es parecido: −0,0012 en validación y −0,0020 en la
-    prueba.
+  - El aporte del apilado sobre H1-tiros es parecido: −0,0012 en validación y −0,0020 en la prueba.
+    Sobre DC-tiros, el mejor insumo en validación, es −0,0008 en validación.
   - Las cinco ligas quedan entre −0,0042 y −0,0062.
 
 ## Decisión
@@ -349,12 +349,12 @@ disponibles en tiempo real."
 
 **Frase pública definitiva:** "En la prueba final (2024/25–2025/26, cinco ligas, una sola mirada),
 mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor log-loss que
-mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0052 [−0,0079; −0,0024]). La
+mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0051 [−0,0079; −0,0024]). La
 versión corregida, con todos los insumos disponibles en tiempo real, da lo mismo
 (Δ = −0,0051 [−0,0079; −0,0025]). Sigue siendo 1,5 % peor que el cierre del mercado y no muestra
 ventaja para apostar (sin Plata ni Oro)." Base: "En la prueba final (2024/25–2025/26, cinco ligas, una sola
 mirada), mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor
-log-loss que mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0052
+log-loss que mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0051
 [−0,0079; −0,0024]). Sigue siendo 1,5 % peor que el cierre del mercado y no muestra ventaja para
 apostar (sin Plata ni Oro)."
 
@@ -418,4 +418,4 @@ Revisión del resultado (2026-12-13, después de la mirada): **acepta con reserv
 - Faltaba reportar la versión corregida (pre-declarada arriba como S-log-r3) y declarar la falla de
   protocolo.
 - La submuestra queda rotulada como post hoc, y la frase pública queda corregida y en espera de la
-  corrida correctiva.
+  corrida correctiva (hecha después, `d031a38`: confirma el Bronce).

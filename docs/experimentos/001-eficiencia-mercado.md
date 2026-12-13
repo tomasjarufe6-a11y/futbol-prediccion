@@ -2,7 +2,7 @@
 
 - Escrita: 2026-12-10 (antes de correr nada; el commit de esta ficha es la prueba)
 - Fase: A3
-- Estado: abierta
+- Estado: cerrada (auditada en la sesión 1; ver la bitácora del 2026-12-10)
 
 ## Hipótesis
 H-a. **Sesgo favorito-longshot (FLB):** en el 1X2, las cuotas altas (longshots) pagan menos de lo
@@ -46,7 +46,7 @@ indicada; si no, se reporta "no detectado".
 ---
 
 ## Resultado
-(2026-12-10, `reports/a3_mercado.md`; pendiente de auditoría independiente)
+(2026-12-10, `reports/a3_mercado.md`; auditado después por `auditor-leakage`, ver la bitácora)
 - H-a, tal como la ficha la declaró (probabilidad **multiplicativa**): **detectado**. Pendiente
   Pinnacle cierre 1,050 [1,021; 1,081]; promedio pre 1,087 [1,055; 1,119]; Bet365 pre 1,069
   [1,037; 1,101]. ROI plano en promedio pre: −0,7 % en cuotas < 1,5 vs. −12 % en 5–10 y −19 % en ≥ 10.

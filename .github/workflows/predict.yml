@@ -8,7 +8,7 @@ name: predict
 # continue-on-error: ni un fallo ni un cuelgue suyo impide el sello del champion.
 on:
   schedule:
-    - cron: "0 12 * * 2,5"
+    - cron: "7 12 * * 2,5"  # 12:07 UTC; la decisión sigue siendo 12:00 (fuera de :00 por los atrasos de GitHub)
   workflow_dispatch:
     inputs:
       decision:
@@ -52,6 +52,22 @@ jobs:
           git clone --depth 1 git@github.com:${DATA_REPO}.git store
           test -f store/live/live_history.parquet || { echo "::error::Falta live/live_history.parquet en el repo privado (python -m futbol.live.history export, en local)"; exit 1; }
           test -d store/odds_snapshots || { echo "::error::Faltan snapshots en el repo privado"; exit 1; }
+
+      - name: Completar la historia antes de sellar (scores, todas las ligas pendientes)
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY_SCORES: ${{ secrets.ODDS_API_KEY_SCORES }}
+          ODDS_API_RESET_DAY: ${{ vars.ODDS_API_RESET_DAY }}
+          SCORES_ALL_PENDING: "1"
+        run: |
+          uv run python -m futbol.live.settle --scores
+          cd store
+          git config user.name "futbol-bot" && git config user.email "futbol-bot@users.noreply.github.com"
+          git add -A live/
+          if ! git diff --cached --quiet; then
+            git commit -m "predict: historia al día $(date -u +%FT%TZ)"
+            for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
+          fi
 
       - name: Predecir y sellar
         env:

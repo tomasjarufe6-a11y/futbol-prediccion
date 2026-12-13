@@ -2,7 +2,7 @@
 
 - Escrita: 2026-12-10 (antes de correr nada)
 - Fase: A3
-- Estado: abierta
+- Estado: cerrada (auditada en la sesión 1; ver la bitácora del 2026-12-10)
 
 ## Hipótesis
 El hándicap asiático (AH) y el over/under (O/U) de Pinnacle son más eficientes que el 1X2.

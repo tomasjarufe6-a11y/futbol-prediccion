@@ -78,7 +78,13 @@ IA automatizada. Para uso personal, refresco a mano y en local:
   (`models.dc_fair.predict_live`). Lo prueban `tests/test_live.py`, con un mutante y con la
   equivalencia con el backtest.
 - `predict_live` rechaza partidos de temporadas anteriores a 2026/27. El backtest sigue bloqueado
-  para 2024/25 y 2025/26.
+  para 2024/25 y 2025/26, salvo las aperturas explícitas y registradas: la prueba final (fichas
+  008 y 009) y la muestra 2026/27 (ficha 012), cada una mirada una sola vez.
+- **Horarios (13/12):** `predict` corre a las 12:07 UTC, martes y viernes, y `settle` a las 05:17 UTC
+  diario. Quedan fuera de la hora en punto porque GitHub atrasa esos cron. `predict` completa antes
+  la historia con `scores` (todas las ligas con resultados pendientes, clave
+  `ODDS_API_KEY_SCORES`), así que no depende de que `settle` haya corrido. Pages se dispara solo con
+  `gh workflow run` desde `predict` y `settle`.
 - El mercado se muestra al lado y nunca entra al modelo. El "pre" del sello es el último
   snapshot tomado antes del sello (12:00 UTC); el cierre propio es el último antes del inicio.
 - `web_data` verifica, antes de exportar, que cada `predictions/AAAA-MM-DD.json` es idéntico al
