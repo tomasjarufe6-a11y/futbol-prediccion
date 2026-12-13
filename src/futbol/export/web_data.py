@@ -4,7 +4,9 @@ Escribe en `web/public/data/` (contrato en `web/public/data/SCHEMA.md`):
   - upcoming.json     última ventana sellada de verdad (nunca un ensayo; sin sello real:
                       `matches: []` y `status: "sin_sello"`);
   - record.json       todas las predicciones selladas con enlace al commit, resultado y métricas;
-  - metrics.json      `live` (desde predicciones liquidadas) y `validation` (copiada SOLO de los
+  - metrics.json      `live` (desde predicciones liquidadas; `live.challenger`, las mismas métricas
+                      del challenger sellado en `predictions/challenger/`, A.8) y
+                      `validation` (copiada SOLO de los
                       informes ya auditados en reports/; aquí no se calcula ninguna métrica nueva
                       de validación y nada de 2024/25–2025/26 entra);
   - experiments.json  fichas de docs/experimentos/.
@@ -30,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 from futbol.config import REPORTS, ROOT
-from futbol.live.predict import PREDICTIONS
+from futbol.live.predict import CHALLENGER_SUBDIR, PREDICTIONS
 
 WEB_DATA = ROOT / "web" / "public" / "data"
 EXPERIMENTS = ROOT / "docs" / "experimentos"
@@ -217,12 +219,14 @@ def upcoming(sealed: list[tuple[Path, dict, str | None]]) -> dict:
 
 
 # ---------------------------------------------------------------- record + live
-def record(pred_dir: Path, sealed: list[tuple[Path, dict, str | None]]) -> list[dict]:
+def record(pred_dir: Path, sealed: list[tuple[Path, dict, str | None]],
+           prefix: str = "predictions/", settled_dir: Path | None = None) -> list[dict]:
+    settled_dir = settled_dir or pred_dir / "settled"
     out = []
     for path, doc, sha in sealed:
         if doc.get("dry_run"):
             continue  # un ensayo nunca entra al registro sellado
-        st_path = pred_dir / "settled" / path.name
+        st_path = settled_dir / path.name
         st = json.loads(st_path.read_text("utf-8")) if st_path.exists() else {"matches": []}
         by_id = {m["match_id"]: m for m in st["matches"]}
         kind = "seal" if sha else ("code" if doc.get("commit") else None)
@@ -233,7 +237,7 @@ def record(pred_dir: Path, sealed: list[tuple[Path, dict, str | None]]) -> list[
             out.append({
                 "match_id": m["match_id"], "league": m["league"], "kickoff_utc": m["kickoff_utc"],
                 "home": m["home"], "away": m["away"], "decision_utc": doc["decision_utc"],
-                "model_version": doc["model_version"], "sealed_file": f"predictions/{path.name}",
+                "model_version": doc["model_version"], "sealed_file": f"{prefix}{path.name}",
                 "commit": sha, "commit_kind": kind,
                 "commit_url": _commit_url(doc.get("repository"), sha),
                 "dry_run": bool(doc.get("dry_run", False)),
@@ -275,6 +279,20 @@ def live_metrics(rec: list[dict]) -> dict:
         by_date.append({"decision_utc": dec, **block(rows, [r for r in rows if r in both])})
     return {**block(done, both), "market": "cierre propio (último snapshot antes del inicio), "
             "Pinnacle → Betfair Exchange → promedio, Shin", "by_date": by_date}
+
+
+def challenger_metrics(pred_dir: Path) -> dict:
+    """Mismas métricas que `live`, para el challenger (A.8). Sus sellos se verifican igual que
+    los del champion; un ensayo o un sello con `status: "error"` no aporta partidos."""
+    cdir = pred_dir / CHALLENGER_SUBDIR
+    sealed = _sealed(cdir) if cdir.is_dir() else []
+    real = [t for t in sealed if not t[1].get("dry_run")]
+    rec = record(cdir, sealed, f"predictions/{CHALLENGER_SUBDIR}/",
+                 pred_dir / "settled" / CHALLENGER_SUBDIR)
+    versions = sorted({d.get("model_version") for _, d, _ in real if d.get("model_version")})
+    return {"model": real[-1][1].get("model") if real else None, "model_versions": versions,
+            "n_sealed": len(real), "n_errors": sum(d.get("status") == "error" for _, d, _ in real),
+            **live_metrics(rec)}
 
 
 # ---------------------------------------------------------------- validation (solo informes)
@@ -384,6 +402,8 @@ def experiment_card(path: Path, texts: dict[str, str] | None = None) -> dict:
         seen.add(vigente)
     if status is None or status.lower().startswith("abierta"):
         result = "en curso"
+    elif status.lower().startswith("diseñada"):
+        result = "diseñada, sin correr"
     else:
         result = last_phrase(texts[vigente]) or _decision_sentence(texts[vigente])
     return {"number": num, "title": title, "status": status, "result": result,
@@ -422,8 +442,8 @@ def export(pred_dir: Path = PREDICTIONS, out: Path = WEB_DATA) -> list[Path]:
     rec = record(pred_dir, sealed)
     up = upcoming(sealed)
     files = [_write(out / "upcoming.json", up), _write(out / "record.json", rec)]
-    files.append(_write(out / "metrics.json", {"generated_utc": _now(),
-                                               "live": live_metrics(rec),
+    live = {**live_metrics(rec), "challenger": challenger_metrics(pred_dir)}
+    files.append(_write(out / "metrics.json", {"generated_utc": _now(), "live": live,
                                                "validation": validation()}))
     files.append(_write(out / "experiments.json", experiments()))
     return files

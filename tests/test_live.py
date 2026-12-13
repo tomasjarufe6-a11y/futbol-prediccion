@@ -693,6 +693,8 @@ def test_experiments_status_and_current_phrase():
         assert c["status"] == estado
         if estado.lower().startswith("abierta"):
             assert c["result"] == "en curso"
+        elif estado.lower().startswith("diseñada"):
+            assert c["result"] == "diseñada, sin correr"
         else:
             assert c["result"] and c["result"] != "en curso"
     if "003" in cards and "005" in cards:

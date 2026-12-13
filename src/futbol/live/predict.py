@@ -11,7 +11,14 @@ En un instante de decisión (viernes o martes 12:00 UTC, misma regla que el back
      último snapshot anterior a la ejecución, con la casa usada (Pinnacle → Betfair Exchange →
      promedio). El mercado NO entra al modelo: solo se muestra al lado;
   e) escribe `predictions/AAAA-MM-DD.json`. Ese archivo se commitea y el commit es el sello:
-     si ya existe, aborta (nunca se sobrescribe).
+     si ya existe, aborta (nunca se sobrescribe);
+  f) DESPUÉS de sellar al champion, sella cada challenger del registro (A.8: S-log) en
+     `predictions/challenger/AAAA-MM-DD.json` con el mismo mecanismo exclusivo, los mismos
+     partidos y el mismo mercado del sello del champion. Un challenger nunca reemplaza ni bloquea
+     al champion: si falla, el champion ya está sellado y el error queda sellado en el archivo
+     del challenger (`status: "error"`). `--no-challenger` sella solo al champion y
+     `--challenger-only` sella solo al challenger de un champion ya sellado (el workflow usa los
+     dos pasos por separado, así ni un cuelgue del challenger detiene el commit del champion).
 
 Guardas antes de calcular nada:
   - la decisión cumple ahora − 1 día ≤ decisión ≤ ahora (no se sella el futuro ni el pasado);
@@ -46,6 +53,7 @@ MAX_SNAPSHOT_AGE = pd.Timedelta(days=4)
 MAX_DECISION_LAG = pd.Timedelta(days=1)
 HISTORY_GRACE = pd.Timedelta(days=1)
 SCHEMA_VERSION = 1
+CHALLENGER_SUBDIR = "challenger"
 
 
 class AlreadySealed(FileExistsError):
@@ -99,6 +107,10 @@ def _hda(p) -> dict[str, float] | None:
 
 def sealed_path(out_dir: Path, decision: pd.Timestamp) -> Path:
     return out_dir / f"{decision:%Y-%m-%d}.json"
+
+
+def challenger_path(out_dir: Path, decision: pd.Timestamp) -> Path:
+    return sealed_path(Path(out_dir) / CHALLENGER_SUBDIR, decision)
 
 
 def write_sealed(path: Path, doc: dict) -> Path:
@@ -164,6 +176,9 @@ def build_document(decision: pd.Timestamp, now: pd.Timestamp, spec: registry.Mod
         })
     sha = os.environ.get("GITHUB_SHA") or None
     repo = os.environ.get("GITHUB_REPOSITORY") or None
+    extra = {}
+    if spec.role != "champion":
+        extra = {"role": spec.role, "status": "ok", "model_meta": preds.attrs.get("meta")}
     return {
         "schema_version": SCHEMA_VERSION,
         "dry_run": dry_run,
@@ -186,13 +201,110 @@ def build_document(decision: pd.Timestamp, now: pd.Timestamp, spec: registry.Mod
         "market_snapshots": mkt_used,
         "market_method": "shin",
         "history_check": history_check or {"allow_stale_history": False, "missing": []},
+        **extra,
         "matches": matches,
     }
 
 
+def copy_market(doc: dict, champion: dict) -> dict:
+    """El challenger muestra exactamente el mercado del sello del champion (misma comparación)."""
+    by = {m["match_id"]: m for m in champion["matches"]}
+    for m in doc["matches"]:
+        c = by[m["match_id"]]
+        m.update({k: c.get(k) for k in ("p_market", "market_source", "market_snapshot_utc")})
+        m["diff"] = (None if c.get("p_market") is None else
+                     {k: _r(m["p_model"][k] - c["p_market"][k]) for k in "hda"})
+    doc["market_snapshots"] = champion.get("market_snapshots", {})
+    return doc
+
+
+def error_document(decision: pd.Timestamp, now: pd.Timestamp, spec: registry.ModelSpec,
+                   dry_run: bool, err: BaseException, champion_file: str) -> dict:
+    try:
+        version = spec.model_version
+    except OSError:
+        version = f"{spec.name}+sin_parametros"
+    return {"schema_version": SCHEMA_VERSION, "dry_run": dry_run, "model": spec.name,
+            "model_version": version, "role": spec.role, "status": "error",
+            "error": f"{type(err).__name__}: {err}"[:2000],
+            "generated_utc": now.isoformat(), "decision_utc": decision.isoformat(),
+            "window_end_utc": FX.next_decision(decision).isoformat(),
+            "commit": os.environ.get("GITHUB_SHA") or None,
+            "repository": os.environ.get("GITHUB_REPOSITORY") or None,
+            "champion_file": champion_file, "matches": []}
+
+
+def seal_challengers(decision: pd.Timestamp, now: pd.Timestamp, out_dir: Path,
+                     hist: pd.DataFrame, fx: pd.DataFrame, fx_used: dict,
+                     snaps: list[FX.Snapshot], dry_run: bool, history_check: dict,
+                     champion: dict) -> list[Path]:
+    """Sella cada challenger. Nunca lanza: un error queda sellado en el archivo del challenger
+    (o, si ese archivo ya existe, solo se informa). Nunca toca el archivo del champion."""
+    out = []
+    champ_name = sealed_path(Path(out_dir), decision).name
+    for spec in registry.challengers():
+        path = challenger_path(out_dir, decision)
+        if path.exists():
+            print(f"AVISO: {path} ya está sellado; el challenger no se recalcula")
+            continue
+        try:
+            doc = build_document(decision, now, spec, hist, fx, fx_used, snaps, dry_run,
+                                 history_check)
+            doc = copy_market(doc, champion)
+            doc["champion_file"] = champ_name
+        except Exception as e:  # noqa: BLE001  (el champion ya está sellado)
+            print(f"AVISO: el challenger {spec.name} falló; queda sellado el error: {e}")
+            doc = error_document(decision, now, spec, dry_run, e, champ_name)
+        try:
+            out.append(write_sealed(path, doc))
+        except (AlreadySealed, OSError) as e:
+            print(f"AVISO: no pude sellar el challenger {spec.name}: {e}")
+            continue
+        print(f"{path}: challenger {doc['model_version']} ({doc['status']}, "
+              f"{len(doc['matches'])} partidos)")
+    return out
+
+
+def fixtures_from_document(doc: dict) -> pd.DataFrame:
+    """Los partidos del sello del champion, con las mismas reglas de ids de `live.fixtures`."""
+    m = pd.DataFrame(doc["matches"])
+    fx = FX.add_ids(m[["event_id", "league", "kickoff_utc", "home", "away"]])
+    if list(fx["match_id"]) != list(m["match_id"]):
+        raise RuntimeError("Los partidos reconstruidos no coinciden con el sello del champion")
+    return fx
+
+
+def run_challenger_only(decision: pd.Timestamp | None = None, out_dir: Path = PREDICTIONS,
+                        dry_run: bool = False, now: pd.Timestamp | None = None) -> list[Path]:
+    """Sella el challenger de una decisión cuyo champion ya está sellado en `out_dir`."""
+    now = now or pd.Timestamp(datetime.now(UTC))
+    decision = decision or FX.last_decision(now)
+    FX.next_decision(decision)
+    if dry_run and Path(out_dir).resolve() == PREDICTIONS.resolve():
+        raise SystemExit("Un ensayo (--dry-run) nunca escribe en predictions/; usa --out-dir")
+    champ = sealed_path(Path(out_dir), decision)
+    if not champ.exists():
+        print(f"Sin sello del champion en {champ} (ventana sin partidos o no corrió); "
+              "no hay challenger que sellar")
+        return []
+    if challenger_path(out_dir, decision).exists():
+        raise AlreadySealed(f"{challenger_path(out_dir, decision)} ya está sellado")
+    check_decision_time(decision, now)
+    doc = json.loads(champ.read_text("utf-8"))
+    if not doc["matches"]:
+        return []
+    fx = fixtures_from_document(doc)
+    snaps = [s for s in FX.list_snapshots() if s.taken_utc <= now]
+    fx_used = {lg: {**v, "taken_utc": pd.Timestamp(v["taken_utc"])}
+               for lg, v in doc["fixtures_snapshots"].items()}
+    return seal_challengers(decision, now, out_dir, H.load(), fx, fx_used, snaps, dry_run,
+                            doc["history_check"], doc)
+
+
 def run(decision: pd.Timestamp | None = None, model: str | None = None,
         out_dir: Path = PREDICTIONS, dry_run: bool = False,
-        now: pd.Timestamp | None = None, allow_stale_history: bool = False) -> Path | None:
+        now: pd.Timestamp | None = None, allow_stale_history: bool = False,
+        with_challenger: bool = True) -> Path | None:
     now = now or pd.Timestamp(datetime.now(UTC))
     decision = decision or FX.last_decision(now)
     FX.next_decision(decision)  # valida que sea martes o viernes 12:00 UTC
@@ -231,6 +343,9 @@ def run(decision: pd.Timestamp | None = None, model: str | None = None,
     n_mkt = sum(m["p_market"] is not None for m in doc["matches"])
     print(f"{path}: {len(doc['matches'])} partidos ({n_mkt} con mercado), "
           f"{doc['model_version']}, decisión {decision:%F %R} UTC")
+    if with_challenger and spec.name == registry.CHAMPION:  # después del sello del champion
+        seal_challengers(decision, now, out_dir, hist, fx, fx_used,
+                         [s for s in snaps if s.taken_utc <= now], dry_run, check, doc)
     return path
 
 
@@ -246,6 +361,11 @@ def main() -> None:
                     help="ensayo: marca el archivo y nunca escribe en predictions/")
     ap.add_argument("--allow-stale-history", action="store_true",
                     help="sella aunque falten resultados en la historia (queda en el sello)")
+    grp = ap.add_mutually_exclusive_group()
+    grp.add_argument("--no-challenger", action="store_true",
+                     help="sella solo al champion")
+    grp.add_argument("--challenger-only", action="store_true",
+                     help="sella solo al challenger de un champion ya sellado")
     a = ap.parse_args()
     dec = None
     if a.decision:
@@ -255,7 +375,13 @@ def main() -> None:
         out_dir = (Path(tempfile.mkdtemp(prefix="futbol_dryrun_")) if a.dry_run
                    else PREDICTIONS)
     try:
-        run(dec, a.model, out_dir, a.dry_run, allow_stale_history=a.allow_stale_history)
+        if a.challenger_only:
+            run_challenger_only(dec, out_dir, a.dry_run)
+            return
+        kw = {"allow_stale_history": a.allow_stale_history}
+        if a.no_challenger:
+            kw["with_challenger"] = False
+        run(dec, a.model, out_dir, a.dry_run, **kw)
     except (AlreadySealed, InvalidDecision, StaleHistory) as e:
         raise SystemExit(str(e)) from None
 

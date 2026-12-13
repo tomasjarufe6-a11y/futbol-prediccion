@@ -6,7 +6,8 @@
 |---|---|---|---|
 | Snapshots de cuotas | workflow `odds-snapshot` | `python -m futbol.live.odds_snapshot` | The Odds API (odds) |
 | Liquidación e historia (diaria, 07:00 UTC) | workflow `settle` | `python -m futbol.live.settle --scores` | The Odds API (scores) |
-| Predicción sellada (martes y viernes 12:00 UTC) | workflow `predict` | `python -m futbol.live.predict` | no |
+| Predicción sellada (martes y viernes 12:00 UTC) | workflow `predict` | `python -m futbol.live.predict --no-challenger` | no |
+| Sello del challenger S-log (después del champion) | workflow `predict` | `python -m futbol.live.predict --challenger-only` | no |
 | Datos de la web | `predict` y `settle` | `python -m futbol.export.web_data` | no |
 | **Refresco de Football-Data** | **yo, en local, a mano** | `make data` y luego `python -m futbol.live.history export` | football-data.co.uk |
 
@@ -117,3 +118,62 @@ min(60, créditos que los snapshots programados gastan hasta el próximo reinici
 
 Lo prueba `test_snapshot_budget_matches_workflow` (los cron del YAML, 90 por semana, 415 en el
 peor mes y la reserva).
+
+## Challenger S-log (A.8)
+
+El modelo declarado de la ficha 008 (S-log) corre en vivo como **challenger**, sellado en paralelo
+al champion DC-005. El sello oficial (`predictions/AAAA-MM-DD.json`, lo que muestra la web en
+`upcoming.json` y `record.json`) no cambia.
+
+**Sello.** En el workflow `predict`, primero sello y commiteo al champion
+(`python -m futbol.live.predict --no-challenger`). Después, en un paso aparte con
+`timeout-minutes: 15` y `continue-on-error`, `python -m futbol.live.predict --challenger-only`
+sella `predictions/challenger/AAAA-MM-DD.json` con el mismo mecanismo exclusivo (modo `x`), los
+mismos partidos y el mismo mercado del sello del champion. Así, ni un error ni un cuelgue del
+challenger impide el sello del champion. Si el challenger falla, queda sellado el error
+(`status: "error"`, sin partidos): no se reintenta para no elegir a posteriori. En local, sin
+flags, `predict` sella los dos en ese orden y un fallo del challenger nunca lanza.
+`settle` liquida los dos (`predictions/settled/challenger/`) y `web_data` publica las métricas del
+challenger en `metrics.json` → `live.challenger`.
+
+**Insumos en vivo** (`models/live_inputs.py`), para una decisión C, con `live_history` recortada a
+partidos jugados de día < C antes de cualquier cálculo:
+
+| Insumo | Cómo | Parámetros |
+|---|---|---|
+| DC-005 | `dc_fair.predict_live` | `reports/dc005_params.json` |
+| DC-tiros | `fit_dc` con el término de tiros; un partido del día D aporta tiros solo si D + 3 ≤ C | `reports/dc006_params.json` |
+| H1-tiros-r3 | filtro H1 con el mismo rezago de 3 días en los tiros (los goles entran con D < C) | `reports/h1_params_tiros.json`, c1 y c2 de la 006 |
+| CatBoost+pi | pi-ratings (`compute_ratings`) sobre la historia; CatBoost entrenado con fecha < primera decisión del mes de C (reentreno mensual del walk-forward) | spec de `catboost_pi_fit_predict` |
+| Contexto | `no_crowd` = 0; `rest_diff` del calendario (historia + fixture); `promoted_*` con la lista de la temporada | |
+
+- Los `scores` de The Odds API no traen tiros: esos partidos aportan solo goles a DC-tiros y a
+  H1-tiros-r3 (el término se omite). El sello declara `model_meta.shots_last_date` por liga y
+  `shots_usable_until` (C − 3 días). Mientras no refresque Football-Data a mano, los tiros
+  recientes faltan.
+- Con la historia de 2023 cada insumo reproduce su versión de backtest (DC-tiros y DC-005 a
+  ~1e-11, CatBoost+pi exacto, H1-tiros-r3 igual a `h1.run_filter(..., shot_lag_days=3)`); lo
+  prueba `tests/test_live_challenger.py`, junto con los mutantes de fuga (cambiar o agregar
+  partidos de día ≥ C no mueve nada; tiros con D + 3 > C no mueven DC-tiros ni H1-tiros-r3).
+
+**Apilador congelado.** `python -m futbol.models.live_inputs freeze` ajustó una sola vez S-log con
+`stack._fit_predict("s_log", …)` sobre las 21 589 filas 2014/15–2025/26 con resultado y los cuatro
+insumos (walk-forward de desarrollo y de la prueba final, con su SHA verificado) y lo guardó en
+`reports/live_slog_2026.json` (coeficientes, intercepto, media y DE de estandarización, columnas,
+SHA de insumos y parámetros). En vivo solo se aplica; `model_version` = `s_log+<hash del
+artefacto>`.
+
+**Desajustes declarados.**
+
+1. **H1-tiros:** el apilador se entrenó con H1-tiros **sin** rezago de tiros (la versión de
+   desarrollo y de la prueba final); en vivo recibe **H1-tiros-r3** (con rezago de 3 días), una
+   versión nueva tras la auditoría posterior a la prueba final. En 2014–2023 la diferencia media
+   por partido es ≈ 2e-4 en probabilidad (máximo ≈ 0,02).
+2. **Tiros ausentes:** en el entrenamiento casi todos los partidos tienen tiros; en vivo, los que
+   llegan solo por `scores` no los tienen hasta el refresco manual de Football-Data.
+3. **CatBoost+pi:** el walk-forward reentrena una vez al mes; en vivo se reentrena en cada corrida
+   con el mismo corte (primera decisión del mes), que da el mismo ajuste si la historia anterior a
+   ese corte no cambió.
+
+Ensayo local (decisión 2026-12-11 12:00 UTC, 48 partidos): el challenger tarda ≈ 17 s (CatBoost+pi
+≈ 13 s, H1 ≈ 2,5 s), muy por debajo del límite de 15 min del paso.

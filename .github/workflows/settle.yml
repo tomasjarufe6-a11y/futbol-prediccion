@@ -53,6 +53,7 @@ jobs:
       - name: Liquidar
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY_SCORES: ${{ secrets.ODDS_API_KEY_SCORES }}
           ODDS_API_RESET_DAY: ${{ vars.ODDS_API_RESET_DAY }}
           USE_SCORES: ${{ github.event_name == 'schedule' || inputs.scores }}
         run: |

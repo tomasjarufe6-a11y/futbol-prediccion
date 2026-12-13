@@ -155,6 +155,19 @@ Es una lista con un elemento por partido predicho, pendiente o liquidado:
 - `live` sale de los partidos liquidados que no son ensayo. `logloss_market` y `rps_market` usan
   el cierre propio y se calculan solo sobre los `n_with_market` partidos que tienen cierre. Para
   comparar en los mismos partidos, uso `*_model_same_matches`.
+- `live.challenger` (A.8): las mismas métricas que `live` (`n`, `n_with_market`, `logloss_model`,
+  `rps_model`, `*_same_matches`, `logloss_market`, `rps_market`, `market`, `by_date`), calculadas
+  igual pero para el challenger (S-log) sellado en `predictions/challenger/AAAA-MM-DD.json` y
+  liquidado en `predictions/settled/challenger/`. Agrega `model` (o `null` si todavía no hay
+  sellos), `model_versions` (lista), `n_sealed` (sellos reales) y `n_errors` (sellos con
+  `status: "error"`, sin partidos). El challenger nunca entra a `upcoming.json` ni a
+  `record.json`; sus sellos se verifican contra su commit igual que los del champion.
+
+  ```json
+  "challenger": {"model": "s_log", "model_versions": ["s_log+64cb9ad7af"], "n_sealed": 2,
+                 "n_errors": 0, "n": 75, "n_with_market": 75, "logloss_model": 0.98, "…": "…",
+                 "by_date": ["…"]}
+  ```
 - `validation.models[]` agrega a cada modelo `ficha` (número de la ficha de
   `docs/experimentos/`, o `null`) y `cumple_criterio` (`true`/`false` según el criterio
   pre-registrado de esa ficha; `null` si la ficha no tiene criterio sobre ese modelo, como los

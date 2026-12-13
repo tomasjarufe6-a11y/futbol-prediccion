@@ -15,6 +15,10 @@ Luego, para cada `predictions/AAAA-MM-DD.json` con partidos ya terminados:
   4. CLV de la apuesta de papel: PLACEHOLDER desactivado (`PAPER_CLV_ENABLED = False`). La regla
      de apuesta todavía no existe; con el interruptor apagado `clv` es null.
   5. Escribe `predictions/settled/AAAA-MM-DD.json` (derivado: se regenera; el sello es el otro).
+Lo mismo para el challenger (A.8): `predictions/challenger/AAAA-MM-DD.json` →
+`predictions/settled/challenger/AAAA-MM-DD.json` (dentro de `settled/`, que es lo que commitea el
+workflow `settle`), con el mismo resultado y el mismo cierre. Un
+sello de challenger con `status: "error"` no tiene partidos y no se liquida.
 
 Presupuesto de `scores` (The Odds API, plan gratuito 500 créditos/mes): con `daysFrom` cuesta 2
 créditos por liga. Una liga se consulta solo si tiene partidos terminados sin resultado en los
@@ -47,7 +51,7 @@ from futbol.live import fixtures as FX
 from futbol.live import history as H
 from futbol.live.market import fair_probs
 from futbol.live.odds_snapshot import SPORTS
-from futbol.live.predict import PREDICTIONS
+from futbol.live.predict import CHALLENGER_SUBDIR, PREDICTIONS
 
 SCORES_API = "https://api.the-odds-api.com/v4/sports/{sport}/scores"
 SCORES_DAYS_FROM = 3
@@ -300,13 +304,16 @@ def update_history(now: pd.Timestamp, snaps: list[FX.Snapshot], get=requests.get
     """Paso 0: completa la historia con `scores` para las ligas que lo necesitan. Devuelve el
     índice de resultados ya actualizado."""
     known = results_index(H.load())
-    key = (os.environ.get("ODDS_API_KEY") or "").strip()
+    # Una clave propia para `scores` (ODDS_API_KEY_SCORES) tiene su cupo aparte: entonces no se
+    # aplica la reserva que protege a los snapshots de cuotas de la clave principal.
+    own = (os.environ.get("ODDS_API_KEY_SCORES") or "").strip()
+    key = own or (os.environ.get("ODDS_API_KEY") or "").strip()
     if not key:
-        raise SystemExit("--scores requiere ODDS_API_KEY")
+        raise SystemExit("--scores requiere ODDS_API_KEY u ODDS_API_KEY_SCORES")
     team_map = FX.load_team_map()
     events = FX.expected_events(snaps, *scores_window(now), team_map)
     lgs = leagues_to_query(events, known, now)
-    credits = last_known_credits()
+    credits = None if own else last_known_credits()
     need = CREDITS_PER_CALL * len(lgs)
     reserve = credit_reserve(now)
     if lgs and credits is not None and credits - need < reserve:
@@ -328,14 +335,24 @@ def run(pred_dir: Path = PREDICTIONS, use_scores: bool = False,
     snaps = FX.list_snapshots()
     # la historia se actualiza aunque no haya ningún sello (predict la exige al día)
     known = update_history(now, snaps, get) if use_scores else results_index(H.load())
+    written = settle_dir(pred_dir, pred_dir / "settled", known, snaps, now)
+    ch = pred_dir / CHALLENGER_SUBDIR
+    if ch.is_dir():
+        written += settle_dir(ch, pred_dir / "settled" / CHALLENGER_SUBDIR, known, snaps, now)
+    return written
+
+
+def settle_dir(pred_dir: Path, sdir: Path, known: dict, snaps: list[FX.Snapshot],
+               now: pd.Timestamp) -> list[Path]:
     files = sealed_files(pred_dir)
     if not files:
         print(f"No hay predicciones selladas en {pred_dir}")
         return []
     docs = {p: json.loads(p.read_text("utf-8")) for p in files}
     written = []
-    sdir = pred_dir / "settled"
     for p, doc in docs.items():
+        if doc.get("status") == "error" or not doc.get("matches"):
+            continue
         st = settle_document(doc, known, snaps, now, p.name)
         if st["n_settled"] == 0:
             continue

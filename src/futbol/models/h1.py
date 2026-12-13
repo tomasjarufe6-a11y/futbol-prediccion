@@ -18,6 +18,7 @@ lambda = exp(eta + var/2) y grilla de Dixon-Coles con rho = -0,10 -> 1X2.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import time
 from dataclasses import asdict, dataclass
@@ -195,12 +196,21 @@ class LeagueFilter:
 
 
 def run_filter(df: pd.DataFrame, p: Params, pred_seasons: tuple[int, int],
-               season_teams: dict[tuple[str, int], set[str]] | None = None) -> pd.DataFrame:
+               season_teams: dict[tuple[str, int], set[str]] | None = None,
+               shot_lag_days: int | None = None) -> pd.DataFrame:
     """Filtra liga por liga y predice cada partido de `pred_seasons` en su fecha de decisión.
 
     `season_teams[(liga, temporada)]`: lista de equipos conocida antes de la temporada. En vivo
     debe pasarse explícita (el archivo de la temporada en curso está incompleto); si falta, se
     deriva de los partidos de `df` (válido en backtest, donde el fixture completo se conoce).
+
+    `shot_lag_days` (H1-tiros-r3, posterior a la prueba final): con un entero L, los tiros de un
+    partido del día D entran al estado de la decisión del día C solo si D + L <= C (regla 1 de la
+    ficha 006); sus goles siguen entrando con D < C. Los partidos con D < C < D + L se aplican
+    solo con goles sobre una copia del filtro (son siempre los últimos antes de C, así que el
+    orden cronológico se conserva) y se reaplican completos cuando sus tiros están disponibles.
+    Con `None` (por defecto) es exactamente el comportamiento de siempre (sin rezago), el que
+    generó `preds_h1_tiros.parquet`.
     """
     if pred_seasons[1] > dev_limit() or df["season"].max() > dev_limit():
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
@@ -221,9 +231,10 @@ def run_filter(df: pd.DataFrame, p: Params, pred_seasons: tuple[int, int],
         cols = [L[c].to_numpy() for c in ("home", "away", "fthg", "ftag", "x_h", "x_a",
                                           "season")]
 
+        lag = None if shot_lag_days is None else np.timedelta64(int(shot_lag_days), "D")
         for dec, rows in L.groupby("decision_utc", sort=True):
             cut = np.datetime64(dec.tz_localize(None).normalize())
-            while ptr < len(L) and days[ptr] < cut:
+            while ptr < len(L) and days[ptr] < cut and (lag is None or days[ptr] + lag <= cut):
                 h, v, gh, ga, xh, xa, s = (c[ptr] for c in cols)
                 if np.isfinite(gh) and np.isfinite(ga):
                     f.ensure_season(s)
@@ -232,10 +243,20 @@ def run_filter(df: pd.DataFrame, p: Params, pred_seasons: tuple[int, int],
             s = rows["season"].iloc[0]
             if not pred_seasons[0] <= s <= pred_seasons[1]:
                 continue
-            f.ensure_season(s)
+            fp = f
+            if lag is not None:  # partidos con D < C < D + L: solo goles, sobre una copia
+                fp = copy.deepcopy(f)
+                j = ptr
+                while j < len(L) and days[j] < cut:
+                    h, v, gh, ga, _, _, s2 = (c[j] for c in cols)
+                    if np.isfinite(gh) and np.isfinite(ga):
+                        fp.ensure_season(s2)
+                        fp.update(h, v, pd.Timestamp(days[j]), gh, ga, np.nan, np.nan)
+                    j += 1
+            fp.ensure_season(s)
             for mid, h, v, day in zip(rows["match_id"], rows["home"], rows["away"],
                                       rows["day"], strict=True):
-                lh, la = f.predict(h, v, day)
+                lh, la = fp.predict(h, v, day)
                 out.append((mid, *onextwo(lh, la), lh, la))
     return pd.DataFrame(out, columns=["match_id", "p_h", "p_d", "p_a", "lambda_h", "lambda_a"])
 

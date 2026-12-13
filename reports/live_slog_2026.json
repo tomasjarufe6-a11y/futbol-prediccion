@@ -1,0 +1,161 @@
+{
+ "model": "s_log",
+ "role": "challenger",
+ "spec": "stack._fit_predict('s_log', ...): LogisticRegression(C=1, lbfgs, max_iter=1000) sobre columnas estandarizadas (media y DE poblacional del entrenamiento; columnas constantes en 0); sin temperatura (ficha 008)",
+ "train_seasons": [
+  2014,
+  2025
+ ],
+ "n_train": 21589,
+ "n_train_by_season": {
+  "2014": 1826,
+  "2015": 1826,
+  "2016": 1826,
+  "2017": 1826,
+  "2018": 1826,
+  "2019": 1725,
+  "2020": 1826,
+  "2021": 1826,
+  "2022": 1826,
+  "2023": 1752,
+  "2024": 1752,
+  "2025": 1752
+ },
+ "columns": [
+  "dc005_lhd",
+  "dc005_lad",
+  "dc006_lhd",
+  "dc006_lad",
+  "h1_tiros_lhd",
+  "h1_tiros_lad",
+  "catboost_pi_lhd",
+  "catboost_pi_lad",
+  "no_crowd",
+  "rest_diff",
+  "promoted_home",
+  "promoted_away"
+ ],
+ "classes": [
+  0,
+  1,
+  2
+ ],
+ "mean": [
+  0.5011161577607,
+  0.08814821241320127,
+  0.503040244725341,
+  0.09095683389899197,
+  0.4726247475169807,
+  0.023190034906970112,
+  0.5430084376895894,
+  0.018387925988318964,
+  0.10347862337301403,
+  0.00023159942563342442,
+  0.14081245078512206,
+  0.14081245078512206
+ ],
+ "sd": [
+  0.5858554962184622,
+  0.5205018744660789,
+  0.5513954765556638,
+  0.4904961910714462,
+  0.5789400613382324,
+  0.5125726850846201,
+  0.6068806109700771,
+  0.5380979458129952,
+  0.3045829901321477,
+  1.7821898858942096,
+  0.3478279811760544,
+  0.3478279811760544
+ ],
+ "constant": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "coef": [
+  [
+   -0.5128299800913245,
+   0.4410998356776496,
+   0.5324830872435989,
+   -0.46731094801364187,
+   0.216594483641429,
+   -0.12223032392319289,
+   0.17440502335460836,
+   -0.03662637240185785,
+   -0.03833244821154095,
+   -0.004669091562179051,
+   0.021398100216312263,
+   -0.000969042734360831
+  ],
+  [
+   0.06005560612107782,
+   -0.03911400723410077,
+   -0.07958138928168568,
+   0.04832117925609873,
+   -0.06511011263722066,
+   -0.08605587263583227,
+   -0.07507917949797127,
+   -0.07056551781964604,
+   -0.0034441508245415305,
+   0.009491565774402145,
+   -0.0107794714011482,
+   0.01782771308188907
+  ],
+  [
+   0.4527743739702443,
+   -0.401985828443551,
+   -0.4529016979619123,
+   0.41898976875754285,
+   -0.15148437100421316,
+   0.2082861965590288,
+   -0.09932584385663658,
+   0.10719189022150506,
+   0.04177659903608459,
+   -0.004822474212225069,
+   -0.010618628815166268,
+   -0.016858670347527117
+  ]
+ ],
+ "intercept": [
+  0.30753709010355734,
+  -0.17240839615547954,
+  -0.13512869394807783
+ ],
+ "n_iter": 51,
+ "inputs_sha256": {
+  "prueba_final/preds_dc005.parquet": "7da3b553a554656c989c3519de038f8b44bfc69198965fe029fc289fc746ac6c",
+  "prueba_final/preds_dc006.parquet": "10cf844a7a8d30c19b4bd63d7881d04399fc5b512d0648272d47531966360663",
+  "prueba_final/preds_h1_tiros.parquet": "624ca07b562da7a4f6bd8218d741e67551b7455057f711d1b7b06f11edc5b131",
+  "prueba_final/preds_catboost_pi.parquet": "596adaded106c53d226c1d7083bf85b6961735b1c3d7ca6971f6f8768292eb46",
+  "preds_dc005.parquet": "95a71cee47a1fd74f72351f534c7f38545d5926b6c93a76181f10b0656442987",
+  "preds_dc006.parquet": "52a0ad546aabfc01adc94072e759f47dc8ba435cc8668f09dd42eb0ebfaf2bfc",
+  "preds_h1_tiros.parquet": "bc82439156eeefdf41465bcdd3a7aec4606165c58587f3bf60dbe2eddbed178e",
+  "preds_catboost_pi.parquet": "34ef0a68d30838961a03f430e3bdc924dbec6e0f7074a6eca6630e3ac9071768",
+  "base.parquet": "fc5b57cb282a5d7cd78b441ce98bbcf5a571950321677ad97f3f332edb3bcc41"
+ },
+ "params_sha256": {
+  "dc005_params.json": "b667cdc51f68c8c49659037504c29d1df808f8665ec2f42341278081d71e8414",
+  "dc006_params.json": "882bc10f9bdd6e711be8c40d4a9d9152a95da1ac3b1152f27b9f93216b601dd6",
+  "h1_params_tiros.json": "b58214d22e686af4b09a632eea9cbe702688f31ba20a7dc41c1cd4b4aef5be91",
+  "modelo_puro.json": "aab38dead0e09566f0a1733c9f6e47f85bf64da2e7a4de790bda9f0d2caf9b3d"
+ },
+ "live_inputs": {
+  "dc005": "dc_fair.predict_live (reports/dc005_params.json)",
+  "dc006": "DC-tiros en vivo (reports/dc006_params.json; tiros con D + 3 <= C)",
+  "h1_tiros": "H1-tiros-r3 (reports/h1_params_tiros.json; tiros con D + 3 <= C)",
+  "catboost_pi": "pi-ratings sobre live_history + CatBoost reentrenado con fecha < primera decisión del mes"
+ },
+ "mismatch": "Entrenado con H1-tiros SIN rezago de tiros (predicciones de desarrollo y de la prueba final); en vivo recibe H1-tiros-r3 (rezago de 3 días).",
+ "check_max_abs_diff_vs_fit": 0.0,
+ "generated_utc": "2026-12-13T14:36:47+00:00"
+}

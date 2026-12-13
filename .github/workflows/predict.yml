@@ -4,6 +4,8 @@ name: predict
 # que el backtest. Lee la historia propia y los snapshots del repo PRIVADO de datos; no descarga
 # nada de football-data.co.uk (sus términos excluyen bots) ni gasta créditos de The Odds API.
 # El commit de predictions/AAAA-MM-DD.json es el sello: va solo, antes de exportar la web.
+# El challenger (S-log) se sella DESPUÉS, en un paso aparte con su propio tiempo límite y
+# continue-on-error: ni un fallo ni un cuelgue suyo impide el sello del champion.
 on:
   schedule:
     - cron: "0 12 * * 2,5"
@@ -59,7 +61,7 @@ jobs:
           args=()
           if [ -n "$DECISION" ]; then args+=(--decision "$DECISION"); fi
           if [ "$ALLOW_STALE" = "true" ]; then args+=(--allow-stale-history); fi
-          uv run python -m futbol.live.predict "${args[@]}"
+          uv run python -m futbol.live.predict --no-challenger "${args[@]}"
 
       - name: Commit del sello
         run: |
@@ -72,6 +74,29 @@ jobs:
             git commit -m "sello: predicciones $(ls -t predictions/*.json | head -1 | xargs basename .json)"
             for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
             git diff --quiet origin/${GITHUB_REF_NAME} HEAD -- predictions/ || { echo "::error::No se pudo subir el sello"; exit 1; }
+          fi
+
+      - name: Sellar challenger (S-log)
+        id: challenger
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          DECISION: ${{ inputs.decision }}
+        run: |
+          args=()
+          if [ -n "$DECISION" ]; then args+=(--decision "$DECISION"); fi
+          uv run python -m futbol.live.predict --challenger-only "${args[@]}"
+
+      - name: Commit del sello del challenger
+        if: ${{ !cancelled() }}
+        run: |
+          git add predictions/challenger/*.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Sin sello de challenger"
+          else
+            git commit -m "sello challenger: $(ls -t predictions/challenger/*.json | head -1 | xargs basename .json)"
+            for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
+            git diff --quiet origin/${GITHUB_REF_NAME} HEAD -- predictions/challenger/ || echo "::warning::No se pudo subir el sello del challenger"
           fi
 
       - name: Exportar datos de la web
