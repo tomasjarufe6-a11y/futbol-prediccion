@@ -4,7 +4,7 @@
   rechazada por `revisor-estadistico`: la mezcla no identificaba w. Esta versión incorpora sus
   cambios. El commit y el push son la prueba.
 - Fase: A6 (capa de edge)
-- Estado: abierta. **Enmendada el 2026-12-13 (condición 2c) después de ver la validación
+- Estado: cerrada (prueba final mirada una vez: sin Plata ni Oro). **Enmendada el 2026-12-13 (condición 2c) después de ver la validación
   descriptiva y antes de la prueba final; ver `1ef60ef`.**
 
 ## Contexto
@@ -155,7 +155,29 @@ que el veredicto de Plata y de Oro salga de la misma mirada que Bronce (fase B d
     M1 − M0 excluye el cero. Sin la 2c, la 2b se habría cumplido con la señal inversa;
   - Oro: 9 apuestas.
 
+**Prueba final** (la misma mirada de la ficha 008, 2026-12-13; `reports/prueba_final/informe.md`):
+- **Plata: no cumple.** Fallan las condiciones 1, 2b y 2c.
+  - **Condición 1:** brecha del puro con el cierre de 1,53 % [0,96; 2,07] (2024/25: 1,81 %;
+    2025/26: 1,25 %), sobre el umbral de 1 %.
+  - **2a, cumple:** M1 − mercado pre = −0,00146 [−0,00265; −0,00021].
+  - **2b, no cumple:** M1 − M0 = −0,00050 [−0,00125; +0,00027].
+  - **2c, no cumple:** w = −0,185 (2024/25) y −0,201 (2025/26).
+  - **Frase:** "El modelo puro queda a 1,53 % del log-loss del cierre de referencia [0,96; 2,07] %.
+    La mezcla con el mercado pre mejora al mercado pre (Δ = −0,00146 [−0,00265; −0,00021]) y no
+    agrega información sobre el mercado recalibrado (Δ M1 − M0 = −0,00050 [−0,00125; +0,00027]);
+    w = −0,185 (2024/25) y −0,201 (2025/26). No alcanza Plata: falla la condición 1, 2b, 2c."
+- **Oro: no se reclama.** Hubo 20 apuestas, menos de 500, como se anticipó por diseño.
+  - CLV −7,39 % [−11,03; −4,01] (descriptivo), percentil 11 contra el azar.
+  - ROI plano +51 % en 20 apuestas: es ruido, y el CLV negativo dice que no es un edge.
+- **Pinnacle pre en 2024/25** (descriptivo): log-loss 0,96247, frente a 0,96286 del promedio pre.
+
 ## Decisión
+- **Plata y Oro no se alcanzan.** Se cumple el criterio de "no hay edge" de A.9 para el nicho
+  declarado, y se publica tal cual.
+- La mezcla con el mercado le gana al promedio pre, pero lo hace recalibrándolo (M0 ya lo hace):
+  mi modelo no agrega información sobre el mercado (w < 0 de forma consistente).
+- **Siguiente:** no se buscan nichos sobre esta muestra. Las segundas divisiones (ficha 011) son una
+  muestra nueva.
 
 ## Revisión estadística
 Revisión del diseño (2026-12-13): **rechaza** la primera versión, porque la mezcla no identificaba

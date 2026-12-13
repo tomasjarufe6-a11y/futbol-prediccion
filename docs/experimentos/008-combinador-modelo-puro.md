@@ -4,7 +4,7 @@
   antes del commit (acepta con reservas; sus cambios están incorporados). El commit y el push de
   esta ficha son la prueba.
 - Fase: A6
-- Estado: abierta
+- Estado: cerrada (prueba final mirada una vez: Bronce, con una reserva declarada)
 
 ## Contexto y advertencia
 Ningún modelo propio se distingue de DC-005 de forma robusta (fichas 003–006). El mejor punto es
@@ -236,6 +236,55 @@ Sin variables H2: la 007 no cumplió. n = 8.954.
   - El campo `commit_codigo` de `modelo_puro.json` (`55d52d5`) es el HEAD al momento de congelar. El
     congelado mismo se subió en `1ef60ef`.
 
+**Prueba final: única mirada** (2026-12-13).
+- Fase A `2377bf2`: 3.504 filas por modelo, 0 NaN, 0 ajustes de respaldo.
+- Mirada registrada en `2be2c8d` a las 14:12:23 UTC, **antes** de calcular métricas.
+- Resultado en `80f3c14`: `reports/prueba_final/informe.md` y `resultado.json`.
+
+n = 3.504 (2024/25 y 2025/26, 1.752 cada una), 113 bloques de fecha y 0 predicciones inválidas.
+
+| S-log contra | Δ log-loss [IC 95 %, B = 2.000] | Δ RPS |
+|---|---|---|
+| Dixon-Coles de referencia | −0,00623 [−0,00923; −0,00330] | −0,00190 |
+| DC-justo | −0,00684 [−0,00969; −0,00392] | −0,00199 |
+| **DC-005** | **−0,00515 [−0,00789; −0,00245]** | −0,00150 |
+| CatBoost + pi | −0,00445 [−0,00715; −0,00142] | −0,00140 |
+
+- Por temporada, contra DC-005: −0,0058 (2024/25, con Pinnacle) y −0,0045 (2025/26, sin
+  Pinnacle).
+- **Frase (regla pre-escrita):** "En la prueba final (2024/25–2025/26), s_log le gana a los cuatro
+  baselines congelados (Δ contra DC-005 = −0,00515 [−0,00789; −0,00245]): Bronce."
+
+**Auditoría posterior** (`auditor-leakage`, 2026-12-13): **resultado válido con reservas**.
+- Mutantes de goles y tiros con fecha ≥ día de la decisión en 2024/25–2025/26 (10 cortes por modelo,
+  y 3 cortes globales para CatBoost + pi): ninguna predicción de la decisión cambia; las posteriores
+  sí cambian.
+- Ratings, contexto y apilador sin fuga.
+- Reproducción independiente idéntica, también regenerando S-log (diferencia 0). Con semillas 1–3 y
+  con bloques mensuales, el IC contra DC-005 no cambia de signo.
+- **Reserva (hallazgo H1 de la auditoría, media):** H1-tiros, uno de los insumos, usa los tiros
+  **sin** el rezago de 3 días que la ficha 006 fijó para DC-tiros.
+  - Es el incumplimiento de la regla 1 que la ficha 003 dejó declarado como abierto, y que nunca
+    corregí en H1.
+  - Afecta a los partidos con algún partido de su liga en [C − 2, C − 1]: 685 de 3.504 (2.819 de
+    8.955 en validación).
+  - **En los 2.819 partidos donde no puede actuar, S-log sigue ganándole a los cuatro baselines:**
+    - DC-005: −0,00436 [−0,00742; −0,00110];
+    - Dixon-Coles de referencia: −0,00652;
+    - DC-justo: −0,00695;
+    - CatBoost + pi: −0,00401.
+
+    Todos con IC bajo cero.
+  - En los 685 afectados, Δ = −0,00841 [−0,01451; −0,00206].
+- **Por qué el Δ es mayor que en validación** (descriptivo):
+  - S-log − DC-005 varía entre temporadas con una DE ≈ 0,0021 (de +0,0006 en 2019 a −0,0044 en
+    2018). La prueba se parece a 2018 y 2023; la validación incluía 2020 y 2021 (pandemia), donde
+    H1-tiros y CatBoost + pi rindieron peor.
+  - En la prueba, H1-tiros − DC-005 = −0,0031 (en validación, −0,0002).
+  - El aporte del apilado sobre su mejor insumo es parecido: −0,0012 en validación y −0,0020 en la
+    prueba.
+  - Las cinco ligas quedan entre −0,0042 y −0,0062.
+
 ## Decisión
 
 ## Revisión estadística
@@ -257,6 +306,22 @@ Menores incorporados:
 - recorte, intercepto, `thread_count` y ascendidos de 2014/15;
 - B = 2.000 de A.9 para el veredicto y 10.000 al lado;
 - redacción con "queda peor" y la condición que falla.
+
+**Decisión tras la prueba final:**
+- **Bronce alcanzado**, con la reserva declarada arriba. El criterio se cumple con el modelo
+  declarado y también en la submuestra donde la violación del rezago de H1-tiros no puede actuar.
+- **Frase pública acotada:** "En la prueba final (2024/25–2025/26, cinco ligas, una sola mirada),
+  mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor log-loss que
+  los cuatro baselines congelados, incluido un Dixon-Coles con historia larga (Δ = −0,0052
+  [−0,0079; −0,0025]). Sigue 1,5 % por debajo del cierre del mercado. Un insumo usaba tiros sin el
+  rezago de publicación; en los partidos donde eso no influye, la ventaja se mantiene
+  (Δ = −0,0044 [−0,0074; −0,0011])."
+- El Δ esperable a futuro es probablemente menor que −0,005. El promedio 2017–2023 fue −0,0020
+  [−0,0037; −0,0002].
+- **Lo que no cambia:** las versiones posteriores (p. ej. H1-tiros con rezago) no reclaman Bronce
+  sobre esta muestra.
+- **Para el vivo:** H1-tiros debe aplicar el rezago de tiros. Eso es una versión nueva (H1-tiros-r3),
+  que entra como insumo del challenger S-log en vivo, declarado como tal.
 
 Revisión final antes de la mirada (2026-12-13): **acepta con reservas**, sin bloqueantes
 estadísticos.
