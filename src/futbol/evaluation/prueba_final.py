@@ -417,8 +417,7 @@ def register_look(out: Path, record: dict, git=None, tries: int = 3) -> bool:
     mir = out / "miradas.json"
     mir.write_text(json.dumps(record, indent=2), "utf-8")
     git("add", str(mir))
-    git("commit", "-m", "Prueba final: mirada 1 registrada antes de calcular métricas\n\n"
-        "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    git("commit", "-m", f"{out.name}: mirada 1 registrada antes de calcular métricas")
     for _ in range(tries):
         try:
             git("push", "-q")
