@@ -42,6 +42,9 @@ frente al mejor modelo individual.
   seis variables (`dv`, `dv_nan`, `aus_local`, `aus_visita`, `roja_local`, `roja_visita`, tal como
   las define la 007) entran a S-log y a S-cb, y nada más. Si no cumple, no entran. Lo decido ahora,
   antes de ver la 007.
+  - Si entran, el mismo comando ajusta y congela también la variante **sin H2** de cada candidato
+    (con nombre propio, p. ej. `S-log-sinH2`). La usa el vivo, porque Transfermarkt no tiene
+    2026/27. Nunca se imputa H2 en el modelo con H2.
 - **Prohibido:** cualquier variable de mercado, pre o cierre. El modelo puro decide a las 12:00 UTC
   del día de la decisión.
 - **Hiperparámetros en muestra (declarado):**
