@@ -264,3 +264,24 @@ estadísticos.
 - No tocar `tol` es correcto.
 - Reservas atendidas arriba: Resultado escrito, orden de commits 007/008 declarado, `tol` y
   `commit_codigo` declarados.
+
+**Auditoría previa a la prueba final** (`auditor-leakage`, 2026-12-13): **no apta tal como
+estaba**. Sin fuga, pero con dos fallos de protocolo en la fase B que podían quemar la muestra sin
+dar resultado. Corregidos sin decisiones nuevas:
+- **B1:** un `numpy.bool` rompía el JSON después de registrar la mirada. Ahora los booleanos se
+  convierten, y el informe se escribe antes que el JSON.
+- **B2:** si el push del registro era rechazado (los bots escriben en `main`), la mirada quedaba
+  registrada sin evaluar. Ahora hay reintentos con `pull --rebase`, y si el push no sale se deshace
+  el registro, sin haber leído ninguna métrica.
+- **M1 y M2:** se agregó una comprobación previa (`preflight`), antes de registrar la mirada:
+  - SHA de la fase A y de `base.parquet`;
+  - parámetros de la mezcla por temporada;
+  - controles estructurales;
+  - árbol limpio y HEAD igual al remoto.
+
+  Además, la 2c se lee del manifiesto commiteado.
+- **M3:** tests de `prueba_final.py` (`tests/test_prueba_final.py`).
+- **L3, L5 y L7:**
+  - el manifiesto informa los ajustes de respaldo y el SHA de `base.parquet`;
+  - las predicciones de desarrollo se verifican contra `modelo_puro.json` antes de mezclarlas;
+  - el informe trae el desglose por temporada.

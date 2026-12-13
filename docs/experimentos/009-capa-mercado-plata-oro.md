@@ -57,7 +57,8 @@ que el veredicto de Plata y de Oro salga de la misma mirada que Bronce (fase B d
   1. **Muestra de Bronce** (≈ 3.504): log-loss del puro / log-loss del cierre de referencia − 1
      < 0,01, como estimación puntual agrupada. Informo además el IC con `ratio_ci` (bloques de fecha)
      y el desglose por temporada, porque el cierre es Pinnacle en 2024/25 y Betfair en 2025/26.
-  2. **Muestra usable** (`pre_odds_usable` y promedio pre presente), en dos partes:
+  2. **Muestra usable** (`pre_odds_usable`, promedio pre presente y predicción finita del puro;
+     esto último lo exige el código y se declara aquí), en dos partes:
      - 2a: IC 95 % de Δ log-loss (M1 − mercado pre) entero bajo cero;
      - 2b: IC 95 % de Δ log-loss (M1 − M0) entero bajo cero, que es la lectura operativa de
        "w > 0 significativo".

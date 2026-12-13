@@ -100,7 +100,11 @@ def structural_checks(preds: dict[str, pd.DataFrame], ids: pd.Index) -> dict:
 
 def merged(name: str, new: pd.DataFrame, seasons: tuple[int, int]) -> pd.DataFrame:
     """Predicciones de desarrollo (≤ temporada previa a `seasons`) + las nuevas de `seasons`."""
-    old = pd.read_parquet(FEATURES / f"preds_{name}.parquet")
+    src = FEATURES / f"preds_{name}.parquet"
+    frozen = json.loads((REPORTS / "modelo_puro.json").read_text("utf-8"))["sha256"]
+    if f"{name}.parquet" in frozen and _sha(src) != frozen[f"{name}.parquet"]:
+        raise RuntimeError(f"preds_{name}.parquet no coincide con modelo_puro.json")
+    old = pd.read_parquet(src)
     b = pd.read_parquet(FEATURES / "base.parquet", columns=["match_id", "season"])
     keep = old["match_id"].isin(b.loc[b["season"] < seasons[0], "match_id"])
     return pd.concat([old[keep], new], ignore_index=True)
@@ -143,6 +147,9 @@ def run_pipeline(seasons: tuple[int, int], max_season: int, dest: Path) -> dict:
                 "commit": _git("rev-parse", "HEAD"),
                 "generado_utc": datetime.now(UTC).isoformat(timespec="seconds"),
                 "controles": checks, "stack_log": {c: log[c] for c in log},
+                "fallback": {k: int(v["fallback"].sum()) for k, v in new.items()
+                             if "fallback" in v},
+                "base_parquet_sha256": _sha(FEATURES / "base.parquet"),
                 "mezcla_params": bparams,
                 "sha256": {f.name: _sha(f) for f in sorted(dest.glob("*.parquet"))}}
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False),
@@ -190,7 +197,20 @@ def bronze_sentence(model: str, rows: list[dict]) -> str:
     return txt
 
 
-def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
+def to_jsonable(o):
+    """Para json.dumps: numpy bool/int/float y arrays (auditoría B1)."""
+    if isinstance(o, np.bool_):
+        return bool(o)
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"No serializable: {type(o)}")
+
+
+def evaluate(seasons: tuple[int, int], src: Path, man: dict) -> tuple[dict, str]:
     from futbol.models import market_layer as ML
 
     sel = json.loads((REPORTS / "modelo_puro.json").read_text("utf-8"))
@@ -225,7 +245,7 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
         rows.append({"baseline": bname, "d": float(e), "lo": float(lo), "hi": float(hi),
                      "lo_B10000": float(lo10), "hi_B10000": float(hi10), "d_rps": drps,
                      "por_temporada": per})
-    bronze = all(r["hi"] < 0 and r["d_rps"] <= 0 for r in rows)
+    bronze = bool(all(r["hi"] < 0 and r["d_rps"] <= 0 for r in rows))
     # Plata, condición 1 (muestra de Bronce)
     gap = float(ll_d.mean() / ll_c.mean() - 1)
     sk, slo, shi = ratio_ci(ll_d, ll_c, blocks)
@@ -245,11 +265,10 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
     ll1 = logloss_rows(bl.loc[u.index, ["m1_h", "m1_d", "m1_a"]].to_numpy(), yu)
     c2a = block_bootstrap(ll1 - llm, bu, n=2000, seed=0)
     c2b = block_bootstrap(ll1 - ll0, bu, n=2000, seed=0)
-    man = json.loads((src / "manifest.json").read_text("utf-8"))
     w_test = {s: man["mezcla_params"][str(s)]["m1"]["w"]
               for s in range(seasons[0], seasons[1] + 1)}
-    c2c = all(w > 0 for w in w_test.values())
-    silver = gap < 0.01 and c2a[2] < 0 and c2b[2] < 0 and c2c
+    c2c = bool(all(w > 0 for w in w_test.values()))
+    silver = bool(gap < 0.01 and c2a[2] < 0 and c2b[2] < 0 and c2c)
     # Pinnacle pre en la primera temporada (descriptivo)
     ps = base.loc[u.index, ["p_ps_pre_shin_h", "p_ps_pre_shin_d", "p_ps_pre_shin_a"]].to_numpy()
     okps = np.isfinite(ps).all(axis=1) & (u["season"] == seasons[0]).to_numpy()
@@ -261,7 +280,7 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
     bets = ML.h5_bets(mk[mk["y"].notna()], bl)
     gold_s = ML.bet_summary(bets, mk[mk["y"].notna()])
     n = gold_s["n"]
-    gold = n >= 500 and gold_s["clv_ic"][0] > 0
+    gold = bool(n >= 500 and gold_s["clv_ic"][0] > 0)
     # Redacciones pre-escritas
     f_bronze = bronze_sentence(decl, rows)
     f_silver = (f"El modelo puro queda a {_n(gap * 100, 2, False)} % del log-loss del cierre de "
@@ -304,9 +323,16 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
           f"Modelo puro declarado: **{decl}** · n = {len(y)} · predicciones inválidas del "
           f"declarado: {n_bad}", "", "## Bronce", "", f_bronze, "",
           pd.DataFrame([{k: v for k, v in r.items() if k != "por_temporada"} for r in rows])
-          .to_markdown(index=False, floatfmt=".5f"), "", "## Plata", "", f_silver, "",
-          "## Oro", "", f_gold, "", "```json", json.dumps(gold_s, indent=1, ensure_ascii=False),
-          "```", ""]
+          .to_markdown(index=False, floatfmt=".5f"), "",
+          "Δ log-loss por temporada (descriptivo):", "",
+          pd.DataFrame({NAMES[r["baseline"]]: r["por_temporada"] for r in rows})
+          .to_markdown(floatfmt=".5f"), "",
+          "## Plata", "", f_silver, "",
+          "Brecha con el cierre por temporada: " + " · ".join(
+              f"{k}: {_n(v * 100, 2, False)} %" for k, v in gap_season.items()), "",
+          f"Pinnacle pre (descriptivo, {seasons[0]}): {ps_desc}", "",
+          "## Oro", "", f_gold, "", "```json",
+          json.dumps(gold_s, indent=1, ensure_ascii=False, default=to_jsonable), "```", ""]
     return res, "\n".join(md)
 
 
@@ -326,10 +352,11 @@ def ensayo_cmd() -> None:
         diff = np.abs(new.loc[ids, ["p_h", "p_d", "p_a"]].to_numpy()
                       - old.loc[ids, ["p_h", "p_d", "p_a"]].to_numpy())
         ctrl[k] = {"n": int(len(ids)), "max_abs_diff": float(diff.max())}
-    res, md = evaluate(seasons, dest)
+    res, md = evaluate(seasons, dest, json.loads((dest / "manifest.json").read_text("utf-8")))
     res["control_reproduccion"] = ctrl
     (REPORTS / "prueba_final_ensayo.json").write_text(json.dumps(
-        {"manifest": man, "resultado": res}, indent=1, ensure_ascii=False), "utf-8")
+        {"manifest": man, "resultado": res}, indent=1, ensure_ascii=False,
+        default=to_jsonable), "utf-8")
     (REPORTS / "prueba_final_ensayo.md").write_text(
         md + "\n## Control de reproducción (vía cerrada)\n\n```json\n"
         + json.dumps(ctrl, indent=1) + "\n```\n", "utf-8")
@@ -350,32 +377,81 @@ def predecir_cmd() -> None:
           "fase B.")
 
 
-def evaluar_cmd(confirm: str) -> None:
-    if confirm != CONFIRM:
-        sys.exit("Falta la confirmación exacta.")
-    mir = OUT / "miradas.json"
-    if mir.exists():
-        sys.exit("Ya hubo una mirada a la prueba final. No se repite.")
-    man_path = OUT / "fase_a_manifest.json"
-    man = json.loads(man_path.read_text("utf-8"))
+def preflight(man: dict, git=None) -> None:
+    """Todo lo que la fase B necesita, comprobado ANTES de registrar la mirada (auditoría M1/M2).
+    No lee ninguna métrica ni resultado."""
+    git = git or _git
     for name, h in man["sha256"].items():
         if _sha(PF / name) != h:
-            sys.exit(f"{name} no coincide con el manifiesto de la fase A")
-    if _git("status", "--porcelain", "--", str(man_path)):
-        sys.exit("El manifiesto de la fase A no está commiteado")
+            raise RuntimeError(f"{name} no coincide con el manifiesto de la fase A")
+    if _sha(FEATURES / "base.parquet") != man["base_parquet_sha256"]:
+        raise RuntimeError("base.parquet cambió desde la fase A")
+    for s in range(W.TEST[0], W.TEST[1] + 1):
+        if str(s) not in man["mezcla_params"]:
+            raise RuntimeError(f"Faltan parámetros de la mezcla para {s}")
+    for k in BASELINES + ["declarado"]:
+        c = man["controles"].get(k)
+        if c is None or (k in BASELINES and c["nan"]):
+            raise RuntimeError(f"Control estructural ausente o con NaN: {k}")
+    git("fetch", "-q")
+    git("pull", "--rebase", "-q")
+    if git("status", "--porcelain", "--untracked-files=no"):
+        raise RuntimeError("Hay cambios sin commitear en el repo")
+    git("ls-files", "--error-unmatch", "reports/prueba_final/fase_a_manifest.json")
+    if git("rev-parse", "HEAD") != git("rev-parse", "@{u}"):
+        raise RuntimeError("HEAD no coincide con el remoto: falta push")
+
+
+def register_look(out: Path, record: dict, git=None, tries: int = 3) -> bool:
+    """Escribe miradas.json, commit y push con reintentos (pull --rebase entre intentos).
+    Si el push no sale, deshace el registro (no se leyó ninguna métrica) y devuelve False."""
+    git = git or _git
+    mir = out / "miradas.json"
+    mir.write_text(json.dumps(record, indent=2), "utf-8")
+    git("add", str(mir))
+    git("commit", "-m", "Prueba final: mirada 1 registrada antes de calcular métricas\n\n"
+        "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    for _ in range(tries):
+        try:
+            git("push", "-q")
+            return True
+        except subprocess.CalledProcessError:
+            try:
+                git("pull", "--rebase", "-q")
+            except subprocess.CalledProcessError:
+                break
+    git("reset", "--soft", "HEAD~1")
+    git("restore", "--staged", str(mir))
+    mir.unlink()
+    return False
+
+
+def evaluar_cmd(confirm: str, git=None) -> None:
+    git = git or _git
+    if confirm != CONFIRM:
+        sys.exit("Falta la confirmación exacta.")
+    if (OUT / "miradas.json").exists():
+        sys.exit("Ya hubo una mirada a la prueba final. No se repite.")
+    man = json.loads((OUT / "fase_a_manifest.json").read_text("utf-8"))
+    preflight(man, git)
     sel = json.loads((REPORTS / "modelo_puro.json").read_text("utf-8"))
-    mir.write_text(json.dumps({"miradas": 1, "fecha_utc": datetime.now(UTC).isoformat(
-        timespec="seconds"), "declarado": sel["declarado"], "commit": _git("rev-parse", "HEAD"),
-        "fase_a": man["commit"]}, indent=2), "utf-8")
-    _git("add", str(mir))
-    _git("commit", "-m", "Prueba final: mirada 1 registrada antes de calcular métricas\n\n"
-         "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
-    _git("push")
-    with W.final_test_open(CONFIRM):
-        res, md = evaluate(W.TEST, PF)
-    (OUT / "resultado.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), "utf-8")
+    record = {"miradas": 1, "fecha_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+              "declarado": sel["declarado"], "commit": git("rev-parse", "HEAD"),
+              "fase_a": man["commit"]}
+    if not register_look(OUT, record, git):
+        sys.exit("No se pudo subir el registro de la mirada: se deshizo y no se leyó ninguna "
+                 "métrica. Reintentar.")
+    try:
+        with W.final_test_open(CONFIRM):
+            res, md = evaluate(W.TEST, PF, man)
+    except Exception:
+        import traceback
+        (OUT / "error.txt").write_text(traceback.format_exc(), "utf-8")
+        raise
     (OUT / "informe.md").write_text(md, "utf-8")
     print(md)
+    (OUT / "resultado.json").write_text(json.dumps(res, indent=1, ensure_ascii=False,
+                                                   default=to_jsonable), "utf-8")
 
 
 def main() -> None:

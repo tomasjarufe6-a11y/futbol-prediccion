@@ -13,9 +13,20 @@ En la prueba final, s_log no le gana a todos los baselines congelados; no alcanz
 | dc005       | -0.00205 | -0.00468 |  0.00072 |    -0.00466 |     0.00067 | -0.00071 |
 | catboost_pi | -0.00388 | -0.00657 | -0.00107 |    -0.00669 |    -0.00098 | -0.00080 |
 
+Δ log-loss por temporada (descriptivo):
+
+|      |   Dixon-Coles de referencia |   DC-justo |   DC-005 |   CatBoost + pi |
+|-----:|----------------------------:|-----------:|---------:|----------------:|
+| 2022 |                    -0.00553 |   -0.00313 | -0.00024 |        -0.00330 |
+| 2023 |                    -0.00679 |   -0.00560 | -0.00392 |        -0.00449 |
+
 ## Plata
 
 El modelo puro queda a 1,86 % del log-loss del cierre de referencia [1,30; 2,43] %. La mezcla con el mercado pre mejora al mercado pre (Δ = -0,00092 [-0,00186; -0,00002]) y agrega información sobre el mercado recalibrado (Δ M1 − M0 = -0,00072 [-0,00129; -0,00014]); w = -0,119 (2022/23) y -0,157 (2023/24). No alcanza Plata: falla la condición 1, 2c.
+
+Brecha con el cierre por temporada: 2022: 1,82 % · 2023: 1,91 %
+
+Pinnacle pre (descriptivo, 2022): {'n': 1799, 'logloss_pinnacle_pre': 0.9776993381356943, 'logloss_promedio_pre': 0.9780046681109382}
 
 ## Oro
 
@@ -32,8 +43,8 @@ Hubo 9 apuestas, menos de 500: no se reclama Oro. El CLV de -11,26 % [-17,14; -3
  "roi_plano": 0.1166666666666667,
  "roi_max_cota": 0.15555555555555556,
  "drawdown_plano": 2.0,
- "banco_kelly": 100.32176266906535,
- "drawdown_kelly": 0.013604698038798092,
+ "banco_kelly": 100.32176266935167,
+ "drawdown_kelly": 0.013604698037594147,
  "percentil_clv_azar": 0.3,
  "percentil_roi_azar": 66.9,
  "por_temporada": {
