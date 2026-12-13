@@ -331,8 +331,28 @@ distinguir.
 - La corrida se hace cuando exista el rezago opcional en `h1.run_filter`, que reproduce exactamente
   H1-tiros con el valor por defecto.
 
-**Frase pública:** queda pendiente hasta tener la corrida correctiva, y se escribe con la redacción
-que corresponda de arriba. Base: "En la prueba final (2024/25–2025/26, cinco ligas, una sola
+**Corrida correctiva S-log-r3** (2026-12-13; código `d1945b7` subido antes de correr; anotada en
+`miradas.json` como "corrida correctiva, sin reclamo"; `reports/prueba_final/correctiva_r3.md`):
+
+| S-log-r3 contra | Δ log-loss [IC 95 %, B = 2.000] | Δ RPS |
+|---|---|---|
+| Dixon-Coles de referencia | −0,00621 [−0,00919; −0,00327] | −0,00189 |
+| DC-justo | −0,00682 [−0,00969; −0,00388] | −0,00199 |
+| DC-005 | −0,00513 [−0,00788; −0,00246] | −0,00150 |
+| CatBoost + pi | −0,00443 [−0,00713; −0,00145] | −0,00140 |
+
+S-log-r3 − S-log = +0,00002 [−0,00003; +0,00007]: el rezago de tiros casi no cambia nada.
+
+**Frase (redacción escrita antes):** "La versión corregida (S-log-r3) también le gana a los cuatro
+baselines (Δ contra DC-005 = −0,00513 [−0,00788; −0,00246]); el Bronce queda confirmado con insumos
+disponibles en tiempo real."
+
+**Frase pública definitiva:** "En la prueba final (2024/25–2025/26, cinco ligas, una sola mirada),
+mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor log-loss que
+mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0052 [−0,0079; −0,0024]). La
+versión corregida, con todos los insumos disponibles en tiempo real, da lo mismo
+(Δ = −0,0051 [−0,0079; −0,0025]). Sigue siendo 1,5 % peor que el cierre del mercado y no muestra
+ventaja para apostar (sin Plata ni Oro)." Base: "En la prueba final (2024/25–2025/26, cinco ligas, una sola
 mirada), mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor
 log-loss que mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0052
 [−0,0079; −0,0024]). Sigue siendo 1,5 % peor que el cierre del mercado y no muestra ventaja para
