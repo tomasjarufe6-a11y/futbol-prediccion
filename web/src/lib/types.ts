@@ -83,9 +83,45 @@ export interface LiveMetrics {
 /** Tabla genérica: filas de objetos planos. */
 export type Row = Record<string, unknown>;
 
+/** Diferencia contra un baseline en la prueba final (d = modelo − baseline). */
+export interface FinalComparison {
+  baseline: string;
+  d: number;
+  lo: number;
+  hi: number;
+  d_rps: number | null;
+}
+
+/** Diferencia con IC al 95 %. */
+export interface Interval { d: number; lo: number; hi: number }
+
+export interface FinalTest {
+  period: string;
+  n: number | null;
+  declared_model: string | null;
+  logloss_model: number | null;
+  logloss_close: number | null;
+  verdict: { bronce: boolean; plata: boolean; oro: boolean };
+  comparisons: FinalComparison[];
+  corrective: { model: string; n: number | null; confirms: boolean; comparisons: FinalComparison[]; minus_declared: Interval | null; phrase: string | null } | null;
+  gap_close: number | null;
+  gap_ci: [number, number] | null;
+  m1_minus_market: Interval | null;
+  m1_minus_m0: Interval | null;
+  bets: number | null;
+  clv: number | null;
+  clv_ci: [number, number] | null;
+  phrases: { bronce: string | null; plata: string | null; oro: string | null };
+  public_phrase: string | null;
+  reservation: string | null;
+  sources: string[];
+}
+
 export interface Metrics {
   live: LiveMetrics | null;
   validation: Record<string, unknown> | null;
+  /** Prueba final (una sola mirada), si ya se exportó. */
+  final_test: FinalTest | null;
   /** Bloques opcionales (si el exportador los agrega). */
   paper: Record<string, unknown> | null;
   raw: Record<string, unknown>;

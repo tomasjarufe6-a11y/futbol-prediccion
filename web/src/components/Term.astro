@@ -1,0 +1,15 @@
+---
+// Término con un "¿qué es esto?" que abre una definición corta (popover nativo, sin JS).
+import { term } from '../lib/glossary';
+import { href } from '../lib/site';
+interface Props { id: string; label?: string }
+const { id, label } = Astro.props;
+const t = term(id);
+const uid = `def-${id}-${Math.random().toString(36).slice(2, 8)}`;
+---
+<span class="whitespace-nowrap">{label ?? <slot>{t.term}</slot>}<button type="button" popovertarget={uid}
+  class="term-btn" aria-label={`¿Qué es ${t.term}?`} title="¿Qué es esto?">?</button></span><span id={uid} popover class="term-pop" role="note">
+  <span class="block font-medium text-ink">{t.term}</span>
+  <span class="mt-1 block text-muted">{t.short}</span>
+  <a class="link mt-2 inline-flex min-h-11 items-center text-sm" href={`${href('glosario')}#${t.id}`}>Ver en el glosario</a>
+</span>

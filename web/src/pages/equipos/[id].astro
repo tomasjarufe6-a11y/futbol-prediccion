@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Stat from '../../components/Stat.astro';
+import Chart from '../../components/Chart.astro';
+import Term from '../../components/Term.astro';
+import NetBar from '../../components/NetBar.astro';
+import { loadTeam, loadTeamsIndex } from '../../lib/data2';
+import { fmt, fmtInt, fmtSigned, leagueName, longDate, shortDate } from '../../lib/format';
+import { href } from '../../lib/site';
+
+export function getStaticPaths() {
+  const idx = loadTeamsIndex();
+  return (idx.data?.teams ?? []).map((t) => ({ params: { id: t.id }, props: { summary: t } }));
+}
+
+const { summary } = Astro.props;
+const idx = loadTeamsIndex();
+const team = loadTeam(summary.id);
+const t = team.data;
+const lname = (c: string) => idx.data?.leagues[c] ?? leagueName(c);
+const s = t?.series;
+const n = s?.date.length ?? 0;
+const last = n - 1;
+const Z = 1.96;
+const band = (y: (number | null)[], sd: (number | null)[]) => ({
+  lo: y.map((v, i) => (v != null && sd[i] != null ? +(v - Z * (sd[i] as number)).toFixed(4) : null)),
+  hi: y.map((v, i) => (v != null && sd[i] != null ? +(v + Z * (sd[i] as number)).toFixed(4) : null)),
+});
+const netB = s ? band(s.net, s.sd_net) : null;
+const aB = s ? band(s.a, s.sd_a) : null;
+const dB = s ? band(s.d, s.sd_d) : null;
+const netNow = s?.net[last] ?? null;
+const netLo = netB?.lo[last] ?? null, netHi = netB?.hi[last] ?? null;
+const ratio = netNow != null ? Math.exp(netNow) : null;
+
+// Un punto por temporada (el último día de decisión de cada una) para la tabla del gráfico.
+const seasonEnds = s ? s.season.map((se, i) => ({ se, i })).filter(({ se, i }) => se !== s.season[i + 1]) : [];
+const seasonLabel = (x: number | null) => (x == null ? '—' : `${x}/${String((x + 1) % 100).padStart(2, '0')}`);
+const leagueAt = (i: number) => s?.league?.[i] ?? t?.leagues[0] ?? '';
+
+const peers = (idx.data?.teams ?? []).filter((x) => x.rank != null && x.last_league === summary.last_league).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+const maxNet = Math.max(0.01, ...peers.map((x) => Math.abs(x.net ?? 0)));
+const rows = [...(t?.by_season ?? [])].sort((a, b) => b.season - a.season);
+---
+<Base title={`${summary.name}: fuerza en el tiempo`} current="equipos" description={`Fuerza neta, ataque y defensa de ${summary.name} según mi modelo Dixon-Coles, fecha a fecha, con su banda de incertidumbre y sus números por temporada.`}>
+  <nav class="wrap pt-6 text-sm" aria-label="Migas">
+    <a class="link inline-flex min-h-11 items-center" href={href('equipos')}>← Todos los equipos</a>
+  </nav>
+  <PageHeader eyebrow={`Explorar · equipos · ${summary.leagues.map(lname).join(' · ')}`} title={summary.name}>
+    <p>
+      <Term id="fuerza-neta">Fuerza neta</Term>: cuánto mejor que el promedio de su liga, en goles esperados log. Cada punto
+      usa solo los partidos jugados antes de esa fecha; la banda es el intervalo del 95 % (± 1,96 desviaciones estándar).
+    </p>
+  </PageHeader>
+
+  {t && s && n > 0 ? (
+    <>
+      <section class="wrap" aria-label="Resumen">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          <Stat label={`Fuerza neta al ${shortDate(s.date[last])}`} value={fmtSigned(netNow, 2)} tone="model"
+            sub={netLo != null && netHi != null ? `IC 95 % [${fmtSigned(netLo, 2)}; ${fmtSigned(netHi, 2)}]` : undefined} />
+          <Stat label="Goles esperados a favor por cada uno en contra" value={ratio != null ? `${fmt(ratio, 2)} : 1` : '—'} sub="contra un rival medio, en cancha neutral" />
+          <Stat label={summary.rank != null ? `Puesto en ${lname(summary.last_league)}` : 'Última temporada en el top 5'}
+            value={summary.rank != null ? `${summary.rank}.º` : seasonLabel(summary.last_season)}
+            sub={summary.rank != null ? 'por fuerza neta, no por puntos' : 'después no tengo datos de su liga'} />
+          <Stat label="Temporadas en mis datos" value={fmtInt(t.by_season.length || summary.seasons.length)} sub={`${seasonLabel(summary.seasons[0] ?? null)} a ${seasonLabel(summary.seasons[summary.seasons.length - 1] ?? null)}`} />
+        </div>
+      </section>
+
+      <Section title="Fuerza neta en el tiempo" id="fuerza" note="La línea punteada es el equipo medio de su liga. Una banda que no cruza el cero dice algo; una que lo cruza, no.">
+        <Chart kind="bands" tall label={`Fuerza neta de ${t.name} por fecha, con su intervalo del 95 %`}
+          payload={{ x: s.date, xFormat: 'month', ref: 0, digits: 2, series: [{ name: 'Fuerza neta', tone: 'model', y: s.net, lo: netB!.lo, hi: netB!.hi }] }}
+          legend={[{ name: 'Fuerza neta', tone: 'model' }, { name: 'IC 95 %', tone: 'band' }]}>
+          <table class="data-table">
+            <thead><tr><th>Temporada</th><th>Fecha</th><th class="r">Fuerza neta</th><th class="r">IC 95 %</th></tr></thead>
+            <tbody>{seasonEnds.map(({ se, i }) => (
+              <tr><td>{seasonLabel(se)}</td><td class="num">{shortDate(s.date[i])}</td><td class="r num">{fmtSigned(s.net[i], 2)}</td>
+                <td class="r num">{netB!.lo[i] != null ? `[${fmtSigned(netB!.lo[i], 2)}; ${fmtSigned(netB!.hi[i], 2)}]` : '—'}</td></tr>
+            ))}</tbody>
+          </table>
+        </Chart>
+      </Section>
+
+      <Section title="Ataque y defensa" id="ataque-defensa" note="Ataque alto = marca más. Defensa alta = recibe menos.">
+        <Chart kind="bands" label={`Ataque y defensa de ${t.name} por fecha`}
+          payload={{ x: s.date, xFormat: 'month', digits: 2, series: [
+            { name: 'Ataque', tone: 'model', y: s.a, lo: aB!.lo, hi: aB!.hi },
+            { name: 'Defensa', tone: 'third', y: s.d, lo: dB!.lo, hi: dB!.hi },
+          ] }}
+          legend={[{ name: 'Ataque', tone: 'model' }, { name: 'Defensa', tone: 'third' }]}>
+          <table class="data-table">
+            <thead><tr><th>Temporada</th><th>Liga</th><th class="r">Ataque</th><th class="r">Defensa</th></tr></thead>
+            <tbody>{seasonEnds.map(({ se, i }) => (
+              <tr><td>{seasonLabel(se)}</td><td>{lname(leagueAt(i))}</td><td class="r num">{fmtSigned(s.a[i], 2)}</td><td class="r num">{fmtSigned(s.d[i], 2)}</td></tr>
+            ))}</tbody>
+          </table>
+        </Chart>
+        <p class="mt-4 max-w-[70ch] text-sm text-muted">
+          Las bandas de ataque y defensa por separado son anchas a propósito: incluyen el nivel común de ambos, que solo fija la
+          regularización del modelo. La fuerza neta no depende de ese nivel, por eso su banda es la informativa.
+        </p>
+      </Section>
+
+      {rows.length > 0 && (
+        <Section title="Temporada por temporada" id="temporadas" note="Promedios por partido en su liga del top 5">
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Temporada</th><th>Liga</th><th class="r">PJ</th><th class="r">Puntos</th>
+                  <th class="r">Goles a favor</th><th class="r">Goles en contra</th>
+                  <th class="r">Tiros al arco a favor</th><th class="r">en contra</th>
+                  <th class="r">Tiros ponderados a favor</th><th class="r">en contra</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr>
+                    <td class="whitespace-nowrap">{r.label}</td><td class="whitespace-nowrap">{lname(r.league)}</td>
+                    <td class="r num">{fmtInt(r.played)}</td><td class="r num font-medium">{fmtInt(r.points)}</td>
+                    <td class="r num">{fmt(r.gf_pg, 2)}</td><td class="r num">{fmt(r.ga_pg, 2)}</td>
+                    <td class="r num">{fmt(r.sot_for_pg, 2)}</td><td class="r num">{fmt(r.sot_against_pg, 2)}</td>
+                    <td class="r num">{fmt(r.xs_for_pg, 2)}</td><td class="r num">{fmt(r.xs_against_pg, 2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-4 max-w-[72ch] text-sm text-muted">
+            <span class="font-medium text-ink">Tiros ponderados</span> = 0,275 × tiros al arco + 0,0037 × tiros desviados, en
+            goles esperados. Es mi sustituto del xG: mi base no tiene xG de verdad, así que esto es una aproximación hecha solo con
+            el conteo de tiros.
+          </p>
+        </Section>
+      )}
+
+      {peers.length > 0 && (
+        <Section title={`El resto de ${lname(summary.last_league)}`} id="liga" note={idx.data?.current[summary.last_league] ? `Fuerza neta al ${longDate(idx.data.current[summary.last_league])}` : undefined}>
+          <ol class="grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+            {peers.map((p) => (
+              <li class="border-b border-r border-line">
+                <a href={href(`equipos/${p.id}`)} aria-current={p.id === summary.id ? 'page' : undefined}
+                  class:list={['flex min-h-12 items-center justify-between gap-2 px-3 py-2 transition-colors hover:bg-raised', p.id === summary.id && 'bg-accent-soft']}>
+                  <span class="flex min-w-0 items-baseline gap-2"><span class="num w-5 text-right text-xs text-muted">{p.rank}</span><span class="truncate">{p.name}</span></span>
+                  <NetBar net={p.net} max={maxNet} />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+    </>
+  ) : (
+    <div class="wrap">
+      <EmptyState title={`No encontré la serie de ${summary.name}.`} files={[{ file: team.file, status: team.status }]}>
+        <p>El índice de equipos lo nombra, pero su archivo no está o no se puede leer. Vuelve a correr <code>python -m futbol.export.teams</code>.</p>
+      </EmptyState>
+    </div>
+  )}
+</Base>

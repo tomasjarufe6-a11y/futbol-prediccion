@@ -1,0 +1,14 @@
+---
+// Barra divergente para la fuerza neta: centro = equipo medio de la liga.
+import { fmtSigned } from '../lib/format';
+interface Props { net: number | null; max: number }
+const { net, max } = Astro.props;
+const w = net == null || max <= 0 ? 0 : Math.min(50, (Math.abs(net) / max) * 50);
+---
+<span class="flex items-center gap-2">
+  <span class="relative block h-2 w-20 shrink-0 rounded-[1px] bg-surface md:w-28" aria-hidden="true">
+    <span class="absolute inset-y-[-3px] left-1/2 w-px bg-line-strong"></span>
+    {net != null && <span class:list={['absolute inset-y-0 block rounded-[1px]', net >= 0 ? 'bg-model' : 'bg-third']} style={net >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}></span>}
+  </span>
+  <span class="num w-14 text-right">{fmtSigned(net, 2)}</span>
+</span>

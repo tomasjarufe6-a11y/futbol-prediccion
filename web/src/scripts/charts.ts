@@ -1,12 +1,14 @@
 // Gráficos ECharts. Se cargan al entrar en pantalla y se repintan al cambiar el tema.
 import type { EChartsType } from 'echarts/core';
 
-type Kind = 'cumulative' | 'calibration' | 'forest' | 'equity';
+export type Kind = 'cumulative' | 'calibration' | 'forest' | 'equity' | 'bands' | 'lines';
+type Tone = 'model' | 'market' | 'third' | 'muted' | 'ink';
+interface BandSeries { name: string; tone: Tone; y: (number | null)[]; lo?: (number | null)[]; hi?: (number | null)[]; dashed?: boolean }
 
 interface CumPoint { date: string; model: number | null; market: number | null; n: number }
 interface CalBin { x: number; y: number; n: number; lo: number; hi: number }
 interface FlbRow { label: string; group: string; slope: number; lo: number | null; hi: number | null }
-interface EqPoint { x: string; y: number; lo: number | null; hi: number | null }
+interface EqPoint { x: string; y: number; lo: number | null; hi: number | null; tip?: string }
 
 const MINUS = '−';
 const nf = (d: number) => new Intl.NumberFormat('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -65,6 +67,12 @@ function shortDay(iso: string): string {
   const d = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d).replace(/\./g, '');
+}
+
+function monthYear(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('es-CL', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(d).replace(/\./g, '');
 }
 
 function build(kind: Kind, data: unknown, narrow: boolean): Record<string, unknown> {
@@ -212,8 +220,51 @@ function build(kind: Kind, data: unknown, narrow: boolean): Record<string, unkno
     };
   }
 
+  if (kind === 'bands' || kind === 'lines') {
+    const d = data as { x: string[]; series: BandSeries[]; ref?: number; digits?: number; mark?: number | null; xFormat?: 'month' | 'day' };
+    const dg = d.digits ?? 2;
+    const tone: Record<Tone, string> = { model: p.model, market: p.market, third: p.third, muted: p.muted, ink: p.ink };
+    const xLabel = (iso: string) => d.xFormat === 'month' ? monthYear(iso) : shortDay(iso);
+    const series: Record<string, unknown>[] = [];
+    d.series.forEach((s, i) => {
+      const color = tone[s.tone] ?? p.ink;
+      if (kind === 'bands' && s.lo && s.hi) {
+        const lo = s.lo, hi = s.hi;
+        series.push({ name: `_lo${i}`, type: 'line', stack: `b${i}`, stackStrategy: 'all', data: lo, symbol: 'none', lineStyle: { opacity: 0 }, silent: true, tooltip: { show: false } });
+        series.push({ name: `_band${i}`, type: 'line', stack: `b${i}`, stackStrategy: 'all', symbol: 'none', lineStyle: { opacity: 0 }, silent: true,
+          data: lo.map((l, k) => (l != null && hi[k] != null ? (hi[k] as number) - l : null)), areaStyle: { color, opacity: 0.16 } });
+      }
+      series.push({ name: s.name, type: 'line', data: s.y, symbol: 'none', z: 3, connectNulls: false,
+        lineStyle: { width: 2, color, type: s.dashed ? [5, 4] : 'solid' }, itemStyle: { color } });
+    });
+    const marks: Record<string, unknown>[] = [];
+    if (d.ref != null) marks.push({ yAxis: d.ref, lineStyle: { color: p.ink, type: [4, 4], width: 1, opacity: 0.55 } });
+    if (d.mark != null && d.mark >= 0) marks.push({ xAxis: d.mark, lineStyle: { color: p.ink, type: 'solid', width: 1, opacity: 0.5 } });
+    if (marks.length) series.push({ type: 'line', silent: true, symbol: 'none', data: [], z: 1, markLine: { silent: true, symbol: 'none', label: { show: false }, data: marks } });
+    return {
+      ...base,
+      tooltip: {
+        ...base.tooltip, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: p.axis } },
+        formatter: (ps: { dataIndex: number }[]) => {
+          const i = ps[0]?.dataIndex ?? 0;
+          const head = `<div style="font-family:${mono};font-size:12px">${d.x[i] ?? ''}</div>`;
+          return head + d.series.map((s) => {
+            const v = s.y[i];
+            const band = kind === 'bands' && s.lo && s.hi && s.lo[i] != null && s.hi[i] != null ? ` <span style="color:${p.muted}">[${fmt(s.lo[i], dg)}; ${fmt(s.hi[i], dg)}]</span>` : '';
+            return `<div><span style="color:${tone[s.tone]}">●</span> ${s.name} ${fmt(v, dg)}${band}</div>`;
+          }).join('');
+        },
+      },
+      grid: { ...base.grid, right: narrow ? 12 : 24 },
+      xAxis: { type: 'category', data: d.x.map(xLabel), boundaryGap: false, ...ax, splitLine: { show: false },
+        axisLabel: { ...ax.axisLabel, hideOverlap: true } },
+      yAxis: { type: 'value', scale: true, ...ax, axisLabel: { ...ax.axisLabel, formatter: (v: number) => fmt(v, dg > 2 ? 3 : 1) } },
+      series,
+    };
+  }
+
   // equity
-  const d = data as { points: EqPoint[] };
+  const d = data as { points: EqPoint[]; xName?: string };
   const hasBand = d.points.some((q) => q.lo != null && q.hi != null);
   return {
     ...base,
@@ -222,11 +273,13 @@ function build(kind: Kind, data: unknown, narrow: boolean): Record<string, unkno
       formatter: (ps: { dataIndex: number }[]) => {
         const q = d.points[ps[0]?.dataIndex ?? 0];
         if (!q) return '';
-        return `<div style="font-family:${mono};font-size:12px">${q.x}</div><div><span style="color:${p.model}">●</span> Saldo ${fmt(q.y, 2)}</div>`
+        return `<div style="font-family:${mono};font-size:12px">${q.tip ?? q.x}</div><div><span style="color:${p.model}">●</span> Saldo ${fmt(q.y, 2)}</div>`
           + (q.lo != null && q.hi != null ? `<div style="color:${p.muted}">Azar: ${fmt(q.lo, 2)} – ${fmt(q.hi, 2)}</div>` : '');
       },
     },
-    xAxis: { type: 'category', data: d.points.map((q) => (/^\d{4}-\d{2}-\d{2}$/.test(q.x) ? shortDay(q.x) : q.x)), boundaryGap: false, ...ax, splitLine: { show: false } },
+    grid: { ...base.grid, bottom: d.xName && !narrow ? 30 : 8 },
+    xAxis: { type: 'category', data: d.points.map((q) => (/^\d{4}-\d{2}-\d{2}$/.test(q.x) ? shortDay(q.x) : q.x)), boundaryGap: false, ...ax, splitLine: { show: false },
+      name: narrow ? '' : (d.xName ?? ''), nameLocation: 'middle', nameGap: 28 },
     yAxis: { type: 'value', scale: true, ...ax, axisLabel: { ...ax.axisLabel, formatter: (v: number) => fmt(v, 0) } },
     series: [
       ...(hasBand ? [
@@ -234,7 +287,9 @@ function build(kind: Kind, data: unknown, narrow: boolean): Record<string, unkno
         { name: 'Banda del azar', type: 'line', stack: 'band', stackStrategy: 'all', data: d.points.map((q) => (q.lo != null && q.hi != null ? q.hi - q.lo : null)),
           symbol: 'none', lineStyle: { opacity: 0 }, areaStyle: { color: p.line, opacity: 0.45 }, silent: true },
       ] : []),
-      { name: 'Saldo', type: 'line', data: d.points.map((q) => q.y), symbol: 'none', lineStyle: { width: 2, color: p.model }, z: 3 },
+      { name: 'Saldo', type: 'line', data: d.points.map((q) => q.y), symbol: d.points.length < 60 ? 'circle' : 'none', symbolSize: 6,
+        itemStyle: { color: p.model, borderColor: p.raised, borderWidth: 1.5 }, lineStyle: { width: 2, color: p.model }, z: 3,
+        markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: p.ink, type: [4, 4], width: 1, opacity: 0.55 }, data: [{ yAxis: 0 }] } },
     ],
   };
 }
@@ -255,10 +310,38 @@ async function render(el: HTMLElement): Promise<void> {
   charts.set(el, chart);
 }
 
+let listening = false;
+function listen(): void {
+  if (listening) return;
+  listening = true;
+  window.addEventListener('themechange', () => { for (const el of charts.keys()) void render(el); });
+  let t: number | undefined;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(t);
+    t = window.setTimeout(() => { for (const el of charts.keys()) void render(el); }, 200);
+  });
+}
+
+/** Libera un gráfico pintado con paint(). */
+export function unpaint(el: HTMLElement): void {
+  charts.get(el)?.dispose();
+  charts.delete(el);
+}
+
+/** Pinta (o repinta) un gráfico con datos cargados en el cliente. */
+export async function paint(el: HTMLElement, kind: Kind, payload: unknown): Promise<void> {
+  listen();
+  el.dataset.chart = kind;
+  el.dataset.payload = JSON.stringify(payload);
+  if (!charts.has(el)) el.replaceChildren(); // quita el texto de carga o de estado vacío
+  await render(el);
+}
+
 let mounted = false;
 export function mountCharts(): void {
   if (mounted) return;
   mounted = true;
+  listen();
   const els = [...document.querySelectorAll<HTMLElement>('[data-chart]')];
   if (!els.length) return;
   const io = new IntersectionObserver((entries) => {
@@ -267,10 +350,4 @@ export function mountCharts(): void {
     }
   }, { rootMargin: '200px' });
   els.forEach((el) => io.observe(el));
-  window.addEventListener('themechange', () => { for (const el of charts.keys()) void render(el); });
-  let t: number | undefined;
-  window.addEventListener('resize', () => {
-    window.clearTimeout(t);
-    t = window.setTimeout(() => { for (const el of charts.keys()) void render(el); }, 200);
-  });
 }

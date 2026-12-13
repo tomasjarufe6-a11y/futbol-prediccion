@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Term from '../components/Term.astro';
 import Section from '../components/Section.astro';
 import EmptyState from '../components/EmptyState.astro';
 import Stat from '../components/Stat.astro';
@@ -8,8 +9,8 @@ import Chart from '../components/Chart.astro';
 import DataTable from '../components/DataTable.astro';
 import { loadMetrics, loadRecord } from '../lib/data';
 import { calibration, cumulativeFromByDate, cumulativeFromRecord, lossOf, mean } from '../lib/stats';
-import { fmt, fmtInt, fmtSigned, leagueName, pct, shortDate } from '../lib/format';
-import { findLoglossDeltas, findTables, scalars, stringLists, titleFromPath } from '../lib/tables';
+import { ci, fmt, fmtInt, fmtSigned, leagueName, pct, shortDate } from '../lib/format';
+import { findLoglossDeltas, findTables, modelName, scalars, stringLists, titleFromPath } from '../lib/tables';
 import { href, REPO } from '../lib/site';
 
 const met = loadMetrics();
@@ -50,15 +51,136 @@ const valNote = valNotes.find(([k]) => k === 'note')?.[1];
 const valSources = met.data?.validation ? (stringLists(met.data.validation).find(([k]) => k === 'sources')?.[1] ?? []) : [];
 const deltas = met.data?.validation ? findLoglossDeltas(met.data.validation) : [];
 const deltaGroups = [...new Set(deltas.map((d) => d.group))];
+
+// Prueba final (una sola mirada): copiada de reports/prueba_final/ por el exportador.
+const ft = met.data?.final_test ?? null;
+const baseName = (b: string) => modelName(b).replace(/ \((\d+)\)$/, ' (ficha $1)');
+const ftRows = ft ? ft.comparisons.map((c) => ({ c, r: ft.corrective?.comparisons.find((x) => x.baseline === c.baseline) ?? null })) : [];
+const ftForest = ft ? [
+  ...ft.comparisons.map((c) => ({ label: baseName(c.baseline), group: 'Modelo declarado (S-log)', slope: c.d, lo: c.lo, hi: c.hi })),
+  ...(ft.corrective?.comparisons ?? []).map((c) => ({ label: baseName(c.baseline), group: 'Versión corregida (S-log-r3)', slope: c.d, lo: c.lo, hi: c.hi })),
+] : [];
+const ftGroups = [...new Set(ftForest.map((r) => r.group))];
+const pctCi = (iv: [number, number] | null, d = 2) => (iv ? `[${fmt(iv[0] * 100, d)}; ${fmt(iv[1] * 100, d)}] %` : '');
+const pctCiSigned = (iv: [number, number] | null, d = 2) => (iv ? `[${fmtSigned(iv[0] * 100, d)}; ${fmtSigned(iv[1] * 100, d)}] %` : '');
 ---
 <Base title="Modelo vs. mercado" current="modelo-vs-mercado" description="Log-loss y RPS de mi modelo contra el cierre del mercado, acumulados en el tiempo, con calibración y desglose por liga.">
-  <PageHeader eyebrow="Fútbol · 3 de 8" title="Modelo vs. mercado: log-loss, RPS y calibración">
+  <PageHeader eyebrow="¿Funciona? · modelo vs. mercado" title="Modelo vs. mercado: ¿quién se equivoca menos?">
     <p>
-      La vara es el cierre del mercado sin margen. Uso log-loss (castiga la confianza equivocada) y RPS (castiga menos confundir
-      un empate con una victoria que una victoria con una derrota). En ambas, más bajo es mejor. Los intervalos son al 95 %,
-      por bootstrap de fechas de decisión.
+      Mido cuánto se equivoca mi modelo y lo comparo con mis baselines y con el <Term id="cierre">cierre</Term> del mercado sin
+      margen. La medida principal es el <Term id="log-loss">log-loss</Term>: castiga cuánta probabilidad le di a lo que no pasó, y
+      más bajo es mejor. También uso el <Term id="rps">RPS</Term>. Cada diferencia lleva su <Term id="ic">IC 95 %</Term>, por
+      bootstrap de fechas de decisión: si cruza el cero, no está demostrada.
     </p>
   </PageHeader>
+
+  {ft && (
+    <Section title={`Prueba final ${ft.period}`} id="prueba-final" note={`Una sola mirada, auditada · ${ft.n != null ? `${fmtInt(ft.n)} partidos · ` : ''}IC al 95 % por bootstrap`}>
+      <div class="space-y-12">
+        <ul class="grid gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-3" aria-label="Veredicto por nivel">
+          {([['Bronce', ft.verdict.bronce, ft.phrases.bronce], ['Plata', ft.verdict.plata, ft.phrases.plata], ['Oro', ft.verdict.oro, ft.phrases.oro]] as const).map(([name, ok, phrase]) => (
+            <li class="bg-bg p-4 md:p-5">
+              <p class="flex items-baseline justify-between gap-3">
+                <span class="text-sm text-muted">{name}</span>
+                <span class:list={['num text-[1.75rem] leading-none tracking-tight', ok ? 'text-accent' : 'text-ink']}>{ok ? 'Sí' : 'No'}</span>
+              </p>
+              {phrase && <p class="mt-3 text-sm leading-relaxed text-muted">{phrase}</p>}
+            </li>
+          ))}
+        </ul>
+
+        <div>
+          <h3 class="mb-2 text-lg">Bronce: el modelo puro contra los cuatro baselines congelados</h3>
+          <p class="mb-4 max-w-[72ch] text-sm text-muted">
+            Δ = log-loss (o RPS) del modelo menos el del baseline: bajo cero gana el modelo. A la izquierda, el modelo declarado
+            ({ft.declared_model ?? 's_log'}); a la derecha, la versión corregida, con todos los insumos disponibles en tiempo real.
+          </p>
+          <ul class="divide-y divide-line border-y border-line md:hidden">
+            {ftRows.map(({ c, r }) => (
+              <li class="py-4">
+                <p class="font-medium">{baseName(c.baseline)}</p>
+                <dl class="num mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+                  <dt class="text-muted">Declarado</dt>
+                  <dd>{fmtSigned(c.d, 5)} <span class="text-muted">{ci(c.lo, c.hi, 5)}</span><br /><span class="text-muted">Δ RPS {fmtSigned(c.d_rps, 5)}</span></dd>
+                  {r && <dt class="mt-2 text-muted">Corregida</dt>}
+                  {r && <dd class="mt-2">{fmtSigned(r.d, 5)} <span class="text-muted">{ci(r.lo, r.hi, 5)}</span><br /><span class="text-muted">Δ RPS {fmtSigned(r.d_rps, 5)}</span></dd>}
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div class="hidden overflow-x-auto rounded-sm border border-line md:block">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">Baseline</th>
+                  <th colspan="3" class="border-l border-line">Modelo declarado (S-log)</th>
+                  <th colspan="3" class="border-l border-line">Versión corregida (S-log-r3)</th>
+                </tr>
+                <tr>
+                  <th class="r border-l border-line">Δ log-loss</th><th class="r">IC 95 %</th><th class="r">Δ RPS</th>
+                  <th class="r border-l border-line">Δ log-loss</th><th class="r">IC 95 %</th><th class="r">Δ RPS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ftRows.map(({ c, r }) => (
+                  <tr>
+                    <td class="whitespace-nowrap">{baseName(c.baseline)}</td>
+                    <td class="r num border-l border-line">{fmtSigned(c.d, 5)}</td>
+                    <td class="r num whitespace-nowrap">{ci(c.lo, c.hi, 5)}</td>
+                    <td class="r num">{fmtSigned(c.d_rps, 5)}</td>
+                    <td class="r num border-l border-line">{r ? fmtSigned(r.d, 5) : '—'}</td>
+                    <td class="r num whitespace-nowrap">{r ? ci(r.lo, r.hi, 5) : '—'}</td>
+                    <td class="r num">{r ? fmtSigned(r.d_rps, 5) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {ft.corrective?.minus_declared && (
+            <p class="mt-3 max-w-[72ch] text-sm text-muted">
+              Corregida menos declarada: Δ log-loss = <span class="num">{fmtSigned(ft.corrective.minus_declared.d, 5)} {ci(ft.corrective.minus_declared.lo, ft.corrective.minus_declared.hi, 5)}</span>.
+              {ft.reservation && <> Reserva declarada: {ft.reservation}</>}
+            </p>
+          )}
+          {ftForest.length > 0 && (
+            <div class="mt-6">
+              <Chart kind="forest" payload={{ rows: ftForest, groups: ftGroups, ref: 0, digits: 4, signed: true, tones: ['model', 'third'], axis: 'Δ log-loss (bajo cero gana el modelo)' }}
+                label="Prueba final: diferencia de log-loss del modelo contra cada baseline, con IC al 95 %"
+                legend={ftGroups.map((g, i) => ({ name: g, tone: (['model', 'third'] as const)[i % 2]! }))}>
+                <p class="text-sm text-muted">Los mismos datos de la tabla de arriba.</p>
+              </Chart>
+            </div>
+          )}
+        </div>
+
+        <div class="grid gap-10 lg:grid-cols-2">
+          <div>
+            <h3 class="mb-4 text-lg">Plata: la brecha con el cierre</h3>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-8">
+              <Stat label="Log-loss modelo" value={fmt(ft.logloss_model)} tone="model" />
+              <Stat label="Log-loss cierre" value={fmt(ft.logloss_close)} tone="market" />
+              <Stat label="Brecha con el cierre" value={pct(ft.gap_close, 2)} sub={pctCi(ft.gap_ci)} />
+              {ft.m1_minus_m0 && <Stat label="Mezcla − mercado recalibrado" value={fmtSigned(ft.m1_minus_m0.d, 5)} sub={ci(ft.m1_minus_m0.lo, ft.m1_minus_m0.hi, 5)} />}
+            </div>
+            <p class="mt-6 text-sm leading-relaxed text-muted">El modelo puro sigue peor que el cierre del mercado, y mezclado con el mercado no le agrega información distinguible del cero.</p>
+          </div>
+          <div>
+            <h3 class="mb-4 text-lg">Oro: apuestas de papel (H5)</h3>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-8">
+              <Stat label="Apuestas" value={fmtInt(ft.bets)} />
+              <Stat label="CLV promedio" value={pct(ft.clv, 2)} sub={pctCiSigned(ft.clv_ci)} />
+            </div>
+            <p class="mt-6 text-sm leading-relaxed text-muted">Con tan pocas apuestas no se reclama Oro: el CLV es solo descriptivo. Negativo significa que compré peor que el cierre.</p>
+          </div>
+        </div>
+
+        <p class="text-sm text-muted">
+          Copiado de los resultados auditados, sin recalcular nada:{' '}
+          {ft.sources.map((src, i) => <>{i > 0 && ', '}<a class="link num" href={`${REPO}/blob/main/${src}`}>{src}</a></>)}.
+        </p>
+      </div>
+    </Section>
+  )}
 
   {hasLive ? (
     <>
@@ -125,7 +247,7 @@ const deltaGroups = [...new Set(deltas.map((d) => d.group))];
     </div>
   )}
 
-  <Section title="Validación histórica" id="validacion" note={`Walk-forward ${valPeriod ?? '2019/20–2023/24'}${valN ? `, n = ${valN} partidos` : ''}; la prueba final (2024/25 y 2025/26) sigue sin mirar`}>
+  <Section title="Validación histórica" id="validacion" note={`Walk-forward ${valPeriod ?? '2019/20–2023/24'}${valN ? `, n = ${valN} partidos` : ''}${ft ? '; sin las temporadas de la prueba final, que van arriba' : '; la prueba final (2024/25 y 2025/26) sigue sin mirar'}`}>
     {valTables.length > 0 ? (
       <div class="space-y-14">
         {valNote && <p class="max-w-[75ch] text-sm leading-relaxed text-muted">{valNote}</p>}

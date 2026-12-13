@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
-  ByDate, Experiment, FileStatus, LiveMetrics, Loaded, Metrics, Outcome, Probs,
+  ByDate, Experiment, FileStatus, FinalComparison, FinalTest, Interval, LiveMetrics, Loaded, Metrics, Outcome, Probs,
   RecordRow, Upcoming, UpcomingMatch,
 } from './types';
 
@@ -16,7 +16,7 @@ function dataDir(): string {
   return path.resolve(process.cwd(), 'public/data');
 }
 
-function readJson(file: string): { value: unknown; status: FileStatus } {
+export function readJson(file: string): { value: unknown; status: FileStatus } {
   const full = path.join(dataDir(), file);
   let text: string;
   try {
@@ -147,6 +147,61 @@ function normByDate(v: unknown): ByDate | null {
   };
 }
 
+function normComparison(v: unknown): FinalComparison | null {
+  if (!isObj(v)) return null;
+  const baseline = str(v.baseline), d = num(v.d), lo = num(v.lo), hi = num(v.hi);
+  if (!baseline || d == null || lo == null || hi == null) return null;
+  return { baseline, d, lo, hi, d_rps: num(v.d_rps) };
+}
+
+function interval(v: unknown): Interval | null {
+  if (!Array.isArray(v) || v.length !== 3) return null;
+  const [d, lo, hi] = v.map(num);
+  return d != null && lo != null && hi != null ? { d, lo, hi } : null;
+}
+
+function pair(v: unknown): [number, number] | null {
+  if (!Array.isArray(v) || v.length !== 2) return null;
+  const [lo, hi] = v.map(num);
+  return lo != null && hi != null ? [lo, hi] : null;
+}
+
+function normFinalTest(v: unknown): FinalTest | null {
+  if (!isObj(v)) return null;
+  const verdict = isObj(v.verdict) ? v.verdict : {};
+  const bronce = isObj(v.bronce) ? v.bronce : {};
+  const plata = isObj(v.plata) ? v.plata : {};
+  const oro = isObj(v.oro) ? v.oro : {};
+  const ll = isObj(v.logloss) ? v.logloss : {};
+  const ph = isObj(v.phrases) ? v.phrases : {};
+  const comps = (x: unknown) => arr(x).map(normComparison).filter((c): c is FinalComparison => c !== null);
+  const c = isObj(v.corrective) ? v.corrective : null;
+  return {
+    period: str(v.period) ?? '2024/25–2025/26',
+    n: num(v.n),
+    declared_model: str(v.declared_model),
+    logloss_model: num(ll.declarado),
+    logloss_close: num(ll.cierre),
+    verdict: { bronce: verdict.bronce === true, plata: verdict.plata === true, oro: verdict.oro === true },
+    comparisons: comps(bronce.comparaciones),
+    corrective: c ? {
+      model: str(c.model) ?? 'corregida', n: num(c.n), confirms: c.confirms === true,
+      comparisons: comps(c.comparisons), minus_declared: interval(c.minus_declared), phrase: str(c.phrase),
+    } : null,
+    gap_close: num(plata.brecha_cierre),
+    gap_ci: pair(plata.brecha_ic),
+    m1_minus_market: interval(plata.m1_menos_mercado),
+    m1_minus_m0: interval(plata.m1_menos_m0),
+    bets: num(oro.n),
+    clv: num(oro.clv),
+    clv_ci: pair(oro.clv_ic),
+    phrases: { bronce: str(ph.bronce), plata: str(ph.plata), oro: str(ph.oro) },
+    public_phrase: str(v.public_phrase),
+    reservation: str(v.reservation),
+    sources: arr(v.sources).map(str).filter((s): s is string => s !== null),
+  };
+}
+
 // ---------- cargadores públicos ----------
 export function loadUpcoming(): Loaded<Upcoming> {
   const file = 'upcoming.json';
@@ -208,7 +263,8 @@ export function loadMetrics(): Loaded<Metrics> {
   const validation = isObj(value.validation) && Object.keys(value.validation).length ? value.validation : null;
   const paperRaw = value.paper ?? value.bankroll ?? value.saldo;
   const paper = isObj(paperRaw) && Object.keys(paperRaw).length ? paperRaw : null;
-  return { file, status: live || validation || paper ? 'ok' : 'empty', data: { live, validation, paper, raw: value } };
+  const final_test = normFinalTest(value.final_test);
+  return { file, status: live || validation || paper || final_test ? 'ok' : 'empty', data: { live, validation, final_test, paper, raw: value } };
 }
 
 export function loadExperiments(): Loaded<Experiment[]> {

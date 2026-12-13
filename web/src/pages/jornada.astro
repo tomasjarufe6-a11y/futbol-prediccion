@@ -16,7 +16,7 @@ const rank = (l: string) => (ORDER.indexOf(l) < 0 ? 99 : ORDER.indexOf(l));
 const leagues = [...new Set(matches.map((m) => m.league))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 ---
 <Base title="Próxima jornada" current="jornada" description="Mis probabilidades para los próximos partidos, las del mercado sin margen, la diferencia y la cuota justa.">
-  <PageHeader eyebrow="Fútbol · 1 de 8" title="Próxima jornada: mis probabilidades contra las del mercado">
+  <PageHeader eyebrow="Qué dice el modelo · próxima jornada" title="Próxima jornada: mis probabilidades contra las del mercado">
     <p>
       Para cada partido muestro lo que dice mi modelo, lo que dice el mercado sin margen según el último precio que guardó mi recolector ese día, la
       diferencia en puntos porcentuales y la cuota justa que se desprende de mi probabilidad. Los goles esperados (λ) dan una idea

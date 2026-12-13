@@ -13,6 +13,9 @@ const list = [...(exp.data ?? [])].sort((a, b) => b.numero.localeCompare(a.numer
 
 function kindOf(estado: string, resultado: string): { label: string; cls: string } {
   const s = `${estado} ${resultado}`.toLowerCase();
+  const e = estado.toLowerCase();
+  if (/^diseñada/.test(e)) return { label: 'Diseñada', cls: 'border-dashed border-line-strong text-muted' };
+  if (/prueba final/.test(e) && /bronce/.test(e)) return { label: 'Bronce', cls: 'border-accent text-accent' };
   if (/no cumple|negativ|descart|falla|no se distingue/.test(s)) return { label: 'Negativo', cls: 'border-ink text-ink' };
   if (/cumple|cumplido|positiv|supera/.test(s)) return { label: 'Cumple', cls: 'border-accent text-accent' };
   if (/abierta|en curso|pendiente|corriendo/.test(s)) return { label: 'Abierto', cls: 'border-dashed border-line-strong text-muted' };
@@ -21,7 +24,7 @@ function kindOf(estado: string, resultado: string): { label: string; cls: string
 const negatives = list.filter((e) => kindOf(e.estado, e.resultado).label === 'Negativo').length;
 ---
 <Base title="Versiones y experimentos" current="versiones" description="Cada experimento del proyecto con su hipótesis, su estado y su resultado, incluidos los que no funcionaron.">
-  <PageHeader eyebrow="Fútbol · 8 de 8" title="Versiones y experimentos, incluidos los que fallaron">
+  <PageHeader eyebrow="El proyecto · versiones" title="Versiones y experimentos, incluidos los que fallaron">
     <p>
       Cada idea pasa por una ficha escrita y subida al repositorio antes de tocar el código; después viene el código, la corrida y
       una auditoría. Si el resultado es negativo, queda aquí con el mismo tamaño de letra que los positivos.

@@ -25,6 +25,10 @@ Todo número viene de `public/data/*.json`, que escribe `python -m futbol.export
 - `record.json` → Registro sellado, log-loss acumulado, calibración, desglose por liga, CLV
 - `metrics.json` → Modelo vs. mercado (vivo y validación), Laboratorio de mercado, Saldo de papel (bloque `paper` cuando exista)
 - `experiments.json` → Versiones y experimentos
+- `teams/index.json` + `teams/{id}.json` → Explorador de equipos (`/equipos` y una página estática por equipo, `/equipos/{id}`)
+- `matches/{temporada}_{liga}.json` → Ficha de partido (`/partido?s=&l=&id=`; se carga en el navegador, una liga y temporada a la vez; del índice solo se lee en build la lista de archivos)
+- `replay/index.json` + `replay/{temporada}.json` → Máquina del tiempo (`/maquina-del-tiempo?t=&l=&d=`; carga en el navegador)
+- `paper.json` → Saldo de papel
 
 Los JSON se leen **al construir** (`src/lib/data.ts`): el sitio se reconstruye cada vez que cambian.
 Si un archivo falta, está vacío o no es JSON válido, la página muestra un estado vacío que explica
@@ -42,7 +46,9 @@ Variables de entorno:
 
 ## Estructura
 
-- `src/pages/`: una página por sección del plan (sección 2).
+- `src/pages/`: una página por sección del plan (sección 2), más `maquina-del-tiempo` y `glosario`.
+- `src/lib/site.ts`: navegación agrupada por pregunta; `src/lib/glossary.ts`: definiciones que usan el glosario y los "?" (`components/Term.astro`).
+- `src/scripts/partido.ts`, `src/scripts/maquina.ts`: las dos páginas que leen JSON en el cliente.
 - `src/components/`: tarjeta de partido, sello, tablas, gráficos, estados vacíos.
 - `src/lib/`: lectura de datos, formato es-CL (coma decimal, IC entre corchetes), tablas.
 - `src/scripts/charts.ts`: gráficos ECharts (se cargan al entrar en pantalla y se repintan al cambiar el tema).

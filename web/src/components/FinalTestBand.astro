@@ -1,0 +1,47 @@
+---
+// Franja de la portada: veredicto de la prueba final (una sola mirada) y la frase pública.
+import type { FinalTest } from '../lib/types';
+import { fmt, fmtInt } from '../lib/format';
+import { href } from '../lib/site';
+
+interface Props { ft: FinalTest }
+const { ft } = Astro.props;
+const levels = [
+  { name: 'Bronce', ok: ft.verdict.bronce,
+    why: ft.verdict.bronce ? `Le gana a los ${ft.comparisons.length} baselines congelados` : 'No le gana a todos los baselines' },
+  { name: 'Plata', ok: ft.verdict.plata,
+    why: ft.gap_close != null ? `Su log-loss queda ${fmt(ft.gap_close, 4)} sobre el del cierre del mercado` : 'No se acerca al cierre del mercado' },
+  { name: 'Oro', ok: ft.verdict.oro,
+    why: ft.bets != null ? `${fmtInt(ft.bets)} apuestas de papel: muy pocas para reclamarlo` : 'Sin ventaja demostrada para apostar' },
+];
+---
+<section class="wrap mt-12 md:mt-16" aria-labelledby="prueba-final-h">
+  <div class="rounded-sm border border-ink/80 bg-raised">
+    <div class="flex flex-col gap-1 border-b border-line px-4 py-3 md:flex-row md:items-baseline md:justify-between md:px-6">
+      <h2 id="prueba-final-h" class="eyebrow text-ink">Prueba final {ft.period} · una sola mirada</h2>
+      <p class="num text-xs text-muted">{ft.n != null ? `${fmtInt(ft.n)} partidos · ` : ''}cinco ligas · auditada</p>
+    </div>
+    <div class="grid gap-6 px-4 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-10 md:px-6 md:py-6">
+      <ul class="grid grid-cols-3 gap-px self-start overflow-hidden rounded-sm border border-line bg-line" aria-label="Veredicto por nivel">
+        {levels.map((l) => (
+          <li class="flex flex-col bg-bg p-3 md:p-4">
+            <span class="text-sm text-muted">{l.name}</span>
+            <span class:list={['num mt-1 text-[1.75rem] leading-none tracking-tight md:text-[2.125rem]', l.ok ? 'text-accent' : 'text-ink']}>
+              {l.ok ? 'Sí' : 'No'}
+            </span>
+            <span class="mt-2 text-xs leading-snug text-muted">{l.why}</span>
+          </li>
+        ))}
+      </ul>
+      <div>
+        {ft.public_phrase && (
+          <blockquote class="border-l-2 border-accent pl-4 text-[1.0625rem] leading-relaxed">
+            <p>{ft.public_phrase}</p>
+          </blockquote>
+        )}
+        {ft.reservation && <p class="mt-4 text-sm leading-relaxed text-muted"><span class="font-medium text-ink">Reserva declarada:</span> {ft.reservation}</p>}
+        <a class="link mt-4 inline-flex min-h-11 items-center text-sm" href={`${href('modelo-vs-mercado')}#prueba-final`}>Ver la tabla completa con los intervalos</a>
+      </div>
+    </div>
+  </div>
+</section>

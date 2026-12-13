@@ -14,7 +14,7 @@ const settled = rows.filter((r) => r.status === 'settled').length;
 const pending = rows.filter((r) => r.status === 'pending').length;
 ---
 <Base title="Registro sellado" current="registro" description="Todas mis predicciones en vivo, con el enlace al commit que las fijó, el resultado, la probabilidad del cierre y las métricas.">
-  <PageHeader eyebrow="Fútbol · 2 de 8" title="Registro sellado de todas mis predicciones">
+  <PageHeader eyebrow="Qué dice el modelo · registro sellado" title="Registro sellado de todas mis predicciones">
     <p>
       Cada fila es una predicción que fijé con un commit antes del partido. El enlace del sello lleva a ese commit en GitHub,
       donde se puede comprobar la hora y el contenido. Aquí no se borra nada: las predicciones malas se quedan.

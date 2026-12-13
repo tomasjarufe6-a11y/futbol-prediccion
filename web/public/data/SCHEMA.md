@@ -7,7 +7,7 @@ Estos JSON los genero con `python -m futbol.export.web_data` (lo corren los work
   Football-Data, ni cuotas crudas de The Odds API.
 - La parte de validación sale **solo** de informes ya auditados en `reports/`. El exportador no
   calcula métricas nuevas de validación.
-- Nada de la prueba final (2024/25 y 2025/26).
+- La prueba final (2024/25 y 2025/26) se publica solo después de su única mirada (2026-12-13), copiada de `reports/prueba_final/` ya auditado.
 - Probabilidades con 6 decimales. Fechas en ISO 8601 UTC. `h`/`d`/`a` = local / empate / visita.
 - `null` significa "no hay dato" (por ejemplo, sin cuota de mercado para ese partido).
 
@@ -174,6 +174,46 @@ Es una lista con un elemento por partido predicho, pendiente o liquidado:
   baselines y el mercado). Ejemplo: `{"model": "dc006", "ficha": "006", "cumple_criterio": false}`.
 - `validation` es una copia de las tablas de los informes. Las claves de cada fila son las
   columnas del informe de origen, que están en español. Los intervalos (`ic`, `ic_95`) son texto.
+
+### `metrics.json` → `final_test`: la prueba final (una sola mirada)
+
+Copia de `reports/prueba_final/resultado.json` y `reports/prueba_final/correctiva_r3.json`, ya
+mirados una vez y auditados. El exportador no calcula nada. `null` si `resultado.json` no existe.
+
+```json
+"final_test": {
+ "period": "2024/25–2025/26", "seasons": [2024, 2025], "note": "…", "sources": ["reports/prueba_final/…"],
+ "declared_model": "s_log", "n": 3504, "invalid": 0,
+ "logloss": {"declarado": 0.98331, "cierre": 0.96850},
+ "verdict": {"bronce": true, "plata": false, "oro": false},
+ "bronce": {"cumple": true, "comparaciones": [{"baseline": "dc005", "d": -0.00515, "lo": -0.00789, "hi": -0.00245,
+            "lo_B10000": "…", "hi_B10000": "…", "d_rps": -0.00150, "por_temporada": {"2024": "…", "2025": "…"}}]},
+ "plata": {"cumple": false, "brecha_cierre": 0.0153, "brecha_ic": [0.0096, 0.0207], "brecha_por_temporada": {"…": "…"},
+           "n_usable": 3457, "m1_menos_mercado": [-0.00146, -0.00265, -0.00021], "m1_menos_m0": ["d", "lo", "hi"],
+           "w_prueba": {"2024": -0.185, "2025": -0.201}, "pinnacle_pre_descriptivo": {"…": "…"}},
+ "oro": {"cumple": false, "n": 20, "clv": -0.0739, "clv_ic": [-0.1103, -0.0401], "…": "…",
+         "por_temporada": {"2024": {"n": 14, "clv": "…", "roi": "…"}}},
+ "phrases": {"bronce": "…", "plata": "…", "oro": "…"},
+ "corrective": {"model": "s_log_r3", "n": 3504, "invalid": 0, "confirms": true,
+                "logloss": {"s_log_r3": 0.98333, "s_log": 0.98331},
+                "comparisons": [{"baseline": "dc005", "d": -0.00513, "lo": "…", "hi": "…", "d_rps": "…"}],
+                "minus_declared": ["d", "lo", "hi"], "phrase": "…"},
+ "public_phrase": "En la prueba final (2024/25–2025/26, cinco ligas, una sola mirada), …",
+ "reservation": "Un insumo (H1-tiros) usaba tiros sin el rezago de publicación; la versión corregida da lo mismo."
+}
+```
+
+- `bronce`, `plata`, `oro` y `phrases` (de `frases`) son los bloques de `resultado.json` sin
+  cambios; sus claves quedan en español. `d` es log-loss del modelo menos el del baseline (bajo
+  cero gana el modelo); `lo`/`hi`, su IC al 95 % por bootstrap; `d_rps`, la misma diferencia en RPS.
+- Los trios `[d, lo, hi]` (`m1_menos_mercado`, `m1_menos_m0`, `corrective.minus_declared`) son
+  diferencia e IC al 95 %.
+- `plata.brecha_cierre` es la brecha relativa de log-loss con el cierre de referencia (0,0153 =
+  1,53 %), con su IC en `brecha_ic`.
+- `oro`: con menos de 500 apuestas no se reclama Oro; el CLV y su IC son solo descriptivos.
+- `corrective` es la corrida correctiva S-log-r3 (`correctiva_r3.json`, sin los `sha256`).
+- `public_phrase`: la cita de la línea `**Frase pública definitiva:**` de la ficha 008.
+- `reservation`: la reserva declarada, texto fijo.
 
 ## `experiments.json`
 

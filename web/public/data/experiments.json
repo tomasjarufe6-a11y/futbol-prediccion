@@ -2,16 +2,16 @@
  {
   "number": "001",
   "title": "Eficiencia del mercado 1X2 (fase A3)",
-  "status": "abierta",
-  "result": "en curso",
+  "status": "cerrada (auditada en la sesión 1; ver la bitácora del 2026-12-10)",
+  "result": "Shin queda por defecto (empate práctico con potencia).",
   "result_from": null,
   "file": "docs/experimentos/001-eficiencia-mercado.md"
  },
  {
   "number": "002",
   "title": "H4: coherencia entre mercados (1X2 desde hándicap asiático + over/under)",
-  "status": "abierta",
-  "result": "en curso",
+  "status": "cerrada (auditada en la sesión 1; ver la bitácora del 2026-12-10)",
+  "result": "H4 como regla de apuesta: descartada (resultado negativo, se publica).",
   "result_from": null,
   "file": "docs/experimentos/002-h4-coherencia-ah.md"
  },
@@ -58,17 +58,41 @@
  {
   "number": "008",
   "title": "Combinador (A6) y declaración del modelo puro para Bronce",
-  "status": "abierta",
-  "result": "en curso",
+  "status": "cerrada (prueba final mirada una vez: Bronce, confirmado con la versión corregida S-log-r3)",
+  "result": "En la prueba final (2024/25–2025/26, cinco ligas, una sola mirada), mi modelo puro (un apilamiento de cuatro modelos, sin datos de mercado) tiene menor log-loss que mis cuatro baselines congelados (contra el mejor, DC-005: Δ = −0,0051 [−0,0079; −0,0024]). La versión corregida, con todos los insumos disponibles en tiempo real, da lo mismo (Δ = −0,0051 [−0,0079; −0,0025]). Sigue siendo 1,5 % peor que el cierre del mercado y no muestra ventaja para apostar (sin Plata ni Oro).",
   "result_from": null,
   "file": "docs/experimentos/008-combinador-modelo-puro.md"
  },
  {
   "number": "009",
   "title": "Capa de mercado (H3 + H5): mezcla con el mercado, apuesta de papel, Plata y Oro",
-  "status": "abierta",
-  "result": "en curso",
+  "status": "cerrada (prueba final mirada una vez: sin Plata ni Oro)",
+  "result": "El modelo puro queda a 1,53 % del log-loss del cierre de referencia [0,96; 2,07] %. La mezcla con el mercado pre mejora al mercado pre (Δ = −0,00146 [−0,00265; −0,00021]) y no agrega información sobre el mercado recalibrado (Δ M1 − M0 = −0,00050 [−0,00125; +0,00027]); w = −0,185 (2024/25) y −0,201 (2025/26). No alcanza Plata: falla la condición 1, 2b, 2c.",
   "result_from": null,
   "file": "docs/experimentos/009-capa-mercado-plata-oro.md"
+ },
+ {
+  "number": "010",
+  "title": "A8: capa de noticias con LLM (bajas y rotaciones), evaluada solo en vivo",
+  "status": "diseñada (sin correr)",
+  "result": "diseñada, sin correr",
+  "result_from": null,
+  "file": "docs/experimentos/010-a8-capa-noticias.md"
+ },
+ {
+  "number": "011",
+  "title": "A9: segundas divisiones y otros mercados (nichos declarados de antemano)",
+  "status": "diseñada (sin correr)",
+  "result": "diseñada, sin correr",
+  "result_from": null,
+  "file": "docs/experimentos/011-a9-segundas-divisiones.md"
+ },
+ {
+  "number": "012",
+  "title": "Muestra nueva: 2026/27 ya jugada (15/08 – 07/12/2026), una sola mirada",
+  "status": "cerrada (no se distingue del cierre de las casas)",
+  "result": "No se puede decir: en 2026/27 (657 partidos) mi modelo y el cierre de las casas no se distinguen (Δ = +0,00806 [−0,00142; +0,01718]).",
+  "result_from": null,
+  "file": "docs/experimentos/012-muestra-nueva-2026-27.md"
  }
 ]

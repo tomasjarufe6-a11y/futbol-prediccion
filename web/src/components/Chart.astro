@@ -1,9 +1,9 @@
 ---
-interface Props { kind: 'cumulative' | 'calibration' | 'forest' | 'equity'; payload: unknown; label: string; legend?: { name: string; tone: 'model' | 'market' | 'third' | 'band' | 'muted' }[] }
-const { kind, payload, label, legend = [] } = Astro.props;
+interface Props { kind: 'cumulative' | 'calibration' | 'forest' | 'equity' | 'bands' | 'lines'; payload: unknown; label: string; legend?: { name: string; tone: 'model' | 'market' | 'third' | 'band' | 'muted' }[]; tall?: boolean }
+const { kind, payload, label, legend = [], tall = false } = Astro.props;
 const rowCount = kind === 'forest' && payload && typeof payload === 'object' && 'rows' in payload && Array.isArray((payload as { rows: { label: string }[] }).rows)
   ? new Set((payload as { rows: { label: string }[] }).rows.map((r) => r.label)).size : 0;
-const boxStyle = rowCount ? `height:max(20rem, ${rowCount * 3.6 + 4}rem)` : undefined;
+const boxStyle = rowCount ? `height:max(20rem, ${rowCount * 3.6 + 4}rem)` : tall ? 'height:clamp(20rem, 55vh, 30rem)' : undefined;
 const toneClass = { model: 'bg-model', market: 'bg-market', third: 'bg-third', band: 'bg-line-strong', muted: 'bg-muted' } as const;
 ---
 <figure class="rounded-sm border border-line bg-raised p-3 md:p-5">

@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Term from '../components/Term.astro';
+import { loadReplayIndex } from '../lib/data2';
+import { href } from '../lib/site';
+
+const ri = loadReplayIndex();
+const cfg = ri.data ? { base: href(), seasons: ri.data.seasons.map(({ season, label, role, file }) => ({ season, label, role, file })), leagues: ri.data.leagues } : null;
+---
+<Base title="Máquina del tiempo" current="maquina-del-tiempo" description="Elige una temporada y una fecha y mira qué dijo mi modelo, qué dijo el mercado al cierre y qué pasó, con el log-loss acumulado de cada uno.">
+  <PageHeader eyebrow="¿Funciona? · máquina del tiempo" title="Máquina del tiempo: vuelve a cualquier fecha desde 2019">
+    <p>
+      Elige una temporada y una fecha de decisión. Verás, partido a partido, qué dijo mi modelo, qué dijo el mercado al cierre y
+      qué pasó. Es <Term id="walk-forward">walk-forward</Term>: cada predicción usó solo partidos anteriores a esa fecha.
+    </p>
+  </PageHeader>
+
+  {cfg ? (
+    <div data-maquina>
+      {ri.data?.nota_roles && (
+        <div class="wrap">
+          <p class="max-w-[80ch] border-l-2 border-accent pl-4 text-[0.95rem] leading-relaxed">{ri.data.nota_roles}</p>
+        </div>
+      )}
+      <div class="wrap mt-8">
+        <form class="grid gap-4 rounded-sm border border-line bg-raised p-4 md:grid-cols-[13rem_12rem_minmax(0,1fr)_auto] md:items-end md:p-5" onsubmit="return false" aria-label="Elegir temporada y fecha">
+          <div><label class="field-label" for="mt-temporada">Temporada</label><select id="mt-temporada" class="select" data-sel-season></select></div>
+          <div><label class="field-label" for="mt-liga">Liga</label><select id="mt-liga" class="select" data-sel-league></select></div>
+          <div><label class="field-label" for="mt-fecha">Fecha de decisión</label><select id="mt-fecha" class="select" data-sel-date></select></div>
+          <div class="flex gap-2">
+            <button type="button" class="btn-quiet flex-1" data-prev aria-label="Fecha anterior">← Antes</button>
+            <button type="button" class="btn-quiet flex-1" data-next aria-label="Fecha siguiente">Después →</button>
+          </div>
+        </form>
+        <p class="mt-2 text-sm text-muted" data-status role="status" aria-live="polite"></p>
+        <div class="mt-6" data-role></div>
+      </div>
+
+      <Section title="Cómo le fue en la temporada" id="temporada" note="Log-loss acumulado desde la primera fecha. Más abajo es mejor; la línea vertical es la fecha elegida.">
+        <div data-summary></div>
+        <figure class="mt-8 rounded-sm border border-line bg-raised p-3 md:p-5">
+          <ul class="mb-2 flex flex-wrap gap-x-5 gap-y-1 px-1 text-sm text-muted" aria-hidden="true">
+            <li class="flex items-center gap-2"><span class="inline-block h-0.5 w-4 bg-model"></span>Mi modelo</li>
+            <li class="flex items-center gap-2"><span class="inline-block h-0.5 w-4 bg-third"></span>DC-005 (mi baseline)</li>
+            <li class="flex items-center gap-2"><span class="inline-block h-0.5 w-4 bg-market"></span>Mercado al cierre</li>
+          </ul>
+          <div class="chart-box" data-chart-el role="img" aria-label="Log-loss acumulado de mi modelo, DC-005 y el cierre en la temporada elegida">
+            <p class="flex h-full items-center justify-center text-sm text-muted">Cargando gráfico…</p>
+          </div>
+        </figure>
+        <p class="mt-4 max-w-[75ch] text-sm text-muted">
+          <Term id="log-loss">Log-loss</Term>: castiga cuánta probabilidad le di a lo que no pasó. Si mi curva queda bajo la de
+          DC-005, le gano a mi baseline; si queda sobre la del <Term id="cierre">cierre</Term>, el mercado sabe más que yo.
+        </p>
+      </Section>
+
+      <Section title="Partido a partido" id="dia">
+        <div data-day class="min-h-[20rem]"></div>
+      </Section>
+    </div>
+  ) : (
+    <div class="wrap">
+      <EmptyState title="Todavía no exporto la máquina del tiempo." files={[{ file: ri.file, status: ri.status }]}>
+        <p>Cuando corra <code>python -m futbol.export.replay</code>, aquí podrás elegir cualquier fecha de 2019/20 a 2025/26.</p>
+      </EmptyState>
+    </div>
+  )}
+  {cfg && <script type="application/json" id="maquina-cfg" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')} />}
+</Base>
+<script>
+  import '../scripts/maquina';
+</script>

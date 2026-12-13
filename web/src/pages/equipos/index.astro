@@ -1,0 +1,126 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Term from '../../components/Term.astro';
+import NetBar from '../../components/NetBar.astro';
+import { loadTeamsIndex } from '../../lib/data2';
+import { fmtSigned, leagueName, longDate } from '../../lib/format';
+import { href } from '../../lib/site';
+
+const idx = loadTeamsIndex();
+const data = idx.data;
+const leagueCodes = data ? Object.keys(data.leagues).sort((a, b) => leagueName(a).localeCompare(leagueName(b))) : [];
+const lname = (c: string) => data?.leagues[c] ?? leagueName(c);
+const rankings = leagueCodes.map((lg) => ({
+  lg,
+  date: data?.current[lg] ?? null,
+  rows: (data?.teams ?? []).filter((t) => t.rank != null && t.last_league === lg).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)),
+})).filter((r) => r.rows.length);
+const maxNet = Math.max(0.01, ...(data?.teams ?? []).filter((t) => t.rank != null).map((t) => Math.abs(t.net ?? 0)));
+const all = [...(data?.teams ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+const seasonLabel = (s: number) => `${s}/${String((s + 1) % 100).padStart(2, '0')}`;
+---
+<Base title="Explorador de equipos" current="equipos" description="La fuerza de cada equipo de las cinco grandes ligas en el tiempo, con su banda de incertidumbre, y el ranking actual por liga.">
+  <PageHeader eyebrow="Explorar · equipos" title="Explorador de equipos: quién es fuerte y cuánto lo sé">
+    <p>
+      La <Term id="fuerza-neta">fuerza neta</Term> dice cuánto mejor que el promedio de su liga es un equipo, en goles esperados
+      log: 0 es un equipo medio y +0,3 significa que marca cerca de un 35 % más de lo que recibe. La estima mi baseline
+      Dixon-Coles ({data?.model ?? 'DC-005'}) cada fecha usando solo partidos anteriores, así que cada punto es lo que yo sabía ese día.
+    </p>
+  </PageHeader>
+
+  {data ? (
+    <>
+      <Section title="Busca un equipo" id="buscar" note={`${all.length} equipos de las cinco ligas${data.seasons ? `, temporadas ${seasonLabel(data.seasons[0])} a ${seasonLabel(data.seasons[1])}` : ''}`}>
+        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
+          <div>
+            <label class="field-label" for="q-equipo">Nombre del equipo</label>
+            <input id="q-equipo" type="search" autocomplete="off" placeholder="Arsenal, Betis, Napoli…" data-team-search
+              class="select bg-none pr-3" style="background-image:none" />
+          </div>
+          <div>
+            <label class="field-label" for="q-liga">Liga</label>
+            <select id="q-liga" class="select" data-team-league>
+              <option value="">Todas las ligas</option>
+              {leagueCodes.map((c) => <option value={c}>{lname(c)}</option>)}
+            </select>
+          </div>
+        </div>
+        <ul class="mt-5 grid max-h-[26rem] overflow-y-auto overscroll-contain border-l border-t border-line sm:grid-cols-2 lg:max-h-none lg:grid-cols-4" data-team-list tabindex="0" aria-label="Lista de equipos">
+          {all.map((t) => (
+            <li class="border-b border-r border-line" data-name={t.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')} data-leagues={t.leagues.join(' ')}>
+              <a href={href(`equipos/${t.id}`)} class="group flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-raised">
+                <span class="min-w-0">
+                  <span class="block truncate group-hover:text-accent">{t.name}</span>
+                  <span class="num block text-xs text-muted">{t.leagues.map(lname).join(' · ')}</span>
+                </span>
+                <span class="num shrink-0 text-xs text-muted">{t.rank != null ? `#${t.rank}` : `hasta ${seasonLabel(t.last_season ?? 0)}`}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-4 hidden text-muted" data-team-empty>No encontré equipos con ese nombre en esa liga. Prueba con menos letras o con "Todas las ligas".</p>
+      </Section>
+
+      <Section title="Ranking actual por liga" id="ranking" note="Fuerza neta al cierre de la temporada 2025/26. Verde: mejor que el promedio de su liga; naranjo: peor.">
+        <div class="grid gap-x-10 gap-y-12 lg:grid-cols-2">
+          {rankings.map((r) => (
+            <div>
+              <div class="mb-2 flex items-baseline justify-between gap-4">
+                <h3 class="text-lg">{lname(r.lg)}</h3>
+                {r.date && <p class="num text-xs text-muted">al {longDate(r.date)}</p>}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="data-table">
+                  <thead><tr><th class="r">#</th><th>Equipo</th><th>Fuerza neta</th><th class="r hidden sm:table-cell">Ataque</th><th class="r hidden sm:table-cell">Defensa</th></tr></thead>
+                  <tbody>
+                    {r.rows.map((t) => (
+                      <tr>
+                        <td class="r num text-muted">{t.rank}</td>
+                        <td><a class="link" href={href(`equipos/${t.id}`)}>{t.name}</a></td>
+                        <td><NetBar net={t.net} max={maxNet} /></td>
+                        <td class="r num hidden sm:table-cell">{fmtSigned(t.a, 2)}</td>
+                        <td class="r num hidden sm:table-cell">{fmtSigned(t.d, 2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="mt-6 max-w-[70ch] text-sm text-muted">
+          Ataque: más alto, marca más. Defensa: más alto, <em>recibe menos</em>. Son parámetros del modelo, no goles; la fuerza neta
+          los resume y le resta el promedio de la liga en esa fecha.
+        </p>
+      </Section>
+    </>
+  ) : (
+    <div class="wrap">
+      <EmptyState title="Todavía no exporto la fuerza de los equipos." files={[{ file: idx.file, status: idx.status }]}>
+        <p>Cuando corra <code>python -m futbol.export.teams</code>, aquí aparecerán el buscador, el ranking por liga y una página por equipo.</p>
+      </EmptyState>
+    </div>
+  )}
+</Base>
+<script>
+  const q = document.querySelector<HTMLInputElement>('[data-team-search]');
+  const lg = document.querySelector<HTMLSelectElement>('[data-team-league]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-team-list] > li')];
+  const empty = document.querySelector<HTMLElement>('[data-team-empty]');
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  function apply() {
+    const term = norm(q?.value ?? ''), league = lg?.value ?? '';
+    let shown = 0;
+    for (const li of items) {
+      const ok = (!term || (li.dataset.name ?? '').includes(term)) && (!league || (li.dataset.leagues ?? '').split(' ').includes(league));
+      li.hidden = !ok;
+      if (ok) shown++;
+    }
+    empty?.classList.toggle('hidden', shown > 0);
+  }
+  q?.addEventListener('input', apply);
+  lg?.addEventListener('change', apply);
+</script>
