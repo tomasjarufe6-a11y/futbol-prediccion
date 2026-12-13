@@ -121,7 +121,7 @@ def run_pipeline(seasons: tuple[int, int], max_season: int, dest: Path) -> dict:
         merged(k, v, seasons).to_parquet(dest / f"preds_{k}.parquet", index=False)
     if use_h2:
         from futbol.features import h2
-        h2.build(max_season).to_parquet(dest / "h2_features.parquet", index=False)
+        h2.build_all(max_season).to_parquet(dest / "h2_features.parquet", index=False)
     tab = S.load_inputs(max_season, use_h2, preds_dir=dest)
     pred, log = S.season_predictions(tab, list(range(S.FIRST_PRED, seasons[1] + 1)), use_h2)
     stack_preds = {}
