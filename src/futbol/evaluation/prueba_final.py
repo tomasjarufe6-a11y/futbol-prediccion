@@ -241,7 +241,11 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
     ll1 = logloss_rows(bl.loc[u.index, ["m1_h", "m1_d", "m1_a"]].to_numpy(), yu)
     c2a = block_bootstrap(ll1 - llm, bu, n=2000, seed=0)
     c2b = block_bootstrap(ll1 - ll0, bu, n=2000, seed=0)
-    silver = gap < 0.01 and c2a[2] < 0 and c2b[2] < 0
+    man = json.loads((src / "manifest.json").read_text("utf-8"))
+    w_test = {s: man["mezcla_params"][str(s)]["m1"]["w"]
+              for s in range(seasons[0], seasons[1] + 1)}
+    c2c = all(w > 0 for w in w_test.values())
+    silver = gap < 0.01 and c2a[2] < 0 and c2b[2] < 0 and c2c
     # Pinnacle pre en la primera temporada (descriptivo)
     ps = base.loc[u.index, ["p_ps_pre_shin_h", "p_ps_pre_shin_d", "p_ps_pre_shin_a"]].to_numpy()
     okps = np.isfinite(ps).all(axis=1) & (u["season"] == seasons[0]).to_numpy()
@@ -261,9 +265,11 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
                 f"{'mejora' if c2a[2] < 0 else 'no mejora'} al mercado pre "
                 f"(Δ = {c2a[0]:+.5f} {_ci_str(c2a[1], c2a[2])}) y "
                 f"{'agrega' if c2b[2] < 0 else 'no agrega'} información sobre el mercado "
-                f"recalibrado (Δ M1 − M0 = {c2b[0]:+.5f} {_ci_str(c2b[1], c2b[2])}). ")
-    fails = [x for x, ok in (("1", gap < 0.01), ("2a", c2a[2] < 0), ("2b", c2b[2] < 0))
-             if not ok]
+                f"recalibrado (Δ M1 − M0 = {c2b[0]:+.5f} {_ci_str(c2b[1], c2b[2])}); w = "
+                + " y ".join(f"{w:+.3f} ({s}/{(s + 1) % 100:02d})" for s, w in w_test.items())
+                + ". ")
+    fails = [x for x, ok in (("1", gap < 0.01), ("2a", c2a[2] < 0), ("2b", c2b[2] < 0),
+                             ("2c", c2c)) if not ok]
     f_silver += "Plata." if silver else f"No alcanza Plata: falla la condición {', '.join(fails)}."
     if n == 0:
         f_gold = "La regla no hizo ninguna apuesta."
@@ -284,7 +290,7 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
            "plata": {"cumple": silver, "brecha_cierre": gap, "brecha_ic": gap_ci,
                      "brecha_por_temporada": gap_season, "n_usable": int(len(yu)),
                      "m1_menos_mercado": [float(x) for x in c2a],
-                     "m1_menos_m0": [float(x) for x in c2b],
+                     "m1_menos_m0": [float(x) for x in c2b], "w_prueba": w_test,
                      "pinnacle_pre_descriptivo": ps_desc},
            "oro": {"cumple": gold, **gold_s},
            "frases": {"bronce": f_bronze, "plata": f_silver, "oro": f_gold}}

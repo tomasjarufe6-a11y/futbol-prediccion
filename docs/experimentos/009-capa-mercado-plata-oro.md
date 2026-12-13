@@ -62,6 +62,14 @@ que el veredicto de Plata y de Oro salga de la misma mirada que Bronce (fase B d
        "w > 0 significativo".
 
      Bloques de fecha, B = 2.000, semilla 0, con los parámetros congelados de M0 y M1.
+  3. **2c (agregada el 2026-12-13, después de ver la validación descriptiva y antes de la prueba
+     final; hace el criterio más estricto):** el w de M1 ajustado para cada temporada de la prueba
+     (2024/25 y 2025/26) es > 0.
+     - Motivo: en validación w salió negativo en todas las temporadas (−0,10 a −0,18). Así, la 2b
+       podría cumplirse con w < 0, es decir, con mi modelo usado como señal **inversa**. Eso no es
+       "w > 0 significativo" de A.9.
+     - Con w < 0, una mejora de M1 sobre M0 se informa como hallazgo descriptivo ("el mercado
+       corrige mis desvíos"), no como Plata.
 
 ## H5: regla de apuesta de papel (Oro)
 - **Probabilidad para decidir:** p de M1.
@@ -109,7 +117,8 @@ que el veredicto de Plata y de Oro salga de la misma mirada que Bronce (fase B d
 ## Redacción escrita de antemano (prueba final)
 - **Plata:** "El modelo puro queda a X % del log-loss del cierre de referencia [IC]. La mezcla con el
   mercado pre [mejora / no mejora] al mercado pre (Δ [IC]) y [agrega / no agrega] información sobre
-  el mercado recalibrado (Δ M1 − M0 [IC]). [Plata / No alcanza Plata: falla la condición …]."
+  el mercado recalibrado (Δ M1 − M0 [IC]); w = [w de 2024/25] y [w de 2025/26]. [Plata / No
+  alcanza Plata: falla la condición …]."
 - **Oro:**
   - N ≥ 500: "Con la regla H5 hubo N apuestas de papel; CLV promedio = X % [IC]. [Oro / No alcanza
     Oro]. Contra 2.000 estrategias al azar queda en el percentil P."
