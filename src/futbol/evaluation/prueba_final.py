@@ -152,6 +152,10 @@ def run_pipeline(seasons: tuple[int, int], max_season: int, dest: Path) -> dict:
 
 # ------------------------------------------------------------------------------ evaluación
 
+def _n(x: float, nd: int = 5, sign: bool = True) -> str:
+    return (f"{x:+.{nd}f}" if sign else f"{x:.{nd}f}").replace(".", ",")
+
+
 def _ci_str(lo: float, hi: float, nd: int = 5) -> str:
     return f"[{lo:+.{nd}f}; {hi:+.{nd}f}]".replace(".", ",")
 
@@ -161,8 +165,8 @@ def bronze_sentence(model: str, rows: list[dict]) -> str:
     d5 = next(r for r in rows if r["baseline"] == "dc005")
     if ok:
         return (f"En la prueba final (2024/25–2025/26), {model} le gana a los cuatro baselines "
-                f"congelados (Δ contra DC-005 = {d5['d']:+.5f} {_ci_str(d5['lo'], d5['hi'])}): "
-                "Bronce.").replace(".", ",", 0)
+                f"congelados (Δ contra DC-005 = {_n(d5['d'])} {_ci_str(d5['lo'], d5['hi'])}): "
+                "Bronce.")
     parts = []
     any_worse = False
     for r in rows:
@@ -171,8 +175,8 @@ def bronze_sentence(model: str, rows: list[dict]) -> str:
             fails.append("IC")
         if not r["d_rps"] <= 0:
             fails.append("RPS")
-        s = (f"{NAMES[r['baseline']]}: Δ = {r['d']:+.5f} {_ci_str(r['lo'], r['hi'])}, "
-             f"Δ RPS = {r['d_rps']:+.5f}")
+        s = (f"{NAMES[r['baseline']]}: Δ = {_n(r['d'])} {_ci_str(r['lo'], r['hi'])}, "
+             f"Δ RPS = {_n(r['d_rps'])}")
         s += f" (falla: {' y '.join(fails)})" if fails else " (cumple)"
         if r["lo"] > 0:
             any_worse = True
@@ -260,13 +264,14 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
     gold = n >= 500 and gold_s["clv_ic"][0] > 0
     # Redacciones pre-escritas
     f_bronze = bronze_sentence(decl, rows)
-    f_silver = (f"El modelo puro queda a {gap * 100:.2f} % del log-loss del cierre de referencia "
-                f"[{gap_ci[0] * 100:.2f}; {gap_ci[1] * 100:.2f}] %. La mezcla con el mercado pre "
+    f_silver = (f"El modelo puro queda a {_n(gap * 100, 2, False)} % del log-loss del cierre de "
+                f"referencia [{_n(gap_ci[0] * 100, 2, False)}; {_n(gap_ci[1] * 100, 2, False)}] %. "
+                "La mezcla con el mercado pre "
                 f"{'mejora' if c2a[2] < 0 else 'no mejora'} al mercado pre "
-                f"(Δ = {c2a[0]:+.5f} {_ci_str(c2a[1], c2a[2])}) y "
+                f"(Δ = {_n(c2a[0])} {_ci_str(c2a[1], c2a[2])}) y "
                 f"{'agrega' if c2b[2] < 0 else 'no agrega'} información sobre el mercado "
-                f"recalibrado (Δ M1 − M0 = {c2b[0]:+.5f} {_ci_str(c2b[1], c2b[2])}); w = "
-                + " y ".join(f"{w:+.3f} ({s}/{(s + 1) % 100:02d})" for s, w in w_test.items())
+                f"recalibrado (Δ M1 − M0 = {_n(c2b[0])} {_ci_str(c2b[1], c2b[2])}); w = "
+                + " y ".join(f"{_n(w, 3)} ({s}/{(s + 1) % 100:02d})" for s, w in w_test.items())
                 + ". ")
     fails = [x for x, ok in (("1", gap < 0.01), ("2a", c2a[2] < 0), ("2b", c2b[2] < 0),
                              ("2c", c2c)) if not ok]
@@ -275,12 +280,12 @@ def evaluate(seasons: tuple[int, int], src: Path) -> tuple[dict, str]:
         f_gold = "La regla no hizo ninguna apuesta."
     elif n < 500:
         f_gold = (f"Hubo {n} apuestas, menos de 500: no se reclama Oro. El CLV de "
-                  f"{gold_s['clv'] * 100:.2f} % [{gold_s['clv_ic'][0] * 100:.2f}; "
-                  f"{gold_s['clv_ic'][1] * 100:.2f}] % es solo descriptivo.")
+                  f"{_n(gold_s['clv'] * 100, 2)} % [{_n(gold_s['clv_ic'][0] * 100, 2)}; "
+                  f"{_n(gold_s['clv_ic'][1] * 100, 2)}] % es solo descriptivo.")
     else:
         f_gold = (f"Con la regla H5 hubo {n} apuestas de papel; CLV promedio = "
-                  f"{gold_s['clv'] * 100:.2f} % [{gold_s['clv_ic'][0] * 100:.2f}; "
-                  f"{gold_s['clv_ic'][1] * 100:.2f}] %. {'Oro' if gold else 'No alcanza Oro'}. "
+                  f"{_n(gold_s['clv'] * 100, 2)} % [{_n(gold_s['clv_ic'][0] * 100, 2)}; "
+                  f"{_n(gold_s['clv_ic'][1] * 100, 2)}] %. {'Oro' if gold else 'No alcanza Oro'}. "
                   f"Contra 2.000 estrategias al azar queda en el percentil "
                   f"{gold_s['percentil_clv_azar']:.0f}.")
     res = {"seasons": list(seasons), "declarado": decl, "n_bronce": int(len(y)),
