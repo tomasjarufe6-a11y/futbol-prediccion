@@ -8,7 +8,8 @@ decision_utc, así que no hay fuga.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
@@ -18,6 +19,28 @@ TRAIN_FIRST = 2014
 VALID = (2019, 2023)
 TEST = (2024, 2025)
 MAX_DEV_SEASON = VALID[1]
+
+# Ficha 008: única vía para abrir la prueba final. Solo `futbol.evaluation.prueba_final` entra al
+# contexto; fuera de él `dev_limit()` es MAX_DEV_SEASON y nada cambia.
+_FINAL_OPEN = False
+
+
+def dev_limit() -> int:
+    """Última temporada que el código puede cargar o predecir en este momento."""
+    return TEST[1] if _FINAL_OPEN else MAX_DEV_SEASON
+
+
+@contextmanager
+def final_test_open(confirm: str) -> Iterator[None]:
+    """Abre la prueba final. `confirm` debe ser el texto exacto; lo usa solo prueba_final."""
+    global _FINAL_OPEN
+    if confirm != "abro la prueba final una sola vez":
+        raise PermissionError("Confirmación inválida para abrir la prueba final")
+    _FINAL_OPEN = True
+    try:
+        yield
+    finally:
+        _FINAL_OPEN = False
 
 
 def refit_points(base: pd.DataFrame, seasons: tuple[int, int]) -> list[pd.Timestamp]:
@@ -30,7 +53,7 @@ def refit_points(base: pd.DataFrame, seasons: tuple[int, int]) -> list[pd.Timest
 def walk_forward(base: pd.DataFrame,
                  fit_predict: Callable[[pd.DataFrame, pd.DataFrame], np.ndarray],
                  seasons: tuple[int, int] = (TRAIN_FIRST, MAX_DEV_SEASON)) -> pd.DataFrame:
-    if seasons[1] > MAX_DEV_SEASON:
+    if seasons[1] > dev_limit():
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     pts = refit_points(base, seasons)
     target = base[base["season"].between(*seasons)]
