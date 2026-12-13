@@ -44,6 +44,7 @@ from scipy.stats import poisson
 from sklearn.linear_model import LogisticRegression
 
 from futbol.config import FEATURES, ROOT, TOP5, season_label
+from futbol.export.replay import reserva
 from futbol.models import stack as S
 from futbol.models import walkforward as W
 
@@ -64,6 +65,10 @@ FAMILIES = [
     ("catboost_pi", "CatBoost + pi-ratings", ["catboost_pi_lhd", "catboost_pi_lad"]),
     ("contexto", "Contexto (descanso, ascendidos)", list(S.CONTEXT)),
 ]
+# Familia combinada (no entra en la suma del logit: es dc005 + dc006).
+COMBINED = [("dixon_coles_total", "Dixon-Coles (goles + tiros)", ["dc005", "dc006"])]
+CONTRIB_NOTE = ("DC-005 y DC con tiros están muy correlacionados: sus contribuciones individuales "
+                "se compensan; mirar la combinada.")
 INPUT_LABELS = {"dc005": "DC-005", "dc006": "DC-tiros", "h1_tiros": "H1-tiros",
                 "catboost_pi": "CatBoost+pi"}
 
@@ -262,6 +267,12 @@ def match_record(mid: str, r: pd.Series, cols: list[str]) -> dict:
     for key, _, vs in FAMILIES:
         fam[key] = {"hd": _r(sum(r[f"chd_{c}"] for c in vs)),
                     "ad": _r(sum(r[f"cad_{c}"] for c in vs))}
+    comb = {}
+    fam_vars = {k: vs for k, _, vs in FAMILIES}
+    for key, _, parts in COMBINED:
+        vs = [c for f in parts for c in fam_vars[f]]
+        comb[key] = {"hd": _r(sum(r[f"chd_{c}"] for c in vs)),
+                     "ad": _r(sum(r[f"cad_{c}"] for c in vs))}
     ko = r["kickoff_utc"]
     return {
         "id": mid,
@@ -276,7 +287,9 @@ def match_record(mid: str, r: pd.Series, cols: list[str]) -> dict:
         "rho": _r(r["rho"]),
         "grid": "dixon_coles" if r["grid_exact"] else "poisson_aprox",
         "top_scores": r["top_scores"],
-        "p_market_pre": _p3(r[[f"p_avg_pre_shin_{k}" for k in "hda"]]),
+        # El pre se toma ~6 h después de la decisión: solo se publica si es usable.
+        "p_market_pre": _p3(r[[f"p_avg_pre_shin_{k}" for k in "hda"]])
+        if pd.notna(r["pre_odds_usable"]) and bool(r["pre_odds_usable"]) else None,
         "market_pre_usable": bool(r["pre_odds_usable"]) if pd.notna(r["pre_odds_usable"])
         else None,
         "p_close": _p3(r[[f"p_ref_close_{k}" for k in "hda"]]),
@@ -286,6 +299,7 @@ def match_record(mid: str, r: pd.Series, cols: list[str]) -> dict:
             "logit": {"hd": _r(r["logit_hd"]), "ad": _r(r["logit_ad"])},
             "intercept": {"hd": _r(r["b_hd"]), "ad": _r(r["b_ad"])},
             "families": fam,
+            "combined": comb,
             "vars": {"hd": [_r(r[f"chd_{c}"]) for c in cols],
                      "ad": [_r(r[f"cad_{c}"]) for c in cols]},
         },
@@ -305,7 +319,9 @@ def export(out: Path = OUT) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC).isoformat(timespec="seconds")
     fam_meta = [{"key": k, "label": lab, "vars": vs} for k, lab, vs in FAMILIES]
-    index = {"generated_utc": now, "model": "s_log", "seasons": []}
+    comb_meta = [{"key": k, "label": lab, "families": fs} for k, lab, fs in COMBINED]
+    res = reserva()
+    index = {"generated_utc": now, "model": "s_log", "reserva": res, "seasons": []}
     total = 0
     for s, ds in df.groupby("season", sort=True):
         s = int(s)
@@ -317,7 +333,8 @@ def export(out: Path = OUT) -> dict:
             matches = [match_record(mid, r, cols) for mid, r in dl.iterrows()]
             detail = {"generated_utc": now, "season": s, "label": season_label(s),
                       "split": _split(s), "league": lg, "league_name": TOP5.get(lg, lg),
-                      "model": "s_log", "variables": cols, "families": fam_meta,
+                      "model": "s_log", "reserva": res, "note": CONTRIB_NOTE,
+                      "variables": cols, "families": fam_meta, "combined": comb_meta,
                       "inputs": INPUT_LABELS, "fit": stats["fits"][s], "matches": matches}
             total += _dump(out / fname, detail)
             entry["leagues"].append({

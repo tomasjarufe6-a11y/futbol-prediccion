@@ -79,6 +79,8 @@ def _p3_ok(p, tol=2e-4):
 def test_no_2026_and_contract():
     idx, files = _files()
     index = json.loads(idx.read_text("utf-8"))
+    res = MC.reserva()
+    assert index["reserva"] == res and "685 de 3.504" in res
     seasons = [s["season"] for s in index["seasons"]]
     assert seasons == list(range(2019, 2026))
     names = {lg["file"] for s in index["seasons"] for lg in s["leagues"]}
@@ -93,18 +95,26 @@ def test_no_2026_and_contract():
                                                       else "prueba_final")
         assert len(d["variables"]) == nvars
         keys = [fam["key"] for fam in d["families"]]
+        assert d["reserva"] == res and d["note"] == MC.CONTRIB_NOTE
+        assert [c["key"] for c in d["combined"]] == ["dixon_coles_total"]
+        assert d["combined"][0]["families"] == ["dc005", "dc006"]
         for m in d["matches"]:
             assert "_2026_" not in m["id"]
             assert m["date"] < "2026-07-01"
             assert _p3_ok(m["p_model"]) and m["p_model"] is not None
             assert all(_p3_ok(v) for v in m["inputs"].values())
             assert _p3_ok(m["p_market_pre"]) and _p3_ok(m["p_close"])
+            if not m["market_pre_usable"]:
+                assert m["p_market_pre"] is None
             assert len(m["top_scores"]) == MC.TOP_SCORES
             assert all(len(t) == 3 for t in m["top_scores"])
             assert m["result"] in ("H", "D", "A") and len(m["score"]) == 2
             e = m["explain"]
             assert set(e["families"]) == set(keys)
             for k in ("hd", "ad"):
+                # combinada = dc005 + dc006 (cada una redondeada a 4 decimales)
+                tot = e["families"]["dc005"][k] + e["families"]["dc006"][k]
+                assert abs(e["combined"]["dixon_coles_total"][k] - tot) <= 1.5e-4
                 assert len(e["vars"][k]) == nvars
                 fam_sum = sum(v[k] for v in e["families"].values()) + e["intercept"][k]
                 assert abs(fam_sum - e["logit"][k]) < 1e-3

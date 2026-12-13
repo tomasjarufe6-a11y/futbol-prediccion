@@ -60,3 +60,20 @@ def test_no_2026_and_roles():
                 assert abs(sum(m["p_model"]) - 1) < 1e-3
                 assert abs(sum(m["p_close"]) - 1) < 1e-3
     assert sum(p.stat().st_size for p in REPLAY.glob("*.json")) < 15e6
+
+
+def test_reserva_nota_roles_and_n_pre():
+    from futbol.export import replay as R
+
+    idx, seasons = _load()
+    txt = R.reserva()
+    assert "685 de 3.504 partidos" in txt and "3 días" in txt
+    assert idx["reserva"] == txt and idx["nota_roles"] == R.NOTA_ROLES
+    df = R.load()
+    usable = df["pre_odds_usable"].fillna(False).astype(bool) & df["p_avg_pre_shin_h"].notna()
+    for s in idx["seasons"]:
+        doc = seasons[s["season"]]
+        assert doc["reserva"] == txt
+        n_pre = s["summary"]["n_pre"]
+        assert n_pre == int(usable[df["season"] == s["season"]].sum()) < s["summary"]["n"]
+        assert n_pre == sum(d["n_pre"] for d in doc["dates"])

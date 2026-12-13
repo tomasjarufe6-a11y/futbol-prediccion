@@ -9,7 +9,8 @@ de Football-Data ni cuota cruda.
 
 Muestra, igual que los informes: con cierre (`p_ref_close_*`); en validación además con mercado
 pre (`p_avg_pre_shin_*`; excluye Torino-Fiorentina 2022-01-10). En prueba final el pre puede
-faltar (`null`).
+faltar (`null`). El log-loss del pre se calcula solo con partidos `pre_odds_usable` (el pre se
+toma unas 6 horas después de la decisión del modelo); `n_pre` cuenta esos partidos.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from futbol.config import ROOT
+from futbol.config import REPORTS, ROOT
 
 FEATURES = ROOT / "data" / "features"
 OUT = ROOT / "web" / "public" / "data" / "replay"
@@ -34,8 +35,40 @@ LEAGUES = {
     "I1": "Serie A",
     "F1": "Ligue 1",
 }
+NOTA_ROLES = ("2019/20–2023/24: validación, donde se eligió el modelo (cifras optimistas). "
+              "2024/25–2025/26: prueba final, una sola mirada (ver reserva).")
+# Partidos de la prueba final cuyo insumo H1-tiros cambia por el rezago (ficha 008, auditoría):
+# no está guardado en ningún JSON de reports/, se copia de la ficha.
+H1_AFFECTED = 685
 OUTCOMES = ("H", "D", "A")
 SETS = ("model", "dc005", "pre", "close")
+
+
+def _num(x: float, nd: int) -> str:
+    s = f"{abs(x):,.{nd}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return ("−" if x < 0 else "") + s
+
+
+def reserva() -> str:
+    """Reserva de la prueba final, con números de reports/prueba_final/{resultado,correctiva_r3}."""
+    from futbol.models.dc006 import LAG
+
+    pf = REPORTS / "prueba_final"
+    res = json.loads((pf / "resultado.json").read_text("utf-8"))
+    cor = json.loads((pf / "correctiva_r3.json").read_text("utf-8"))
+
+    def d005(comps: list[dict]) -> float:
+        return next(c["d"] for c in comps if c["baseline"] == "dc005")
+
+    n = cor["n"]
+    if n != res["n_bronce"]:
+        raise RuntimeError("correctiva_r3 y resultado con distinto n")
+    s0, s1 = res["seasons"][0], res["seasons"][-1]
+    return (f"En la prueba final ({_season_label(s0)}–{_season_label(s1)}), el insumo H1-tiros "
+            f"del modelo usaba tiros sin el rezago de publicación de {LAG} días "
+            f"({_num(H1_AFFECTED, 0)} de {_num(n, 0)} partidos). La versión corregida da lo mismo "
+            f"(Δ contra DC-005 {_num(d005(cor['comparaciones']), 5)} en vez de "
+            f"{_num(d005(res['bronce']['comparaciones']), 5)}).")
 
 
 def _season_label(s: int) -> str:
@@ -47,7 +80,7 @@ def load() -> pd.DataFrame:
     base = base[base["season"].between(FIRST_SEASON, LAST_SEASON)]
     cols = ["match_id", "league", "season", "date", "home", "away", "fthg", "ftag", "ftr"]
     cols += ["matchweek_block"] + [f"p_ref_close_{o}" for o in "hda"]
-    cols += [f"p_avg_pre_shin_{o}" for o in "hda"]
+    cols += [f"p_avg_pre_shin_{o}" for o in "hda"] + ["pre_odds_usable"]
     base = base[cols].dropna(subset=[f"p_ref_close_{o}" for o in "hda"])
     # Muestra de cada informe: validación exige también mercado pre; la prueba final solo cierre.
     no_pre = base[[f"p_avg_pre_shin_{o}" for o in "hda"]].isna().any(axis=1)
@@ -90,6 +123,8 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
     }
     for k, p in sources.items():
         df[f"ll_{k}"] = -np.log(p[idx, y])
+    # El pre se toma ~6 h después de la decisión: solo cuenta si el partido es `pre_odds_usable`.
+    df.loc[~df["pre_odds_usable"].fillna(False).astype(bool), "ll_pre"] = np.nan
     df["hit_model"] = (sources["model"].argmax(1) == y).astype(int)
     df["hit_close"] = (sources["close"].argmax(1) == y).astype(int)
     return df
@@ -146,6 +181,7 @@ def build(df: pd.DataFrame) -> tuple[dict, dict[int, dict]]:
     df = prepare(df)
     seasons: dict[int, dict] = {}
     index_seasons = []
+    res = reserva()
     for s, gs in df.groupby("season"):
         s = int(s)
         role = ROLE_FINAL if s in FINAL_TEST else ROLE_VAL
@@ -162,6 +198,7 @@ def build(df: pd.DataFrame) -> tuple[dict, dict[int, dict]]:
             "season": s,
             "label": _season_label(s),
             "role": role,
+            "reserva": res,
             "summary": _summary(gs),
             "cumulative": cum,
             "dates": dates,
@@ -178,6 +215,8 @@ def build(df: pd.DataFrame) -> tuple[dict, dict[int, dict]]:
         )
     index = {
         "schema_version": 1,
+        "reserva": res,
+        "nota_roles": NOTA_ROLES,
         "leagues": [{"code": k, "name": v} for k, v in LEAGUES.items()],
         "models": {
             "model": "S-log (modelo puro declarado)",

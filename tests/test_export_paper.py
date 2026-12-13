@@ -35,3 +35,15 @@ def test_curves_and_no_2627(data):
         assert len(c["cum_profit"]) == len(c["lo"]) == len(c["hi"]) == n
         assert all(a <= b for a, b in zip(c["lo"], c["hi"], strict=True))
         assert all(b["date"] < "2026-07-01" for b in s["bets"])
+
+
+def test_no_raw_odds_and_notes(data):
+    for s in data["splits"].values():
+        assert all("odds_taken" not in b and "fair_close_odds" not in b for b in s["bets"])
+        assert s["band_note"].startswith("Banda puntual (no simultánea) de 2.000 ")
+        c = s["curve"]
+        assert s["n_below_band"] == sum(a < lo for a, lo in zip(c["cum_profit"], c["lo"],
+                                                                 strict=True))
+    f = data["splits"]["prueba_final"]
+    assert f["n_note"] == "Solo 20 apuestas; ROI +51 % es ruido: CLV −7,4 % con IC bajo cero."
+    assert "n_note" not in data["splits"]["validacion"]

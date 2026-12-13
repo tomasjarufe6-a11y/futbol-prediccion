@@ -69,6 +69,26 @@ def random_band(mk: pd.DataFrame, n: int, rng: np.random.Generator) -> tuple[lis
     return [round(float(v), 4) for v in lo], [round(float(v), 4) for v in hi]
 
 
+def _num(x: float, nd: int = 0, sign: bool = False) -> str:
+    """Número con coma decimal y punto de miles; `−` tipográfico para negativos."""
+    s = f"{abs(x):,.{nd}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return ("−" if x < 0 else "+" if sign and x > 0 else "") + s
+
+
+def band_note() -> str:
+    return (f"Banda puntual (no simultánea) de {_num(ML.N_RANDOM)} estrategias al azar con el "
+            "mismo número de apuestas; con n pequeño la curva puede salir de la banda por azar. "
+            "Manda el CLV: si su IC queda bajo cero, no hay ventaja aunque el beneficio sea "
+            "positivo.")
+
+
+def n_note(s: dict) -> str:
+    ci = "bajo cero" if s["clv_ci"][1] < 0 else ("sobre cero" if s["clv_ci"][0] > 0
+                                                 else "que cruza el cero")
+    return (f"Solo {s['n']} apuestas; ROI {_num(100 * s['roi_flat'], 0, True)} % es ruido: "
+            f"CLV {_num(100 * s['clv'], 1, True)} % con IC {ci}.")
+
+
 def build_split(name: str) -> dict:
     cfg = SPLITS[name]
     mk = ML.load_market(cfg["max_season"])
@@ -87,12 +107,14 @@ def build_split(name: str) -> dict:
         rows.append({
             "date": pd.Timestamp(b["decision_utc"]).strftime("%Y-%m-%d"),
             "match": f"{t['home']} – {t['away']}", "bet": OUTCOME[int(b["k"])],
-            "odds_taken": round(float(b["odds"]), 3),
-            "fair_close_odds": round(float(b["odds"] / (1 + b["clv"])), 3),
             "clv": round(float(b["clv"]), 4), "won": bool(b["win"]),
-            "profit": round(float(b["profit"]), 4), "cum_profit": round(float(cu), 4),
+            # Sin beneficio por apuesta: con él se deduce la cuota cruda (términos de
+            # Football-Data). La curva acumulada es un agregado propio.
+            "cum_profit": round(float(cu), 4),
             "bank_kelly": bk})
-    return {"label": cfg["label"], "n_bets": len(rows), "bets": rows,
+    n_below = sum(r["cum_profit"] < v for r, v in zip(rows, lo, strict=True))
+    out = {"label": cfg["label"], "n_bets": len(rows), "band_note": band_note(),
+           "n_below_band": n_below, "bets": rows,
             "curve": {"cum_profit": [r["cum_profit"] for r in rows], "lo": lo, "hi": hi,
                       "bank_kelly": [r["bank_kelly"] for r in rows]},
             "summary": {"n": summ["n"], "clv": summ["clv"], "clv_ci": summ["clv_ic"],
@@ -100,6 +122,9 @@ def build_split(name: str) -> dict:
                         "bank_kelly": summ["banco_kelly"], "drawdown_kelly": summ["drawdown_kelly"],
                         "clv_random_percentile": summ["percentil_clv_azar"],
                         "roi_random_percentile": summ["percentil_roi_azar"]}}
+    if cfg["final"]:
+        out["n_note"] = n_note(out["summary"])
+    return out
 
 
 def build() -> dict:
