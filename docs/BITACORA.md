@@ -101,6 +101,23 @@ Tomás autorizó: modo persistente con subagentes, correr la prueba final sin co
 - **Coautor:** quité la línea de coautor de los 53 commits (reescritura de la historia, sin cambiar
   contenidos ni fechas). Las equivalencias de hashes están en `docs/equivalencias_commits.md`.
 
+- **Web ampliada** (datos auditados, regla 7):
+  - explorador de equipos (DC-005: fuerza neta a + d con banda);
+  - ficha de partido (contribuciones de S-log, con la familia Dixon-Coles combinada por
+    colinealidad, y grilla de marcadores);
+  - máquina del tiempo (walk-forward por fecha, 2019/20–2025/26);
+  - saldo de papel (sin cuotas crudas, por los términos de Football-Data);
+  - portada por preguntas y glosario.
+- **Verificación general** con un enjambre de subagentes:
+  - consistencia de cifras entre documentos (24 puntos corregidos);
+  - preparación del vivo: los cron de GitHub se atrasan horas, así que moví los horarios fuera de
+    la hora en punto, `predict` completa la historia antes de sellar y el umbral de consulta queda
+    en 36 h;
+  - limpieza del código: `alpha` en vez de `C` (mismos bits), constantes centralizadas,
+    `uv sync --locked`, test de SHA congelados, `FutureWarning` como error y tests lentos marcados.
+
+  La CI queda en verde sin `data/` (guardas en 3 tests).
+
 **Correcciones al plan:**
 - A.7: el cierre de Betfair va con la cuota cruda, sin comisión;
 - A.10: estados de A5–A9.
