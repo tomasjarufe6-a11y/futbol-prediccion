@@ -1,0 +1,177 @@
+tm_club_id,tm_name,canonical
+3,1.FC Köln,FC Koln
+4,1.FC Nuremberg,Nurnberg
+5,AC Milan,Milan
+10,Arminia Bielefeld,Bielefeld
+11,Arsenal FC,Arsenal
+12,Associazione Sportiva Roma,Roma
+13,Atlético de Madrid,Ath Madrid
+15,Bayer 04 Leverkusen,Leverkusen
+16,Borussia Dortmund,Dortmund
+18,Borussia Mönchengladbach,M'gladbach
+19,Brescia Calcio,Brescia
+23,Eintracht Braunschweig,Braunschweig
+24,Eintracht Frankfurt,Ein Frankfurt
+27,Bayern Munich,Bayern Munich
+29,Everton FC,Everton
+31,Liverpool FC,Liverpool
+33,FC Schalke 04,Schalke 04
+35,FC St. Pauli,St Pauli
+38,Fortuna Düsseldorf,Fortuna Dusseldorf
+39,1.FSV Mainz 05,Mainz
+40,FC Girondins Bordeaux,Bordeaux
+41,Hamburger SV,Hamburg
+42,Hannover 96,Hannover
+44,Hertha BSC,Hertha
+46,Inter Milan,Inter
+60,SC Freiburg,Freiburg
+65,SpVgg Greuther Fürth,Greuther Furth
+79,VfB Stuttgart,Stuttgart
+80,VfL Bochum,Bochum
+82,VfL Wolfsburg,Wolfsburg
+86,SV Werder Bremen,Werder Bremen
+89,1.FC Union Berlin,Union Berlin
+105,SV Darmstadt 98,Darmstadt
+127,SC Paderborn 07,Paderborn
+130,Parma Calcio 1913,Parma
+131,FC Barcelona,Barcelona
+142,Real Zaragoza,Zaragoza
+148,Tottenham Hotspur,Tottenham
+150,Real Betis Balompié,Betis
+162,AS Monaco,Monaco
+167,FC Augsburg,Augsburg
+180,Southampton FC,Southampton
+237,RCD Mallorca,Mallorca
+244,Olympique Marseille,Marseille
+252,Genoa CFC,Genoa
+269,Holstein Kiel,Holstein Kiel
+273,Stade Rennais FC,Rennes
+276,Hellas Verona,Verona
+281,Manchester City,Man City
+289,Sunderland AFC,Sunderland
+290,AJ Auxerre,Auxerre
+331,CA Osasuna,Osasuna
+347,FC Metz,Metz
+350,Sheffield United,Sheffield United
+366,Real Valladolid CF,Valladolid
+367,Rayo Vallecano,Vallecano
+368,Sevilla FC,Sevilla
+379,West Ham United,West Ham
+380,US Salernitana 1919,Salernitana
+398,Società Sportiva Lazio S.p.A.,Lazio
+399,Leeds United,Leeds
+405,Aston Villa,Aston Villa
+410,Udinese Calcio,Udinese
+415,FC Toulouse,Toulouse
+416,Torino FC,Torino
+417,OGC Nice,Nice
+418,Real Madrid,Real Madrid
+430,ACF Fiorentina,Fiorentina
+458,Palermo FC,Palermo
+472,UD Las Palmas,Las Palmas
+506,Juventus FC,Juventus
+512,Stoke City,Stoke
+533,TSG 1899 Hoffenheim,Hoffenheim
+543,Wolverhampton Wanderers,Wolves
+583,Paris Saint-Germain,Paris SG
+595,SC Bastia,Bastia
+603,Cardiff City,Cardiff
+607,Venezia FC,Venezia
+618,AS Saint-Étienne,St Etienne
+621,Athletic Bilbao,Ath Bilbao
+631,Chelsea FC,Chelsea
+641,Middlesbrough FC,Middlesbrough
+667,RC Strasbourg Alsace,Strasbourg
+677,Ipswich Town,Ipswich
+681,Real Sociedad,Sociedad
+703,Nottingham Forest,Nott'm Forest
+714,RCD Espanyol Barcelona,Espanol
+738,Le Havre AC,Le Havre
+749,FC Empoli,Empoli
+750,FC Sochaux-Montbéliard,Sochaux
+762,Newcastle United,Newcastle
+800,Atalanta BC,Atalanta
+826,RC Lens,Lens
+855,EA Guingamp,Guingamp
+862,Chievo Verona,Chievo
+873,Crystal Palace,Crystal Palace
+897,Deportivo de La Coruña,La Coruna
+931,Fulham FC,Fulham
+940,Celta de Vigo,Celta
+969,Montpellier HSC,Montpellier
+984,West Bromwich Albion,West Brom
+985,Manchester United,Man United
+989,AFC Bournemouth,Bournemouth
+993,Córdoba CF,Cordoba
+995,FC Nantes,Nantes
+1003,Leicester City,Leicester
+1005,US Lecce,Lecce
+1010,Watford FC,Watford
+1025,Bologna Football Club 1909,Bologna
+1031,Luton Town,Luton
+1032,Reading FC,Reading
+1038,UC Sampdoria,Sampdoria
+1039,Queens Park Rangers,QPR
+1041,Olympique Lyon,Lyon
+1047,Como 1907,Como
+1049,Valencia CF,Valencia
+1050,Villarreal CF,Villarreal
+1071,Wigan Athletic,Wigan
+1082,LOSC Lille,Lille
+1084,Málaga CF,Malaga
+1095,ESTAC Troyes,Troyes
+1108,Deportivo Alavés,Alaves
+1110,Huddersfield Town,Huddersfield
+1123,Norwich City,Norwich
+1132,Burnley FC,Burnley
+1147,AC Ajaccio,Ajaccio
+1148,Brentford FC,Brentford
+1158,FC Lorient,Lorient
+1159,AS Nancy-Lorraine,Nancy
+1160,Nîmes Olympique,Nimes
+1162,SM Caen,Caen
+1210,US Livorno 1915,Livorno
+1237,Brighton & Hove Albion,Brighton
+1244,CD Leganés,Leganes
+1387,Siena FC,Siena
+1390,Cagliari Calcio,Cagliari
+1416,Amiens SC,Amiens
+1420,Angers SCO,Angers
+1421,Stade Reims,Reims
+1423,Valenciennes FC,Valenciennes
+1429,Cesena FC,Cesena
+1531,Elche CF,Elche
+1533,SD Eibar,Eibar
+1627,Catania FC,Catania
+2036,1. Fußballclub Heidenheim 1846,Heidenheim
+2239,US Cremonese,Cremonese
+2288,Swansea City,Swansea
+2448,Sporting Gijón,Sp Gijon
+2497,Real Oviedo,Oviedo
+2687,Cádiz CF,Cadiz
+2722,SPAL,Spal
+2919,AC Monza,Monza
+2921,Delfino Pescara 1936,Pescara
+2969,Dijon FCO,Dijon
+3008,Hull City,Hull
+3302,UD Almería,Almeria
+3368,Levante UD,Levante
+3522,Spezia Calcio,Spezia
+3524,Clermont Foot 63,Clermont
+3558,GFC Ajaccio,Ajaccio GFCO
+3709,Getafe CF,Getafe
+3911,Stade Brestois 29,Brest
+4083,FC Crotone,Crotone
+4102,AC Carpi,Carpi
+4171,Benevento Calcio,Benevento
+4172,Pisa Sporting Club,Pisa
+4795,FC Ingolstadt 04,Ingolstadt
+5358,SD Huesca,Huesca
+6195,SSC Napoli,Napoli
+6574,US Sassuolo,Sassuolo
+8970,Frosinone Calcio,Frosinone
+10004,Paris FC,Paris FC
+12321,Girona FC,Girona
+14171,Thonon Évian Grand Genève FC,Evian Thonon Gaillard
+16795,Granada CF,Granada
+23826,RB Leipzig,RB Leipzig

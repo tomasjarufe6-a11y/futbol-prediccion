@@ -11,6 +11,9 @@ data: ## Descarga Football-Data (caché) y arma la tabla maestra
 	$(PY) -m futbol.ingest.football_data
 	$(PY) -m futbol.ingest.master
 
+tm: ## Ingesta Transfermarkt (A5): partidos, apariciones, alineaciones, valoraciones
+	$(PY) -m futbol.ingest.transfermarkt
+
 clubelo: ## Descarga ClubElo (nombres + historia por club)
 	$(PY) -m futbol.ingest.clubelo
 
@@ -73,4 +76,4 @@ test: ## Tests (incluye test_no_leakage)
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval dc005-grid dc005-predict dc005-eval dc006-grid dc006-predict dc006-eval eval market-study odds-snapshot test lint
+.PHONY: help setup data tm clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval dc005-grid dc005-predict dc005-eval dc006-grid dc006-predict dc006-eval eval market-study odds-snapshot test lint
