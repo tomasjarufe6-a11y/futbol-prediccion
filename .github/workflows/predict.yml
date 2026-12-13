@@ -1,0 +1,89 @@
+name: predict
+
+# Predicción sellada del vivo (A.8): viernes y martes 12:00 UTC, el mismo instante de decisión
+# que el backtest. Lee la historia propia y los snapshots del repo PRIVADO de datos; no descarga
+# nada de football-data.co.uk (sus términos excluyen bots) ni gasta créditos de The Odds API.
+# El commit de predictions/AAAA-MM-DD.json es el sello: va solo, antes de exportar la web.
+on:
+  schedule:
+    - cron: "0 12 * * 2,5"
+  workflow_dispatch:
+    inputs:
+      decision:
+        description: "AAAA-MM-DD (martes o viernes); vacío = la última decisión"
+        default: ""
+
+permissions:
+  contents: write  # commitear predictions/ y web/public/data/
+  actions: write   # disparar pages.yml: los push con GITHUB_TOKEN no disparan otros workflows
+
+concurrency:
+  group: live-pipeline  # compartido con settle: nunca dos escrituras a la vez
+  cancel-in-progress: false
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ODDS_SNAPSHOTS_DIR: ${{ github.workspace }}/store/odds_snapshots
+      LIVE_DATA_DIR: ${{ github.workspace }}/store/live
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # export busca el commit que selló cada archivo
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Clonar repo privado de datos (snapshots + historia)
+        env:
+          KEY: ${{ secrets.DATA_REPO_KEY }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+        run: |
+          test -n "$KEY" || { echo "::error::Falta el secret DATA_REPO_KEY"; exit 1; }
+          test -n "$DATA_REPO" || { echo "::error::Falta la variable DATA_REPO"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone --depth 1 git@github.com:${DATA_REPO}.git store
+          test -f store/live/live_history.parquet || { echo "::error::Falta live/live_history.parquet en el repo privado (python -m futbol.live.history export, en local)"; exit 1; }
+          test -d store/odds_snapshots || { echo "::error::Faltan snapshots en el repo privado"; exit 1; }
+
+      - name: Predecir y sellar
+        env:
+          DECISION: ${{ inputs.decision }}
+        run: |
+          if [ -n "$DECISION" ]; then
+            uv run python -m futbol.live.predict --decision "$DECISION"
+          else
+            uv run python -m futbol.live.predict
+          fi
+
+      - name: Commit del sello
+        run: |
+          git config user.name "futbol-bot"
+          git config user.email "futbol-bot@users.noreply.github.com"
+          git add predictions/*.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nada que sellar (ventana sin partidos)"
+          else
+            git commit -m "sello: predicciones $(ls -t predictions/*.json | head -1 | xargs basename .json)"
+            for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
+            git diff --quiet origin/${GITHUB_REF_NAME} HEAD -- predictions/ || { echo "::error::No se pudo subir el sello"; exit 1; }
+          fi
+
+      - name: Exportar datos de la web
+        run: uv run python -m futbol.export.web_data
+
+      - name: Commit de la web
+        run: |
+          git add web/public/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "web: datos $(date -u +%FT%TZ)"
+            for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
+            git diff --quiet origin/${GITHUB_REF_NAME} HEAD || { echo "::error::No se pudo subir la web"; exit 1; }
+          fi
+
+      - name: Publicar sitio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f .github/workflows/pages.yml ]; then gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"; fi

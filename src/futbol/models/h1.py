@@ -28,7 +28,7 @@ from scipy.optimize import minimize
 from scipy.stats import poisson
 
 from futbol.config import FEATURES, INTERIM
-from futbol.models.walkforward import MAX_DEV_SEASON, TRAIN_FIRST
+from futbol.models.walkforward import MAX_DEV_SEASON, TRAIN_FIRST, dev_limit
 
 RHO = -0.10
 MAXG = 11
@@ -92,7 +92,7 @@ def shot_coefficients(m: pd.DataFrame) -> tuple[float, float]:
 
 def prepare(variant: str, max_season: int) -> pd.DataFrame:
     """Tabla para el filtro: base + señal x. Nunca incluye temporadas > max_season."""
-    if max_season > MAX_DEV_SEASON:
+    if max_season > dev_limit():
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     if variant not in VARIANTS:
         raise ValueError(variant)
@@ -202,7 +202,7 @@ def run_filter(df: pd.DataFrame, p: Params, pred_seasons: tuple[int, int],
     debe pasarse explícita (el archivo de la temporada en curso está incompleto); si falta, se
     deriva de los partidos de `df` (válido en backtest, donde el fixture completo se conoce).
     """
-    if pred_seasons[1] > MAX_DEV_SEASON or df["season"].max() > MAX_DEV_SEASON:
+    if pred_seasons[1] > dev_limit() or df["season"].max() > dev_limit():
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     out = []
     for _, L in df.groupby("league", sort=True):

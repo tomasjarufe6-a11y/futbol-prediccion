@@ -1,0 +1,91 @@
+name: settle
+
+# Liquidación diaria (A.8): resultados, cierre propio, log-loss y RPS; actualiza la web.
+# Resultados: historia propia del repo privado + endpoint `scores` de The Odds API, solo para las
+# ligas que lo necesitan (2 créditos por liga y consulta; ≈ 80 créditos/mes, ver live/settle.py).
+# Nada de football-data.co.uk (sus términos excluyen bots). Los resultados nuevos y la respuesta
+# cruda de `scores` se guardan en el repo PRIVADO; al público solo van predicciones y métricas.
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      scores:
+        description: "consultar scores de The Odds API (gasta créditos)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write  # commitear predictions/settled/ y web/public/data/
+  actions: write   # disparar pages.yml
+
+concurrency:
+  group: live-pipeline
+  cancel-in-progress: false
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ODDS_SNAPSHOTS_DIR: ${{ github.workspace }}/store/odds_snapshots
+      LIVE_DATA_DIR: ${{ github.workspace }}/store/live
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Clonar repo privado de datos
+        env:
+          KEY: ${{ secrets.DATA_REPO_KEY }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+        run: |
+          test -n "$KEY" || { echo "::error::Falta el secret DATA_REPO_KEY"; exit 1; }
+          test -n "$DATA_REPO" || { echo "::error::Falta la variable DATA_REPO"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone --depth 1 git@github.com:${DATA_REPO}.git store
+          test -f store/live/live_history.parquet || { echo "::error::Falta live/live_history.parquet en el repo privado"; exit 1; }
+
+      - name: Liquidar
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          USE_SCORES: ${{ github.event_name == 'schedule' || inputs.scores }}
+        run: |
+          if [ "$USE_SCORES" = "true" ]; then
+            uv run python -m futbol.live.settle --scores
+          else
+            uv run python -m futbol.live.settle
+          fi
+
+      - name: Guardar resultados nuevos en el repo privado
+        run: |
+          cd store
+          git config user.name "futbol-bot" && git config user.email "futbol-bot@users.noreply.github.com"
+          git add -A live/
+          if ! git diff --cached --quiet; then
+            git commit -m "settle: resultados $(date -u +%FT%TZ)"
+            for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
+            git diff --quiet origin/HEAD HEAD || { echo "::error::No se pudo subir la historia"; exit 1; }
+          fi
+
+      - name: Exportar datos de la web
+        run: uv run python -m futbol.export.web_data
+
+      - name: Commit al repo público
+        run: |
+          git config user.name "futbol-bot"
+          git config user.email "futbol-bot@users.noreply.github.com"
+          git add predictions/settled/ web/public/data/ 2>/dev/null || git add web/public/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "settle: liquidación y web $(date -u +%FT%TZ)"
+            for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
+            git diff --quiet origin/${GITHUB_REF_NAME} HEAD || { echo "::error::No se pudo subir la liquidación"; exit 1; }
+          fi
+
+      - name: Publicar sitio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f .github/workflows/pages.yml ]; then gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"; fi

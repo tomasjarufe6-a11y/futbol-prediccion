@@ -61,6 +61,45 @@ dc006-predict: ## Ficha 006: predicciones con los parametros congelados (lee sol
 dc006-eval: ## Ficha 006: criterio y frase -> reports/dc006_validacion.md
 	$(PY) -m futbol.evaluation.dc006_compare
 
+h2-features: ## Ficha 007: variables del once probable (sin resultados) -> h2_features.parquet
+	$(PY) -m futbol.features.h2
+
+h2-power: ## Ficha 007: potencia solo con <= 2018/19 -> reports/h2_potencia.json
+	$(PY) -m futbol.evaluation.h2_compare power
+
+h2-eval: ## Ficha 007: P-log vs C-log en validación -> reports/h2_validacion.md
+	$(PY) -m futbol.evaluation.h2_compare eval
+
+stack: ## Ficha 008: apilador walk-forward, selección del modelo puro (sin --h2 salvo 007 cumple)
+	$(PY) -m futbol.models.stack validate $(if $(H2),--h2,)
+
+stack-freeze: ## Ficha 008: congela reports/modelo_puro.json
+	$(PY) -m futbol.models.stack freeze
+
+mercado: ## Ficha 009: mezcla M0/M1 y regla H5 en validación (descriptivo)
+	$(PY) -m futbol.models.market_layer validate
+
+prueba-final-ensayo: ## Fichas 008/009: ensayo general con 2022/23-2023/24 (vía cerrada)
+	$(PY) -m futbol.evaluation.prueba_final ensayo
+
+prueba-final-predecir: ## Fase A: predicciones 2024/25-2025/26 sin métricas
+	$(PY) -m futbol.evaluation.prueba_final predecir
+
+prueba-final-evaluar: ## Fase B (UNA vez): registra la mirada, la sube y evalúa
+	$(PY) -m futbol.evaluation.prueba_final evaluar --confirmo "abro la prueba final una sola vez"
+
+live-history: ## Vivo: exporta la historia propia para el repo privado (manual)
+	$(PY) -m futbol.live.history export
+
+live-predict: ## Vivo: predice y sella la próxima ventana
+	$(PY) -m futbol.live.predict
+
+live-settle: ## Vivo: liquida predicciones selladas
+	$(PY) -m futbol.live.settle
+
+web-data: ## Exporta los JSON de la web -> web/public/data/
+	$(PY) -m futbol.export.web_data
+
 eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
 	$(PY) -m futbol.evaluation.run
 
@@ -76,4 +115,4 @@ test: ## Tests (incluye test_no_leakage)
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data tm clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval dc005-grid dc005-predict dc005-eval dc006-grid dc006-predict dc006-eval eval market-study odds-snapshot test lint
+.PHONY: help setup data tm clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval dc005-grid dc005-predict dc005-eval dc006-grid dc006-predict dc006-eval h2-features h2-power h2-eval stack stack-freeze mercado prueba-final-ensayo prueba-final-predecir prueba-final-evaluar live-history live-predict live-settle web-data eval market-study odds-snapshot test lint

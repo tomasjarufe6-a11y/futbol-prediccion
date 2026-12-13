@@ -22,7 +22,7 @@ from scipy.optimize import minimize
 from scipy.stats import poisson
 
 from futbol.config import FEATURES
-from futbol.models.walkforward import MAX_DEV_SEASON, TRAIN_FIRST
+from futbol.models.walkforward import MAX_DEV_SEASON, TRAIN_FIRST, dev_limit
 
 WINDOW_DAYS = 3 * 365
 FIT_SEASONS = (2014, 2018)
@@ -181,7 +181,7 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
     """
     if wx > 0 and not {"x_h", "x_a"} <= set(base.columns):
         raise ValueError("wx > 0 requiere las columnas x_h, x_a")
-    if seasons[1] > MAX_DEV_SEASON or base["season"].max() > MAX_DEV_SEASON:
+    if seasons[1] > dev_limit() or base["season"].max() > dev_limit():
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     out = []
     for lg, L in base.groupby("league", sort=True):
@@ -247,7 +247,7 @@ def predict(base: pd.DataFrame, seasons: tuple[int, int], xi: float, lam: float,
 
 
 def load_base(max_season: int) -> pd.DataFrame:
-    if max_season > MAX_DEV_SEASON:
+    if max_season > dev_limit():
         raise ValueError("La prueba final solo se evalúa con /prueba-final")
     b = pd.read_parquet(FEATURES / "base.parquet",
                         columns=["match_id", "league", "season", "date", "decision_utc", "home",
@@ -301,3 +301,66 @@ def _predict_league(args) -> pd.DataFrame:
 
 if __name__ == "__main__":
     main()
+
+
+# --- Vivo (fase A7) ---------------------------------------------------------------------------
+# Ruta separada del backtest: `predict` y `load_base` siguen negándose a tocar temporadas
+# > MAX_DEV_SEASON. `predict_live` solo predice partidos FUTUROS de temporadas posteriores a la
+# prueba final y nunca devuelve ni evalúa nada de 2024/25–2025/26 (esas temporadas solo entran
+# como historia de ajuste, igual que cualquier partido jugado antes del día de la decisión).
+LIVE_FIRST_SEASON = 2026  # 2026/27: primera temporada del registro en vivo
+LIVE_MAX_LAG = pd.Timedelta(days=1)
+
+
+def predict_live(history: pd.DataFrame, fixtures: pd.DataFrame, decision: pd.Timestamp,
+                 xi: float, lam: float, o: float, window_days: int | None = None,
+                 m: float = 1.0) -> pd.DataFrame:
+    """Predice `fixtures` (match_id, league, season, home, away) en el instante `decision`.
+
+    Misma regla que el backtest: ajuste por liga con partidos jugados de día < día de la decisión
+    (`fit_dc`, mismo prior de ascendidos y misma lista de equipos). Guardas:
+      - `decision` ≥ ahora − 1 día (no sirve para reconstruir el pasado);
+      - todos los partidos a predecir son de temporada ≥ LIVE_FIRST_SEASON.
+    Si un ajuste no converge, lanza `FitFailed` (el workflow queda en rojo).
+    """
+    decision = pd.Timestamp(decision)
+    if decision.tzinfo is None:
+        raise ValueError("decision debe venir en UTC con zona horaria")
+    now = pd.Timestamp.now(tz="UTC")
+    if decision < now - LIVE_MAX_LAG:
+        raise ValueError(f"predict_live solo acepta decisiones desde {now - LIVE_MAX_LAG:%F %R} "
+                         f"UTC (recibí {decision}); el pasado se evalúa con el backtest")
+    if len(fixtures) and int(fixtures["season"].min()) < LIVE_FIRST_SEASON:
+        raise ValueError("predict_live no predice temporadas anteriores a 2026/27 "
+                         "(la prueba final solo se evalúa con /prueba-final)")
+    cut = decision.tz_convert("UTC").tz_localize(None).normalize()
+    h = history.copy()
+    h["day"] = pd.to_datetime(h["date"]).dt.normalize()
+    played = h[h["fthg"].notna() & h["ftag"].notna() & (h["day"] < cut)]
+    out = []
+    for lg, F in fixtures.groupby("league", sort=True):
+        L = played[played["league"] == lg]
+        if window_days is not None:
+            L = L[L["day"] >= cut - pd.Timedelta(days=window_days)]
+        tr = L[["home", "away", "fthg", "ftag", "day"]].copy()
+        tr["fthg"] = tr["fthg"].astype(float)
+        tr["ftag"] = tr["ftag"].astype(float)
+        s = int(F["season"].iloc[0])
+        hl = h[h["league"] == lg]
+        cur = set(F["home"]) | set(F["away"])
+        cur |= set(hl.loc[hl["season"] == s, "home"]) | set(hl.loc[hl["season"] == s, "away"])
+        prev = set(hl.loc[hl["season"] == s - 1, "home"]) | set(hl.loc[hl["season"] == s - 1,
+                                                                       "away"])
+        promoted = cur - (prev or cur)
+        teams = sorted(cur | set(tr["home"]) | set(tr["away"]))
+        n = len(teams)
+        th = fit_dc(tr, teams, promoted, cut, xi, lam, o, m=m)
+        idx = {t: i for i, t in enumerate(teams)}
+        a, d = th[:n], th[n:2 * n]
+        mu, hfa, rho = th[2 * n:2 * n + 3]
+        for mid, hm, aw in zip(F["match_id"], F["home"], F["away"], strict=True):
+            lh = float(np.exp(mu + hfa + a[idx[hm]] - d[idx[aw]]))
+            la = float(np.exp(mu + a[idx[aw]] - d[idx[hm]]))
+            out.append((mid, *onextwo(lh, la, rho), lh, la, len(tr)))
+    return pd.DataFrame(out, columns=["match_id", "p_h", "p_d", "p_a", "lambda_h", "lambda_a",
+                                      "n_train"])
