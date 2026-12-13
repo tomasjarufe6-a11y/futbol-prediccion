@@ -1,0 +1,307 @@
+{
+  "ficha": "007",
+  "potencia": {
+    "temporadas_fuera_de_muestra": "2016/17–2018/19",
+    "n": 5478,
+    "B": 10000,
+    "semilla": 0,
+    "sd_bootstrap": {
+      "fecha": 0.0010920460857664195,
+      "liga_temporada": 0.0009215619488366796
+    },
+    "se_escalado_a_n_8954": {
+      "fecha": 0.0008541682718434835,
+      "liga_temporada": 0.0007208202909148184
+    },
+    "se_usado": 0.0008541682718434835,
+    "mde": 0.0023916711611617534,
+    "nota": "SE = SD bootstrap de la media de Δ (P-log − C-log) × √(n/8954); no se informa la media de Δ (la ficha solo pide su SE)."
+  },
+  "coeficientes_plog_ajuste_2018": {
+    "entrenamiento": "2014/15–2017/18 (el ajuste que predice 2018/19)",
+    "n": 7304,
+    "tabla": [
+      {
+        "contraste": "H-D",
+        "variable": "intercepto",
+        "coef": 0.5270014798172943,
+        "se": 0.030388023638459157
+      },
+      {
+        "contraste": "H-D",
+        "variable": "lr_h",
+        "coef": 0.35937435514988936,
+        "se": 0.06998229319695841
+      },
+      {
+        "contraste": "H-D",
+        "variable": "lr_d",
+        "coef": -0.18038865060814055,
+        "se": 0.07243136111410499
+      },
+      {
+        "contraste": "H-D",
+        "variable": "dv",
+        "coef": 0.05666329477190804,
+        "se": 0.07065895980719855
+      },
+      {
+        "contraste": "H-D",
+        "variable": "dv_nan",
+        "coef": 0.032320232714484115,
+        "se": 0.030054818420400198
+      },
+      {
+        "contraste": "H-D",
+        "variable": "aus_home",
+        "coef": 0.005242591558003863,
+        "se": 0.03031122611300863
+      },
+      {
+        "contraste": "H-D",
+        "variable": "aus_away",
+        "coef": 0.05144002780535357,
+        "se": 0.030179770050386013
+      },
+      {
+        "contraste": "H-D",
+        "variable": "roja_home",
+        "coef": 0.004745564367915031,
+        "se": 0.03017563936763292
+      },
+      {
+        "contraste": "H-D",
+        "variable": "roja_away",
+        "coef": 0.06786371192789517,
+        "se": 0.03116437431505404
+      },
+      {
+        "contraste": "A-D",
+        "variable": "intercepto",
+        "coef": -0.027377271853716995,
+        "se": 0.035344317141139024
+      },
+      {
+        "contraste": "A-D",
+        "variable": "lr_h",
+        "coef": -0.1558763277351296,
+        "se": 0.08374042609276092
+      },
+      {
+        "contraste": "A-D",
+        "variable": "lr_d",
+        "coef": 0.20275917581771824,
+        "se": 0.07415801998732205
+      },
+      {
+        "contraste": "A-D",
+        "variable": "dv",
+        "coef": -0.29013839539613784,
+        "se": 0.0771090921077049
+      },
+      {
+        "contraste": "A-D",
+        "variable": "dv_nan",
+        "coef": 0.037889335384888895,
+        "se": 0.03282048056684126
+      },
+      {
+        "contraste": "A-D",
+        "variable": "aus_home",
+        "coef": 0.0455688771265568,
+        "se": 0.03291852151858052
+      },
+      {
+        "contraste": "A-D",
+        "variable": "aus_away",
+        "coef": -0.03327257638087916,
+        "se": 0.033150529218106795
+      },
+      {
+        "contraste": "A-D",
+        "variable": "roja_home",
+        "coef": 0.01412534926379852,
+        "se": 0.03228442009864977
+      },
+      {
+        "contraste": "A-D",
+        "variable": "roja_away",
+        "coef": 0.07828524222808197,
+        "se": 0.03402436417730821
+      }
+    ]
+  },
+  "coeficientes_plog_ajuste_hasta_2018": {
+    "entrenamiento": "2014/15–2018/19 (lectura alternativa; solo datos <= 2018/19)",
+    "n": 9130,
+    "tabla": [
+      {
+        "contraste": "H-D",
+        "variable": "intercepto",
+        "coef": 0.5149416984143098,
+        "se": 0.027128768119388996
+      },
+      {
+        "contraste": "H-D",
+        "variable": "lr_h",
+        "coef": 0.38933591384365046,
+        "se": 0.06265907897451327
+      },
+      {
+        "contraste": "H-D",
+        "variable": "lr_d",
+        "coef": -0.1618103491218002,
+        "se": 0.0649640578667992
+      },
+      {
+        "contraste": "H-D",
+        "variable": "dv",
+        "coef": 0.03958106974157337,
+        "se": 0.06304256947188393
+      },
+      {
+        "contraste": "H-D",
+        "variable": "dv_nan",
+        "coef": 0.024983228297929178,
+        "se": 0.026806120841268183
+      },
+      {
+        "contraste": "H-D",
+        "variable": "aus_home",
+        "coef": 0.010035402380136255,
+        "se": 0.027059120651739314
+      },
+      {
+        "contraste": "H-D",
+        "variable": "aus_away",
+        "coef": 0.04385478377274271,
+        "se": 0.026952622379926246
+      },
+      {
+        "contraste": "H-D",
+        "variable": "roja_home",
+        "coef": 0.008298033790369827,
+        "se": 0.02689287095173857
+      },
+      {
+        "contraste": "H-D",
+        "variable": "roja_away",
+        "coef": 0.0584123623818715,
+        "se": 0.02745464954698868
+      },
+      {
+        "contraste": "A-D",
+        "variable": "intercepto",
+        "coef": -0.03045964165773199,
+        "se": 0.03148083003814634
+      },
+      {
+        "contraste": "A-D",
+        "variable": "lr_h",
+        "coef": -0.1388372480827809,
+        "se": 0.07483703342034984
+      },
+      {
+        "contraste": "A-D",
+        "variable": "lr_d",
+        "coef": 0.24562904003133448,
+        "se": 0.06655533375727629
+      },
+      {
+        "contraste": "A-D",
+        "variable": "dv",
+        "coef": -0.2565517004854725,
+        "se": 0.06881552191447751
+      },
+      {
+        "contraste": "A-D",
+        "variable": "dv_nan",
+        "coef": 0.02676811233567812,
+        "se": 0.029296768920984362
+      },
+      {
+        "contraste": "A-D",
+        "variable": "aus_home",
+        "coef": 0.04068628867250493,
+        "se": 0.02947729574828712
+      },
+      {
+        "contraste": "A-D",
+        "variable": "aus_away",
+        "coef": -0.03299040498654306,
+        "se": 0.029560852778155264
+      },
+      {
+        "contraste": "A-D",
+        "variable": "roja_home",
+        "coef": 0.011031332604393103,
+        "se": 0.028993882118705763
+      },
+      {
+        "contraste": "A-D",
+        "variable": "roja_away",
+        "coef": 0.05667062675457121,
+        "se": 0.030115883204646688
+      }
+    ]
+  },
+  "se_coeficientes": "escala estandarizada; contrastes H − D y A − D; SE por la pseudoinversa de la Hessiana del objetivo penalizado (L2, C = 1)",
+  "cobertura": {
+    "2014": {
+      "n": 1826.0,
+      "v_home_disponible": 0.9671,
+      "v_away_disponible": 0.9688,
+      "dv_nan_distinto_de_0": 0.0619,
+      "aus_home_pos": 0.874,
+      "aus_away_pos": 0.8658,
+      "roja_home_pos": 0.1073,
+      "roja_away_pos": 0.0926,
+      "dc005_disponible": 1.0
+    },
+    "2015": {
+      "n": 1826.0,
+      "v_home_disponible": 0.9956,
+      "v_away_disponible": 0.9956,
+      "dv_nan_distinto_de_0": 0.0055,
+      "aus_home_pos": 0.8779,
+      "aus_away_pos": 0.8806,
+      "roja_home_pos": 0.1221,
+      "roja_away_pos": 0.1035,
+      "dc005_disponible": 1.0
+    },
+    "2016": {
+      "n": 1826.0,
+      "v_home_disponible": 0.9962,
+      "v_away_disponible": 0.9962,
+      "dv_nan_distinto_de_0": 0.0077,
+      "aus_home_pos": 0.8828,
+      "aus_away_pos": 0.8746,
+      "roja_home_pos": 0.1166,
+      "roja_away_pos": 0.0712,
+      "dc005_disponible": 1.0
+    },
+    "2017": {
+      "n": 1826.0,
+      "v_home_disponible": 0.9967,
+      "v_away_disponible": 0.9956,
+      "dv_nan_distinto_de_0": 0.0077,
+      "aus_home_pos": 0.8855,
+      "aus_away_pos": 0.8697,
+      "roja_home_pos": 0.0827,
+      "roja_away_pos": 0.0893,
+      "dc005_disponible": 1.0
+    },
+    "2018": {
+      "n": 1826.0,
+      "v_home_disponible": 0.9967,
+      "v_away_disponible": 0.9962,
+      "dv_nan_distinto_de_0": 0.0071,
+      "aus_home_pos": 0.8478,
+      "aus_away_pos": 0.8248,
+      "roja_home_pos": 0.1013,
+      "roja_away_pos": 0.0816,
+      "dc005_disponible": 1.0
+    }
+  },
+  "sha256_h2_features": "31d5ed2ce500f6b96a0f86e0433555efdb7a5c5ba316c4fd7f4479af0aa70cde"
+}

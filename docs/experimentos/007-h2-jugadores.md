@@ -153,6 +153,27 @@ Por equipo y fecha de decisión (día C):
 ---
 
 ## Resultado
+**Antes de cruzar** (2026-12-13; `make h2-features` y `make h2-power`, sin ninguna métrica de
+validación):
+- **Variables:** 18.085 partidos (2014/15–2023/24), construidas en 2 s.
+  - Cobertura de `v`: 96,8 % en 2014/15 (faltan valoraciones al inicio en E0 y SP1) y 99,4–99,8 %
+    después.
+  - `aus` medio ≈ 2,1; `roja` > 0 en ≈ 10 % de los partidos.
+  - Anomalía de datos que dejo tal cual, por literalidad: 34 casos con `aus` ≥ 8 vienen de partidos
+    con el dato de titular, pero con 0 titulares marcados.
+- **Potencia:** SE del Δ (P-log − C-log) fuera de muestra en 2016/17–2018/19 (n = 5.478),
+  escalado a n = 8.954: 0,00085 (bloques de fecha) y 0,00072 (liga × temporada).
+  - **MDE 80 % ≈ 0,0024.** El Δ esperado (−0,001 a −0,003) queda en su mayor parte bajo el MDE.
+- **Lecturas literales del código** (ninguna cambia la ficha):
+  - "ventana con < 11 jugadores" = jugadores distintos en los últimos 5 partidos;
+  - `dv` se imputa después de la resta;
+  - la mediana de los valorados se usa antes de la media de disponibles;
+  - `alpha` = 1/C = 1 (el mismo objetivo; `C` está deprecado en scikit-learn 1.10);
+  - SE de los coeficientes con la pseudoinversa de la Hessiana;
+  - "fechas 1–5" = ambos equipos con ≤ 4 partidos de liga previos en la temporada.
+- **SHA-256:**
+  - `h2_features.parquet`: 31d5ed2ce500f6b96a0f86e0433555efdb7a5c5ba316c4fd7f4479af0aa70cde
+  - `h2_potencia.json`: deea28770536063fc6f512f0db48416941ee947ef55b928803d57f42fd200c17
 
 ## Decisión
 
