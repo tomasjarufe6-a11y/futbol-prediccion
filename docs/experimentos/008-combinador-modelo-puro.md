@@ -191,6 +191,50 @@ Detalles comunes a los dos:
 ---
 
 ## Resultado
+**Validación** (2026-12-13, `make stack` → `reports/stack_validacion.md`; descriptivo y no ciego).
+Sin variables H2: la 007 no cumplió. n = 8.954.
+
+| Modelo | Log-loss | RPS | ECE |
+|---|---|---|---|
+| **S-log** | **0,98699** | 0,20040 | 0,0092 |
+| S-cb | 0,98727 | 0,20061 | 0,0088 |
+| DC-tiros | 0,98782 | 0,20102 | 0,0121 |
+| H1-tiros | 0,98815 | 0,20101 | 0,0122 |
+| DC-005 | 0,98835 | 0,20118 | 0,0100 |
+| DC-justo | 0,99061 | 0,20186 | 0,0117 |
+| CatBoost + pi | 0,99064 | 0,20157 | 0,0186 |
+| Dixon-Coles de referencia | 0,99178 | 0,20214 | 0,0124 |
+| Mercado cierre | 0,97064 | 0,19555 | 0,0098 |
+
+- **Modelo puro declarado: S-log**, por la regla de selección: menor log-loss, y todas las
+  diferencias superan 1e-5, así que no hubo desempate. Su ventaja sobre S-cb (0,00028) es ruido: es
+  la regla puntual pre-registrada, no evidencia de superioridad.
+- **S-log contra los baselines** (Δ log-loss con IC de bloques de fecha, B = 2.000):
+  - Dixon-Coles de referencia: −0,00479 [−0,00694; −0,00259];
+  - DC-justo: −0,00361 [−0,00568; −0,00144];
+  - CatBoost + pi: −0,00365 [−0,00603; −0,00124];
+  - **DC-005: −0,00136 [−0,00333; +0,00063], no se distingue.**
+  - Δ RPS < 0 en los cuatro. Por temporada contra DC-005: +0,0006, −0,0034, +0,0001, −0,0002 y
+    −0,0039.
+- **Temperatura de S-cb:** 1,03–1,05, aplicada. La de S-log (1,03–1,06) solo se informa.
+- **Ensayo general** (`make prueba-final-ensayo`, 2022/23–2023/24 como pseudo-prueba, con la vía
+  cerrada):
+  - todo el flujo corre;
+  - los cuatro baselines y los insumos reproducen sus predicciones de desarrollo con diferencia 0
+    (H1: 3e-16);
+  - el ensayo es **optimista**, porque esas temporadas son parte de la muestra donde se eligió S-log;
+  - S-log − DC-005 = −0,00205 [−0,00468; +0,00072]: Bronce fallaría por el IC contra DC-005;
+  - dos corridas del flujo difieren en ≈ 1e-12 (coma flotante de H1 propagada). No cambia ninguna
+    cifra informada.
+- **Declaraciones:**
+  - **Orden de commits:** el congelado de la 008 (`1ef60ef`) se subió antes que el resultado escrito
+    de la 007 (`6673a93`). El orden de **ejecución** sí respetó la regla: `h2_validacion.md` a las
+    10:29:26 y `stack_seleccion.json` a las 10:30:22.
+  - S-log usa `LogisticRegression` con `tol` = 1e-4 por defecto (scikit-learn fijado por `uv.lock`),
+    que no llega al óptimo exacto (efecto ≈ 2e-5). El modelo declarado es ese procedimiento, y no se
+    cambia.
+  - El campo `commit_codigo` de `modelo_puro.json` (`55d52d5`) es el HEAD al momento de congelar. El
+    congelado mismo se subió en `1ef60ef`.
 
 ## Decisión
 
@@ -213,3 +257,10 @@ Menores incorporados:
 - recorte, intercepto, `thread_count` y ascendidos de 2014/15;
 - B = 2.000 de A.9 para el veredicto y 10.000 al lado;
 - redacción con "queda peor" y la condición que falla.
+
+Revisión final antes de la mirada (2026-12-13): **acepta con reservas**, sin bloqueantes
+estadísticos.
+- La selección de S-log siguió la regla.
+- No tocar `tol` es correcto.
+- Reservas atendidas arriba: Resultado escrito, orden de commits 007/008 declarado, `tol` y
+  `commit_codigo` declarados.

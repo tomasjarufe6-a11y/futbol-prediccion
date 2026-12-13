@@ -4,7 +4,8 @@
   rechazada por `revisor-estadistico`: la mezcla no identificaba w. Esta versión incorpora sus
   cambios. El commit y el push son la prueba.
 - Fase: A6 (capa de edge)
-- Estado: abierta
+- Estado: abierta. **Enmendada el 2026-12-13 (condición 2c) después de ver la validación
+  descriptiva y antes de la prueba final; ver `1ef60ef`.**
 
 ## Contexto
 La ficha 001 no encontró en validación ningún nicho con CLV positivo después de Holm. Mi modelo puro
@@ -131,6 +132,27 @@ que el veredicto de Plata y de Oro salga de la misma mirada que Bronce (fase B d
 ---
 
 ## Resultado
+**Validación** (2026-12-13, `make mercado` → `reports/mercado_validacion.json`; descriptivo). Puro
+= S-log; muestra usable n = 8.800.
+- **Log-loss:** mercado pre (promedio, Shin) 0,97310 · M0 0,97298 · M1 0,97271.
+  - M1 − mercado pre: −0,00039 [−0,00097; +0,00017].
+  - M1 − M0: −0,00027 [−0,00064; +0,00009].
+- **w de M1 por temporada: −0,10 a −0,18, con a ≈ 1,12–1,22.** Contra lo esperado
+  (w ≈ +0,05 a +0,20): **la expectativa falló**. No reescribo "Qué espero". Donde mi modelo se aparta
+  del mercado, el mercado se mueve todavía más en la dirección opuesta.
+- **H5:** N = 24 apuestas en 8.800 partidos, con CLV −13,6 % [−16,3; −10,2] y percentil 0 contra el
+  azar. Casi todas son partidos de fin de temporada donde el mercado pre se aleja mucho del puro; el
+  cierre retrocede en 22 de 24. El revisor reconstruyó las 24 y descartó errores de datos o de
+  alineación.
+- **Nota interpretativa antes de mirar** (no cambia la regla):
+  - con w < 0, la regla H5 apuesta **en contra** de mi modelo puro, así que un CLV positivo en la
+    prueba no sería evidencia de edge del puro;
+  - al ritmo de validación (24 en 8.800) se esperan ≈ 10 apuestas en la prueba: **N ≥ 500 es
+    inalcanzable y Oro queda decidido por diseño**. Lo declaro ahora.
+- **Ensayo general (2022/23–2023/24):**
+  - Plata falla las condiciones 1 (brecha de 1,86 % [1,30; 2,43] con el cierre) y 2c (w < 0), aunque
+    M1 − M0 excluye el cero. Sin la 2c, la 2b se habría cumplido con la señal inversa;
+  - Oro: 9 apuestas.
 
 ## Decisión
 
@@ -147,3 +169,12 @@ w. Incorporé:
 - el azar, Kelly, desempate y bootstrap del CLV fijados.
 
 Relectura: **acepta con reservas**. Precisé el optimizador y el arranque de M0 y M1.
+
+Enmienda posterior a la validación: la condición 2c (w > 0), agregada en `1ef60ef`.
+
+Revisión final antes de la mirada (2026-12-13): **acepta con reservas**.
+- La 2c es legítima: solo puede convertir "Plata" en "no Plata", está fechada y motivada, y coincide
+  con la intención original.
+- H5 sin error de código ni de datos.
+- Reservas atendidas arriba: Resultado de validación escrito, expectativa fallida declarada y Oro
+  inalcanzable por diseño.

@@ -204,7 +204,9 @@ esta validación."
   hipótesis "pesa en ascendidos" no se ve.
 - P-log solo con `dv` y `dv_nan`: −0,00093 [−0,00173; −0,00010] con bloques de fecha.
   - **No es un hallazgo:** es un secundario que ya miré, y la ficha fijó "entran las seis o
-    ninguna", sin segunda versión.
+    ninguna", sin segunda versión. Además, su IC existe solo con bloques de fecha (no se calculó con
+    liga × temporada, así que ni siquiera cumpliría el criterio doble) y es 1 de ≥ 6 secundarios sin
+    corrección por multiplicidad.
   - Que `aus` y `roja` sumen ruido (P-log de seis − P-log de dos = +0,00040 [−0,00034; +0,00116]) es
     una pista para una ficha futura, **no ciega** en esta validación.
 - Coeficientes: `dv` en el contraste A − D es estable y negativo (−0,18 a −0,26, con SE ≈ 0,05–0,07);
