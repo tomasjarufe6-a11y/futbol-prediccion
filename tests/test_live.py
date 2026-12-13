@@ -646,7 +646,7 @@ def test_snapshot_budget_matches_workflow():
     (snapshots + ≈ 80 de scores) cabe en 500; la reserva nunca pasa de 60."""
     y = (W.ROOT / ".github" / "workflows" / "odds-snapshot.yml").read_text("utf-8")
     crons = re.findall(r'cron: "([^"]+)"', y)
-    assert crons == ["0 16 * * 2,5", "0 13,15,17,19 * * 0,6", "0 18 * * 1-4"]
+    assert crons == ["3 16 * * 2,5", "3 13,15,17,19 * * 0,6", "3 18 * * 1-4"]
     cron_dow = {"2,5": (1, 4), "0,6": (5, 6), "1-4": (0, 1, 2, 3)}
     for c, (days, hours, _) in zip(crons, S.SNAPSHOT_SCHEDULE, strict=True):
         _, h, _, _, dow = c.split()

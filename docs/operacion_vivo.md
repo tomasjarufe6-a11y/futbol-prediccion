@@ -5,7 +5,7 @@
 | Paso | Quién | Comando | Toca la red |
 |---|---|---|---|
 | Snapshots de cuotas | workflow `odds-snapshot` | `python -m futbol.live.odds_snapshot` | The Odds API (odds) |
-| Liquidación e historia (diaria, 07:00 UTC) | workflow `settle` | `python -m futbol.live.settle --scores` | The Odds API (scores) |
+| Liquidación e historia (diaria, 05:17 UTC) | workflow `settle` | `python -m futbol.live.settle --scores` | The Odds API (scores) |
 | Predicción sellada (martes y viernes 12:00 UTC) | workflow `predict` | `python -m futbol.live.predict --no-challenger` | no |
 | Sello del challenger S-log (después del champion) | workflow `predict` | `python -m futbol.live.predict --challenger-only` | no |
 | Datos de la web | `predict` y `settle` | `python -m futbol.export.web_data` | no |

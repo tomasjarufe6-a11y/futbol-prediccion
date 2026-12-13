@@ -98,7 +98,7 @@ Tomás autorizó: modo persistente con subagentes, correr la prueba final sin co
   de las casas = +0,0081 [−0,0014; +0,0172], **"no se puede decir"**. En simple: no les ganamos a
   las casas (su cierre tuvo un error ≈ 0,8 % menor), aunque no es concluyente. Contra DC-005:
   −0,0060 [−0,0135; +0,0004]. Auditada: correcta.
-- **Coautor:** quité la línea de coautor de los 53 commits (reescritura de la historia, sin cambiar
+- **Coautor:** quité la línea de coautor de 53 mensajes (cambiaron los hashes de los 62 commits; reescritura de la historia, sin cambiar
   contenidos ni fechas). Las equivalencias de hashes están en `docs/equivalencias_commits.md`.
 
 - **Web ampliada** (datos auditados, regla 7):
