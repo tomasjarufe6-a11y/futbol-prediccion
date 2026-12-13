@@ -688,8 +688,8 @@ def test_experiments_status_and_current_phrase():
     cards = {c["number"]: c for c in W.experiments()}
     for c in cards.values():
         text = (W.ROOT / c["file"]).read_text("utf-8")
-        estado = next(ln.split(":", 1)[1].strip() for ln in text.splitlines()
-                      if ln.startswith("- Estado:"))
+        estado = next(ln.split(":", 1)[1].split("**", 1)[0].strip().rstrip(".").strip()
+                      for ln in text.splitlines() if ln.startswith("- Estado:"))
         assert c["status"] == estado
         if estado.lower().startswith("abierta"):
             assert c["result"] == "en curso"

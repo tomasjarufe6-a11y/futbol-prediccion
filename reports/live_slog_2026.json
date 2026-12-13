@@ -147,7 +147,7 @@
   "dc005_params.json": "b667cdc51f68c8c49659037504c29d1df808f8665ec2f42341278081d71e8414",
   "dc006_params.json": "882bc10f9bdd6e711be8c40d4a9d9152a95da1ac3b1152f27b9f93216b601dd6",
   "h1_params_tiros.json": "b58214d22e686af4b09a632eea9cbe702688f31ba20a7dc41c1cd4b4aef5be91",
-  "modelo_puro.json": "aab38dead0e09566f0a1733c9f6e47f85bf64da2e7a4de790bda9f0d2caf9b3d"
+  "modelo_puro.json": "c3a2c9dbbf447a8c8937dbfc5541bbbd17999041ba4c8a403ba453c9b18b4e70"
  },
  "live_inputs": {
   "dc005": "dc_fair.predict_live (reports/dc005_params.json)",

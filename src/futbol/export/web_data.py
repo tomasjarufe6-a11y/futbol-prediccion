@@ -8,7 +8,9 @@ Escribe en `web/public/data/` (contrato en `web/public/data/SCHEMA.md`):
                       del challenger sellado en `predictions/challenger/`, A.8) y
                       `validation` (copiada SOLO de los
                       informes ya auditados en reports/; aquí no se calcula ninguna métrica nueva
-                      de validación y nada de 2024/25–2025/26 entra);
+                      de validación y nada de 2024/25–2025/26 entra), y `final_test`
+                      (copiado SOLO de reports/prueba_final/resultado.json y correctiva_r3.json,
+                      más la frase pública definitiva de la ficha 008);
   - experiments.json  fichas de docs/experimentos/.
 Nunca exporta CSV ni filas crudas de Football-Data ni cuotas crudas de The Odds API: solo
 predicciones, métricas y agregados propios.
@@ -339,6 +341,63 @@ def validation() -> dict:
     }
 
 
+# ---------------------------------------------------------------- final_test (solo informes)
+FINAL_DIR = REPORTS / "prueba_final"
+FINAL_CARD = EXPERIMENTS / "008-combinador-modelo-puro.md"
+FINAL_RESERVATION = ("Un insumo (H1-tiros) usaba tiros sin el rezago de publicación; la versión "
+                     "corregida da lo mismo.")
+_PUBLIC_PHRASE = "**Frase pública definitiva:**"
+
+
+def public_phrase(text: str) -> str | None:
+    """Primera cita del párrafo que empieza con `**Frase pública definitiva:**`."""
+    lines = text.splitlines()
+    start = next((i for i, ln in enumerate(lines) if ln.startswith(_PUBLIC_PHRASE)), None)
+    if start is None:
+        return None
+    buf = []
+    for ln in lines[start:]:
+        if buf and not ln.strip():
+            break
+        buf.append(ln)
+    m = re.search(r"[\"“]([^\"”]*)[\"”]", " ".join(buf)[len(_PUBLIC_PHRASE):])
+    return re.sub(r"\s+", " ", m.group(1)).strip() if m else None
+
+
+def _season_label(seasons: list[int]) -> str:
+    return "–".join(f"{s}/{(s + 1) % 100:02d}" for s in (min(seasons), max(seasons)))
+
+
+def final_test(src: Path = FINAL_DIR, card: Path = FINAL_CARD) -> dict | None:
+    """Prueba final (una sola mirada, ya auditada): copia de los JSON de reports/prueba_final/.
+    No calcula nada; None si el resultado todavía no existe."""
+    res_path, r3_path = src / "resultado.json", src / "correctiva_r3.json"
+    if not res_path.exists():
+        return None
+    res = json.loads(res_path.read_text("utf-8"))
+    r3 = json.loads(r3_path.read_text("utf-8")) if r3_path.exists() else None
+    corrective = None if r3 is None else {
+        "model": "s_log_r3", "n": r3["n"], "invalid": r3["invalidas"], "confirms": r3["confirma"],
+        "logloss": r3["logloss"], "comparisons": r3["comparaciones"],
+        "minus_declared": r3["s_log_r3_menos_s_log"], "phrase": r3["frase"]}
+    return {
+        "period": _season_label(res["seasons"]), "seasons": res["seasons"],
+        "note": "Una sola mirada a la prueba final, auditada. Copiado de reports/prueba_final/; "
+                "aquí no se calcula nada.",
+        "sources": ["reports/prueba_final/resultado.json",
+                    "reports/prueba_final/correctiva_r3.json",
+                    f"docs/experimentos/{card.name}"],
+        "declared_model": res["declarado"], "n": res["n_bronce"],
+        "invalid": res["predicciones_invalidas_declarado"], "logloss": res["logloss"],
+        "verdict": {"bronce": res["bronce"]["cumple"], "plata": res["plata"]["cumple"],
+                    "oro": res["oro"]["cumple"]},
+        "bronce": res["bronce"], "plata": res["plata"], "oro": res["oro"],
+        "phrases": res["frases"], "corrective": corrective,
+        "public_phrase": public_phrase(card.read_text("utf-8")) if card.exists() else None,
+        "reservation": FINAL_RESERVATION,
+    }
+
+
 # ---------------------------------------------------------------- experiments
 def _plain(s: str) -> str:
     s = re.sub(r"\*\*|`|\*", "", s)
@@ -352,8 +411,9 @@ _FRASE = re.compile(r"\*\*Frase[^*]*\*\*")
 
 
 def _status(lines: list[str]) -> str | None:
-    return next((ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("- Estado:")),
-                None)
+    """Texto de "- Estado:" sin notas en negrita posteriores (p. ej. "**Enmendada …")."""
+    s = next((ln.split(":", 1)[1] for ln in lines if ln.startswith("- Estado:")), None)
+    return None if s is None else s.split("**", 1)[0].strip().rstrip(".").strip()
 
 
 def last_phrase(text: str) -> str | None:
@@ -444,7 +504,8 @@ def export(pred_dir: Path = PREDICTIONS, out: Path = WEB_DATA) -> list[Path]:
     files = [_write(out / "upcoming.json", up), _write(out / "record.json", rec)]
     live = {**live_metrics(rec), "challenger": challenger_metrics(pred_dir)}
     files.append(_write(out / "metrics.json", {"generated_utc": _now(), "live": live,
-                                               "validation": validation()}))
+                                               "validation": validation(),
+                                               "final_test": final_test()}))
     files.append(_write(out / "experiments.json", experiments()))
     return files
 
