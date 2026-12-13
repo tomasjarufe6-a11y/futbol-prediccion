@@ -2,7 +2,7 @@
   "declarado": "s_log",
   "use_h2": false,
   "variante_vivo": "s_log",
-  "commit_codigo": "55d52d5fe7f74c37f8dec5c4e26b870ac64f8bce",
+  "commit_codigo": "486b6373157c5cc9b384487bf85ee0428275b676",
   "logloss_validacion": {
     "s_log": 0.9869930348958559,
     "s_cb": 0.987273260401683,

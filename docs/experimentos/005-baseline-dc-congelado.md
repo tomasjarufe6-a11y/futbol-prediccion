@@ -222,7 +222,7 @@ el informe. Hallazgos menores, ya corregidos o declarados:
 5. La tolerancia de desempate (1e-6) es más fina que el ruido del optimizador (2e-6). No influye:
    la ganadora gana por 8,3e-6. En fichas futuras el desempate será ≥ 1e-5.
 
-**DC-justo** queda identificado por el código desde `c2540d6`, que incluye el reintento. Sus
+**DC-justo** queda identificado por el código desde `1db2e74`, que incluye el reintento. Sus
 predicciones de 2014–2023 no cambian.
 
 **SHA-256** de los artefactos congelados:
@@ -234,8 +234,8 @@ predicciones de 2014–2023 no cambian.
 - **DC-005 es el baseline estadístico de referencia** en A5 y A6, tal como estaba pre-registrado, y
   no se toca más.
 - **Baselines congelados para Bronce.** "Congelado" quiere decir código e hiperparámetros fijos; los
-  parámetros del modelo se reestiman walk-forward. Código en el commit `abd85d9` (el de DC-005 es
-  idéntico al de `4b085c6` salvo un comentario). Para cada uno, el SHA-256 de sus predicciones de
+  parámetros del modelo se reestiman walk-forward. Código en el commit `e9edb9e` (el de DC-005 es
+  idéntico al de `1ef0435` salvo un comentario). Para cada uno, el SHA-256 de sus predicciones de
   2014/15–2023/24:
 
   | Baseline | Función | Hiperparámetros | SHA-256 de las predicciones |

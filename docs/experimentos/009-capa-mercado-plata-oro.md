@@ -5,7 +5,7 @@
   cambios. El commit y el push son la prueba.
 - Fase: A6 (capa de edge)
 - Estado: cerrada (prueba final mirada una vez: sin Plata ni Oro). **Enmendada el 2026-12-13 (condición 2c) después de ver la validación
-  descriptiva y antes de la prueba final; ver `1ef60ef`.**
+  descriptiva y antes de la prueba final; ver `744d97b`.**
 
 ## Contexto
 La ficha 001 no encontró en validación ningún nicho con CLV positivo después de Holm. Mi modelo puro
@@ -194,7 +194,7 @@ w. Incorporé:
 
 Relectura: **acepta con reservas**. Precisé el optimizador y el arranque de M0 y M1.
 
-Enmienda posterior a la validación: la condición 2c (w > 0), agregada en `1ef60ef`.
+Enmienda posterior a la validación: la condición 2c (w > 0), agregada en `744d97b`.
 
 Revisión final antes de la mirada (2026-12-13): **acepta con reservas**.
 - La 2c es legítima: solo puede convertir "Plata" en "no Plata", está fechada y motivada, y coincide

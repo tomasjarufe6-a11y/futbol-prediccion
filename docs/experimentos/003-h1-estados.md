@@ -165,7 +165,7 @@ período de validación, no sus datos.
 prueba que el código se escribiera después, y la ficha no estaba subida al remoto. Fe de erratas: la
 ficha dice "8.954 partidos con cierre"; el único partido excluido lo es por no tener cuota pre.
 
-**Correcciones tras la auditoría** (commit `bf65f8a`):
+**Correcciones tras la auditoría** (commit `e757bc0`):
 - p bootstrap nunca 0;
 - guarda en `prepare`;
 - lista de equipos externa para el vivo;

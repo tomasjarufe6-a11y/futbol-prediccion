@@ -227,19 +227,19 @@ Sin variables H2: la 007 no cumplió. n = 8.954.
   - dos corridas del flujo difieren en ≈ 1e-12 (coma flotante de H1 propagada). No cambia ninguna
     cifra informada.
 - **Declaraciones:**
-  - **Orden de commits:** el congelado de la 008 (`1ef60ef`) se subió antes que el resultado escrito
-    de la 007 (`6673a93`). El orden de **ejecución** sí respetó la regla: `h2_validacion.md` a las
+  - **Orden de commits:** el congelado de la 008 (`744d97b`) se subió antes que el resultado escrito
+    de la 007 (`d9fce17`). El orden de **ejecución** sí respetó la regla: `h2_validacion.md` a las
     10:29:26 y `stack_seleccion.json` a las 10:30:22.
   - S-log usa `LogisticRegression` con `tol` = 1e-4 por defecto (scikit-learn fijado por `uv.lock`),
     que no llega al óptimo exacto (efecto ≈ 2e-5). El modelo declarado es ese procedimiento, y no se
     cambia.
-  - El campo `commit_codigo` de `modelo_puro.json` (`55d52d5`) es el HEAD al momento de congelar. El
-    congelado mismo se subió en `1ef60ef`.
+  - El campo `commit_codigo` de `modelo_puro.json` (`486b637`) es el HEAD al momento de congelar. El
+    congelado mismo se subió en `744d97b`.
 
 **Prueba final: única mirada** (2026-12-13).
-- Fase A `2377bf2`: 3.504 filas por modelo, 0 NaN, 0 ajustes de respaldo.
-- Mirada registrada en `2be2c8d` a las 14:12:23 UTC, **antes** de calcular métricas.
-- Resultado en `80f3c14`: `reports/prueba_final/informe.md` y `resultado.json`.
+- Fase A `25f5003`: 3.504 filas por modelo, 0 NaN, 0 ajustes de respaldo.
+- Mirada registrada en `c695d4e` a las 14:12:23 UTC, **antes** de calcular métricas.
+- Resultado en `46b2e7d`: `reports/prueba_final/informe.md` y `resultado.json`.
 
 n = 3.504 (2024/25 y 2025/26, 1.752 cada una), 113 bloques de fecha y 0 predicciones inválidas.
 
@@ -331,7 +331,7 @@ distinguir.
 - La corrida se hace cuando exista el rezago opcional en `h1.run_filter`, que reproduce exactamente
   H1-tiros con el valor por defecto.
 
-**Corrida correctiva S-log-r3** (2026-12-13; código `d1945b7` subido antes de correr; anotada en
+**Corrida correctiva S-log-r3** (2026-12-13; código `da9e5d8` subido antes de correr; anotada en
 `miradas.json` como "corrida correctiva, sin reclamo"; `reports/prueba_final/correctiva_r3.md`):
 
 | S-log-r3 contra | Δ log-loss [IC 95 %, B = 2.000] | Δ RPS |

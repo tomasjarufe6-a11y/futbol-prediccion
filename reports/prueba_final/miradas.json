@@ -2,14 +2,14 @@
   "miradas": 1,
   "fecha_utc": "2026-12-13T14:12:23+00:00",
   "declarado": "s_log",
-  "commit": "2377bf2fd8b5bd93a4bb58d7bff2d0e850f537e0",
-  "fase_a": "0e57183bc4b609f0822ffe313da2d36582c44b4f",
+  "commit": "25f5003cac00d6ba25fab09381c285ede706d273",
+  "fase_a": "78a4a6b20d519c90037dee37ac9e6f33068d13b2",
   "correctivas": [
     {
       "nombre": "S-log-r3",
       "tipo": "corrida correctiva, sin reclamo",
       "fecha_utc": "2026-12-13T14:55:32+00:00",
-      "pre_declarada": "5ee2a24"
+      "pre_declarada": "c510765"
     }
   ]
 }

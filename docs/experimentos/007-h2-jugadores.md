@@ -10,7 +10,7 @@
 - Es la **primera señal que no se ha mirado en validación**: ninguna ficha anterior usó datos de
   jugadores. Por eso esta validación sí es ciega para la señal, aunque no lo es para DC-005, que es
   su base.
-- Datos: ingesta de Transfermarkt (`make tm`, commit `67819ff`; CC0). Cobertura de apariciones y
+- Datos: ingesta de Transfermarkt (`make tm`, commit `a1aab7c`; CC0). Cobertura de apariciones y
   titulares de ~100 % desde 2013/14, con SP1 2018/19 al 87 % en alineaciones.
 - **Limitación para el vivo:** el dataset no se actualiza desde julio de 2026 y no tiene 2026/27.
   Si H2 entra:

@@ -4,31 +4,36 @@
 - **Repos:** código público `github.com/tomasjarufe6-a11y/futbol-prediccion`; snapshots crudos en
   el privado `tomasjarufe6-a11y/futbol-datos` (deploy key de escritura solo para ese repo, secret
   `DATA_REPO_KEY`; clave de cuotas en el secret `ODDS_API_KEY`).
-- **Fase:** A0–A3 hechas (post 1 de LinkedIn al final, con pruebas) · **A4 hecha con H1-tiros**
-  (ficha 003; Understat en mantenimiento, ingesta y variantes xG pendientes) · fichas 004 y 005
-  cerradas: **DC-005 es el baseline congelado de referencia** · **ficha 006 (tiros en Dixon-Coles)
-  cerrada, negativa**: no cumple el criterio.
-- **Prueba final (2024/25, 2025/26):** miradas = **0**.
-- **Miradas a validación (2019/20–2023/24):** fichas 003, 004, 005 y 006 (DC-tiros, un solo cruce).
-  La validación no es ciega para Dixon-Coles con ventana larga y λ de ascendidos, ni para la señal
-  de tiros.
-- **Siguiente (empezar aquí):** **A5 (jugadores)**. Primero verificar el dataset de Transfermarkt
-  (`dcaribou/transfermarkt-datasets`: licencia, alineaciones, cobertura 2014+) con `/nueva-fuente`.
-  Después, ficha 007 con su hipótesis, pasada por `revisor-estadistico` antes del código. Es la
-  primera señal que no se ha mirado en validación. Para Bronce hace falta ganarle a DC-005 por
-  ≈ 0,0035; hoy el mejor (DC-tiros) está a −0,0005.
+- **Fase:** A0–A7 hechas. **A6 cerrada con Bronce** (prueba final mirada una vez); **A7
+  encendida** (predict y settle en GitHub Actions, web en
+  https://tomasjarufe6-a11y.github.io/futbol-prediccion/), y se cumple cuando la primera jornada se
+  liquide sola. A8 y A9 diseñadas (fichas 010 y 011), sin correr.
+- **Prueba final (2024/25, 2025/26):** miradas = **1** (2026-12-13 14:12 UTC, `c695d4e`), más una
+  corrida correctiva pre-declarada y sin reclamo (S-log-r3). **No se vuelve a mirar.**
+- **Miradas a validación (2019/20–2023/24):** fichas 003–009.
+- **Modelos:**
+  - champion en vivo: DC-005 (baseline);
+  - challenger: S-log, el modelo puro declarado, que en vivo usa H1-tiros-r3.
+
+  Champion/challenger según A.8: el reemplazo pide N jornadas en vivo.
+- **Siguiente (empezar aquí):**
+  - martes 15/12 a las 12:00 UTC, primer sello real: revisar que `predict` selle champion y
+    challenger, y que `settle` complete la historia con `scores`;
+  - después de la primera jornada liquidada, cerrar A7 en el plan;
+  - para A9 (ficha 011), revisar el diseño con `revisor-estadistico` y la fuente con
+    `/nueva-fuente`;
+  - para A8 (ficha 010), elegir una fuente de noticias con términos verificados.
+
   Pendientes sueltos:
-  - reintentar Understat (si vuelve, correr H1-xG y H1-xG-estado tal como dice la ficha 003, más
-    el control H1-tiros con calentamiento desde 2014/15);
-  - comisión de Betfair desde Chile;
-  - ClubElo;
-  - verificar en vivo el rezago real de los tiros de Football-Data (regla D + 3 de la 006);
+  - Understat y ClubElo siguen caídos (13/12);
+  - comisión de Betfair desde Chile (supuesto 5 %, sin verificar);
+  - confirmar que los términos de The Odds API permiten una segunda cuenta para `scores` (secret
+    `ODDS_API_KEY_SCORES`);
+  - Transfermarkt está detenido desde julio de 2026, así que H2 no sirve en vivo;
+  - refrescar a mano la historia de Football-Data en `futbol-datos` cuando se quiera tiros
+    recientes: los `scores` no traen tiros;
   - abrir Claude Code **dentro de `futbol-prediccion`**, para que carguen los subagentes del
-    proyecto. Esta sesión se abrió en `D:\MPRED` y los usé como agentes generales con la misma
-    definición y modelo.
-- **Fuera, cada una con su ficha** (de la 005 y la 006): prior asimétrico, olvido por escalón entre
-  temporadas, predicción exp(η + var/2), xG. Los tiros en el combinador (A6) también necesitan una
-  ficha propia.
+    proyecto.
 - **Cómo trabajo** (lo aprendido en la sesión 2):
   - ficha → revisión del diseño → commit y push → código → commit y push → correr → auditoría →
     revisión, siempre en ese orden;
@@ -39,9 +44,63 @@
 
 ## Registro
 
+### 2026-12-13 — Sesión 4 (modo persistente): A5, A6, prueba final, A7
+Tomás autorizó: modo persistente con subagentes, correr la prueba final sin consultarlo si
+`auditor-leakage` y `revisor-estadistico` aprueban, y encender y publicar los workflows y la web.
+
+**Hecho:**
+- **Fuentes** (13/12):
+  - Football-Data prohíbe bots y scrapers: ninguna descarga automática, solo refresco manual;
+  - Understat y ClubElo siguen caídos;
+  - The Odds API `scores` cuesta 2 créditos por liga.
+- **A5:**
+  - ingesta de Transfermarkt (CC0, 100 % emparejado, `a1aab7c`);
+  - **ficha 007, negativa:** el once probable no se distingue de DC-005 recalibrado,
+    Δ = −0,0005 [−0,0016; +0,0006]. Auditada sin fuga. H2 no entra al combinador.
+- **A6** (fichas 008 y 009, revisadas antes del código):
+  - **S-log** (apilamiento logístico de DC-005, DC-tiros, H1-tiros y CatBoost + pi, con contexto)
+    es el modelo puro declarado. En validación: 0,98699; contra DC-005, −0,0014
+    [−0,0033; +0,0006].
+  - **Capa de mercado:** w < 0 en todas las temporadas (el mercado corrige mis desvíos). Agregué la
+    condición 2c de Plata (w > 0) antes de mirar.
+  - **Ensayo general** con la vía cerrada: reproducción exacta de los baselines.
+  - Auditoría previa: **no apta** (dos fallos de protocolo de la fase B que podían quemar la
+    muestra). Los corregí, con tests, y la re-auditoría dio **apta**.
+- **Prueba final** (una sola mirada, protocolo en dos fases; la mirada se subió antes de las
+  métricas):
+  - **Bronce: sí.** S-log le gana a los cuatro baselines congelados. Contra DC-005:
+    −0,00515 [−0,00789; −0,00245]; contra los otros tres, entre −0,0045 y −0,0068, todos con IC bajo
+    cero y Δ RPS < 0.
+  - **Plata: no.** Brecha de 1,53 % con el cierre, w < 0 y la 2b incluye el cero.
+  - **Oro: no.** 20 apuestas, menos de 500; CLV −7,4 %.
+  - **Auditoría posterior:** válido con reservas. H1-tiros usaba tiros sin el rezago de 3 días; es
+    el incumplimiento que la 003 dejó abierto, y lo declaré tarde.
+  - **Corrida correctiva S-log-r3** (pre-declarada, sin reclamo): contra DC-005,
+    −0,00513 [−0,00788; −0,00246], así que el **Bronce queda confirmado** con insumos disponibles en
+    tiempo real. La diferencia con S-log es +0,00002.
+  - El Δ esperable a futuro es menor: el promedio 2017–2023 fue −0,0020.
+- **A7:**
+  - pipeline en vivo (fixtures desde los snapshots, sello exclusivo, `settle` con `scores`,
+    historia en el repo privado);
+  - auditado; once hallazgos corregidos;
+  - web Astro en GitHub Pages;
+  - S-log como challenger con sello paralelo;
+  - presupuesto de The Odds API de ≈ 475 créditos al mes (día de reinicio: 10).
+
+**Correcciones al plan:**
+- A.7: el cierre de Betfair va con la cuota cruda, sin comisión;
+- A.10: estados de A5–A9.
+
+**Cómo trabajé:**
+- cerca de 25 subagentes, todos con archivos propios y sin git;
+- yo hice los commits después de verificar;
+- toda cifra pasó por `auditor-leakage` y `revisor-estadistico`;
+- los subagentes del proyecto se usaron como agentes generales con su misma definición, porque la
+  sesión se abrió en `D:\MPRED`.
+
 ### 2026-12-12 — Sesión 3: ficha 006 (tiros en Dixon-Coles), negativa
-- **Ficha 006**: diseño revisado (`a1deda0`) → código (`81ce9d6`) → parámetros (`b9d765a`) →
-  resultado (`96681f2`). Cada paso con push antes del siguiente.
+- **Ficha 006**: diseño revisado (`71c4904`) → código (`b82dcbd`) → parámetros (`01f79ca`) →
+  resultado (`7adae82`). Cada paso con push antes del siguiente.
 - **Diseño:** DC-005 más un término de tiros con peso `w_x` (señal congelada de la 003). Usé
   desplazamientos `o_h` y `o_v` separados por localía, decididos antes de correr. Los tiros entran
   con rezago de D + 3 días; queda declarado en `feature_availability`, lo que cierra el
@@ -60,8 +119,8 @@
 - Prueba final: sin miradas.
 
 ### 2026-12-10 — Sesión 2 (cont.): ficha 005, baseline congelado
-- **Ficha 005** (`47df175` → código `c2540d6` → parámetros `4b085c6` → resultado `abd85d9`,
-  `f277785`), con el diseño revisado antes del código. La grilla de 768 combinaciones, solo en
+- **Ficha 005** (`b16c7dc` → código `1db2e74` → parámetros `1ef0435` → resultado `e9edb9e`,
+  `a2614ed`), con el diseño revisado antes del código. La grilla de 768 combinaciones, solo en
   2014/15–2018/19, eligió DC-005: ventana toda, ξ 0,0018, λ 0,5, λ de ascendidos 8, o −0,15.
 - En validación (no ciega, descriptivo): DC-005 tiene 0,98835 de log-loss y H1-tiros − DC-005 =
   −0,0002 [−0,0017; +0,0014], así que "no se distingue". Auditoría sin fuga; revisión aceptada con
@@ -79,11 +138,11 @@
 - Instalé las skills externas de 3.1 (`taste-skill`, revisada: sin hooks ni MCP; `example-skills`
   con `webapp-testing`). Decidí dejar el post 1 de LinkedIn para el final.
 - Understat responde "We will come back soon" (HTTP 200) desde dos IP: H1 por etapas.
-- **Ficha 003 (H1)**: ficha `c9e99b8` → código `120d153` (`src/futbol/models/h1.py`, filtro de
-  estados goles + tiros de Football-Data) → comparación `bf17216` → resultado. `make h1`,
+- **Ficha 003 (H1)**: ficha `8a6fd55` → código `8b639c2` (`src/futbol/models/h1.py`, filtro de
+  estados goles + tiros de Football-Data) → comparación `c18a1f3` → resultado. `make h1`,
   `make h1-eval`, `make h1-explore`. Criterio cumplido: H1-tiros − Dixon-Coles = −0,0036
   [−0,0055; −0,0018], p de Holm ≤ 0,0015. Auditado y revisado (aceptado con reservas).
-- **Ficha 004 (DC-justo)**: ficha `3580c5f` y código `f8cbc0a` subidos **antes** de correr
+- **Ficha 004 (DC-justo)**: ficha `939b2c4` y código `4c793d2` subidos **antes** de correr
   (`src/futbol/models/dc_fair.py`: Dixon-Coles propio con encogimiento y grilla en 2014/15–2018/19).
   Criterio cumplido: H1-tiros − DC-justo = −0,0025 [−0,0039; −0,0008], p = 0,002.
 - Correcciones de las auditorías: p bootstrap (k + 1)/(B + 1); guardas en `prepare` y `load_base`;
@@ -160,7 +219,7 @@ script no fallaba ante HTTP 401. Ahora sale con error si alguna liga falla.
 - Tests: `test_no_leakage.py` (disponible_desde ≤ decisión, decisión < inicio, regla de días,
   **prueba del futuro falso** sobre los ratings, sin cuotas de cierre en features pre),
   `test_data.py` (parser de columnas, `team_map.csv` completo, integridad), `test_ah_implied.py`.
-- A3: fichas 001 y 002 escritas y commiteadas **antes** de correr (commit `ef651bb`). Estudio en
+- A3: fichas 001 y 002 escritas y commiteadas **antes** de correr (commit `74985f1`). Estudio en
   `reports/a3_mercado.md`.
 
 **Correcciones al plan (verificadas contra los datos)**

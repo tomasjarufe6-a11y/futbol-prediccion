@@ -301,7 +301,7 @@ Menores incorporados:
 - B = 10.000 explícito.
 
 Revisión final (2026-12-12): **acepta con reservas**. La conclusión sigue la regla pre-registrada y
-la parte de arriba de la ficha no cambió después de `a1deda0`. Reservas, todas corregidas arriba:
+la parte de arriba de la ficha no cambió después de `71c4904`. Reservas, todas corregidas arriba:
 - los secundarios sugerían una réplica en ascendidos (es la misma muestra y la diferencia entre
   subgrupos no se distingue);
 - la "Lectura" afirmaba que los tiros aportan;
