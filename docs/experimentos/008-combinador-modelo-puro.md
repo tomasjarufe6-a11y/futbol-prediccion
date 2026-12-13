@@ -1,0 +1,212 @@
+# 008 — Combinador (A6) y declaración del modelo puro para Bronce
+
+- Escrita: 2026-12-13 (hora de Chile), antes del código. El diseño pasó por `revisor-estadistico`
+  antes del commit (acepta con reservas; sus cambios están incorporados). El commit y el push de
+  esta ficha son la prueba.
+- Fase: A6
+- Estado: abierta
+
+## Contexto y advertencia
+Ningún modelo propio se distingue de DC-005 de forma robusta (fichas 003–006). El mejor punto es
+DC-tiros, −0,0005. Bronce exige ganarle a los cuatro baselines congelados en la prueba final, con
+una potencia de ≈ 0,0035 contra DC-005. **Lo más probable es que Bronce no se alcance.** Esta ficha
+existe para hacer la mejor combinación honesta de lo que ya tengo, declarar un modelo puro y medirlo
+**una sola vez**, no para buscar hasta que algo pase.
+
+**Validación no ciega.** Todos los insumos se diseñaron mirando 2019/20–2023/24. Lo que se elige
+aquí, se elige en validación (A.7 lo permite: "aquí se elige todo"), y la única medida limpia es la
+prueba final.
+
+**Desviación declarada de la ficha 006.** La 006 cerró con dos cosas: "DC-tiros no pasa a ser
+candidato a modelo puro" y "usar tiros en el combinador exige una ficha propia". Esta es esa ficha
+propia. Me desvío de la 006 al admitir DC-tiros como declarable, y lo decido después de ver su
+validación (0,98782, el menor log-loss conocido de un modelo puro). En la práctica, la selección
+queda así: S-log o S-cb si bajan de 0,98782; si no, DC-tiros, salvo que H1-tiros (0,98815) le gane,
+lo que no ocurre.
+
+## Hipótesis
+Los modelos base cometen errores en parte distintos: Dixon-Coles con historia larga, el filtro de
+estados y los ratings con boosting. Una combinación aprendida fuera de muestra baja el log-loss
+frente al mejor modelo individual.
+
+## Insumos (ya existen, walk-forward y sin fuga, 2014/15–2023/24)
+- Probabilidades 1X2 de cuatro modelos, cada uno generado con información anterior a su decisión:
+  **DC-005**, **DC-tiros** (ficha 006), **H1-tiros** (ficha 003) y **CatBoost + pi** (A2).
+- Contexto del instante de decisión:
+  - `no_crowd`;
+  - `rest_diff`, recortado a ±14, con NaN imputados en 0;
+  - `promoted_home` y `promoted_away`: el equipo no jugó en esa liga la temporada anterior, con
+    la misma regla que `dc_fair.predict`. En 2014/15 se compara con 2013/14, que está en la tabla
+    maestra.
+- **Capa de jugadores:** la 008 **no se corre hasta cerrar la ficha 007**. Si la 007 cumple, sus
+  seis variables (`dv`, `dv_nan`, `aus_local`, `aus_visita`, `roja_local`, `roja_visita`, tal como
+  las define la 007) entran a S-log y a S-cb, y nada más. Si no cumple, no entran. Lo decido ahora,
+  antes de ver la 007.
+- **Prohibido:** cualquier variable de mercado, pre o cierre. El modelo puro decide a las 12:00 UTC
+  del día de la decisión.
+- **Hiperparámetros en muestra (declarado):**
+  - Los hiperparámetros de DC-005, DC-tiros y H1 (y la señal c₁, c₂ de 2005/06–2018/19) se ajustaron
+    en 2014/15–2018/19, así que sus predicciones de esas temporadas están "en muestra" respecto de
+    los hiperparámetros, aunque los parámetros sí se reestiman walk-forward.
+  - No es fuga de evaluación, porque las predicciones del apilador en validación y prueba siguen
+    fuera de muestra. Puede inflar los pesos de esos modelos frente a CatBoost + pi, lo que juega en
+    contra del propio apilador.
+  - No cambio el esquema: entrenar solo desde 2017 no lo resuelve y abriría otro sendero.
+
+## Candidatos (declarados ahora; no se agregan otros)
+Detalles comunes a los dos:
+- probabilidades recortadas a [1e-12, 1] antes del logaritmo;
+- variables estandarizadas con la media y la DE del entrenamiento; una columna constante en el
+  entrenamiento (p. ej. `no_crowd` antes de 2019/20) queda en 0.
+
+1. **S-log, apilamiento logístico.**
+   - Variables: para cada modelo base, log(p_h/p_d) y log(p_a/p_d) (8 en total), más el contexto
+     (4).
+   - Regresión logística multinomial de scikit-learn con L2, `C` = 1 fijo y sin búsqueda,
+     intercepto, `lbfgs` y `max_iter` = 1.000.
+2. **S-cb, apilamiento con CatBoost.**
+   - Variables: las mismas, más `league` como categórica.
+   - `MultiClass`, 500 iteraciones, profundidad 3, `learning_rate` 0,03, `l2_leaf_reg` 10,
+     semilla 0 y `thread_count` 4 (fijo, para reproducir bit a bit). Fijos, sin búsqueda.
+
+**Temperatura (A.6 la hace obligatoria).**
+- **Forma:** p_k^(1/T), renormalizada, con T ∈ [0,5; 2], estimada por máxima verosimilitud.
+- **Ventana:** expansiva, sobre las predicciones fuera de muestra del mismo candidato desde 2017/18
+  hasta s − 1. Para 2019/20 son 2017/18–2018/19. En la prueba final son 2017/18–2023/24 para
+  2024/25, y luego se suma 2024/25 para 2025/26.
+- **A quién se aplica:** a S-cb. A S-log se la calculo y la informo, pero no la aplico. Los modelos
+  individuales no la llevan.
+- **Desviación declarada de A.6:** la temperatura no es "obligatoria" para todos. Es redundante para
+  la logística, que ya minimiza el log-loss.
+- El T puede salir algo alto, porque las primeras predicciones fuera de muestra vienen de ajustes con
+  menos datos.
+
+## Entrenamiento walk-forward (sin fuga)
+- Hay un reentrenamiento por temporada, antes de su primera decisión. Para predecir la temporada s
+  entreno con todas las filas de 2014/15 a s − 1 que tengan resultado y las cuatro predicciones base.
+- Ninguna fila de la temporada s entra al ajuste de la temporada s. Las predicciones base de esas
+  filas ya fueron fuera de muestra cuando se generaron.
+- 2014/15–2016/17 solo sirven de entrenamiento. Para predecir 2017/18 entreno con 2014/15–2016/17,
+  y así sucesivamente: así existen predicciones fuera de muestra de 2017/18 y 2018/19 para la
+  temperatura de 2019/20.
+- **Test de fuga:**
+  - alterar el resultado de un partido de la temporada s no cambia ninguna predicción de s;
+  - control de poder: alterar uno de s − 1 sí cambia las de s.
+
+## Selección y declaración (en validación, 2019/20–2023/24, n = 8.954)
+- Calculo el log-loss de validación de S-log y de S-cb.
+- **Modelo puro declarado** = el de menor log-loss entre {S-log, S-cb, DC-tiros, H1-tiros}.
+  - Desempate, si la diferencia es menor que 1e-5: el más simple, en el orden DC-tiros, H1-tiros,
+    S-log, S-cb.
+  - Si gana un modelo individual, ese queda declarado.
+- **Informe descriptivo (no ciego):**
+  - Δ del declarado contra los cuatro baselines de Bronce, con IC de bloques de fecha (B = 2.000 y,
+    al lado, 10.000; semilla 0) y de liga × temporada;
+  - Δ RPS, ECE y Δ por temporada;
+  - pesos del apilador y T por temporada.
+- **Congelado:** `reports/modelo_puro.json`, con commit y push **antes** de la prueba final. Incluye:
+  - el nombre del declarado y el commit del código;
+  - las especificaciones;
+  - el SHA-256 de las predicciones de validación de cada candidato y de cada insumo;
+  - los parámetros de H1 (`h1_params_tiros.json`, copiado a `reports/` porque `data/features/` no se
+    versiona).
+
+## Preparación de la prueba final (antes de mirarla)
+1. **Vía explícita.** Las guardas de todos los módulos pasan a una función central
+   `walkforward.dev_limit()`.
+   - Devuelve 2023 (sin cambios), salvo dentro de un contexto que solo abre el comando de prueba
+     final.
+   - El cálculo no cambia. Control: con la vía cerrada, las predicciones 2014/15–2023/24 de los
+     cuatro baselines y de los insumos reproducen sus SHA-256 bit a bit.
+2. **Ensayo general** (`make prueba-final-ensayo`):
+   - corre el flujo completo de 008 y 009 con 2022/23–2023/24 como pseudo-prueba, sin leer 2024+
+     (la vía cerrada lo garantiza). Para 2022/23 entrena hasta 2021/22; para 2023/24 suma 2022/23,
+     según la regla por temporada;
+   - sirve para encontrar errores antes de la mirada; sus números son descriptivos;
+   - pasa por `auditor-leakage` antes de la fase A.
+3. **Fase A** (`make prueba-final-predecir`):
+   - genera las predicciones de 2024/25–2025/26 de los cuatro baselines, de los insumos, del
+     declarado y de la mezcla de la 009, con el código y los hiperparámetros congelados;
+   - el declarado y la mezcla entrenan con hasta 2023/24 para predecir 2024/25, y con hasta 2024/25
+     para 2025/26, según su regla por temporada;
+   - si la 007 cumple, genera también las seis variables H2 de 2024/25–2025/26 con su código
+     congelado (entran al control de SHA y al ensayo);
+   - solo hace controles estructurales: filas, suma 1 y conteo de NaN. Los resultados de
+     2024/25–2025/26 entran solo como entrenamiento walk-forward de fechas posteriores. No se
+     calcula ni se imprime ninguna métrica, comparación ni resumen contra resultados;
+   - commit y push de los SHA-256;
+   - si la fase A falla, se corrige con el auditor y sin decisiones nuevas, y no cuenta como mirada.
+4. **Fase B** (`make prueba-final-evaluar`):
+   - escribe `reports/prueba_final/miradas.json` (miradas = 1, fecha, declarado, commits), con commit
+     y push, **antes** de calcular cualquier métrica;
+   - se niega a correr si ya hay una mirada;
+   - calcula en un solo paso todo lo de esta ficha y de la 009.
+
+## Prueba final (Bronce; una sola mirada)
+- **Autorización:** Tomás me autorizó de forma explícita en la sesión del 2026-12-13 a correrla sin
+  consultarlo, si `auditor-leakage` y `revisor-estadistico` aceptan el congelado y el ensayo. Antes de
+  la fase B cumplo los puntos de la skill `/prueba-final`:
+  - existe una ficha con hipótesis y criterio escritos antes;
+  - el auditor aprobó y no hay hallazgos abiertos;
+  - el número de miradas previas es 0 (bitácora).
+- **Muestra:** 2024/25–2025/26, los partidos con resultado y cierre de referencia (≈ 3.504).
+- **Predicción inválida del declarado:** NaN, valores fuera de (0, 1) o suma que se aleja de 1 en
+  más de 1e-9.
+  - Se reemplaza por (1/3, 1/3, 1/3), con log-loss ln 3, y se cuenta en el informe. No se corrige.
+  - Un NaN en un baseline detiene la fase A.
+- **Criterio de Bronce** (A.9, sin cambios): contra **cada** uno de los cuatro baselines
+  (Dixon-Coles de referencia, DC-justo, DC-005, CatBoost + pi), IC 95 % de Δ log-loss entero bajo
+  cero **y** Δ RPS ≤ 0.
+  - El IC es bootstrap de bloques de fecha de decisión (`matchweek_block`), percentil, B = 2.000,
+    semilla 0, con `metrics.block_bootstrap`.
+  - B = 10.000 va al lado, solo descriptivo.
+- **Desglose obligatorio, que no cambia el veredicto:** 2024/25 ("con Pinnacle") y 2025/26 ("sin
+  Pinnacle").
+- **Redacción escrita de antemano:**
+  - Si cumple contra los cuatro: "En la prueba final (2024/25–2025/26), [modelo] le gana a los cuatro
+    baselines congelados (Δ contra DC-005 [IC]): Bronce."
+  - Si no: "En la prueba final, [modelo] no le gana a todos los baselines congelados; no alcanza
+    Bronce." Sigue una lista por baseline con Δ [IC], Δ RPS y qué condición falla (IC, RPS o
+    ambas). Para cada baseline con IC entero sobre cero: "queda peor que [baseline] (Δ [IC])". Si
+    ningún IC queda sobre cero, agrego: "La potencia esperada era ≈ 0,0035 contra DC-005; no concluyo
+    que no haya ventaja."
+- **Después de la mirada no se ajusta nada.** Las versiones posteriores no reclaman Bronce sobre esta
+  muestra.
+
+## Qué espero
+- En validación, S-log ≤ DC-tiros por 0,000–0,0010; S-cb, similar o peor (más varianza).
+- En la prueba final, Δ contra DC-005 de −0,0005 a −0,0015: **no alcanza Bronce**.
+
+## Contra el jardín de senderos
+- Dos candidatos declarados, con hiperparámetros fijos y sin búsqueda. No entran variables nuevas
+  después de ver números; las de jugadores, solo por la regla de arriba.
+- Una sola prueba final para todo: Bronce aquí, y Plata y Oro en la 009, en la misma fase B.
+- **Errores encontrados por la auditoría:**
+  - antes de la fase B: los corrijo y repito esta ficha sin decisiones nuevas;
+  - después: los corrijo, reporto las dos versiones y **no** reclamo Bronce con la corregida.
+
+---
+
+## Resultado
+
+## Decisión
+
+## Revisión estadística
+Revisión del diseño (2026-12-13, antes del código): **acepta con reservas**. Bloqueantes
+incorporados:
+- desviación de la 006 declarada;
+- la 008 espera a la 007, con la regla de entrada de H2 fijada;
+- vía explícita, parámetros de H1 versionados y ensayo general;
+- prueba final en dos fases, con el contador escrito antes de leer resultados;
+- NaN y columnas constantes definidos;
+- autorización de Tomás documentada, con los puntos de `/prueba-final`.
+
+Relectura: **acepta con reservas**, sin bloqueantes. Precisé que los resultados de la prueba entran
+solo como entrenamiento walk-forward, el entrenamiento del ensayo y las variables H2 en la fase A.
+
+Menores incorporados:
+- hiperparámetros en muestra declarados;
+- forma, cotas y ventana de T, con la desviación de A.6;
+- recorte, intercepto, `thread_count` y ascendidos de 2014/15;
+- B = 2.000 de A.9 para el veredicto y 10.000 al lado;
+- redacción con "queda peor" y la condición que falla.

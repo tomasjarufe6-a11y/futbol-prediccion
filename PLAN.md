@@ -265,7 +265,7 @@ Selección de modelos por **log-loss y calibración**, nunca por accuracy.
 
 **Cierre de referencia (jerarquía, se usa el primero disponible por partido y se registra cuál fue):**
 1. Pinnacle de cierre (`PSC*`), solo hasta 2024/25. En 2025/26 se descarta aunque exista, por el aviso de datos desactualizados.
-2. Betfair Exchange de cierre (`BFEC*`), ajustado por comisión.
+2. Betfair Exchange de cierre (`BFEC*`), con la cuota cruda: la probabilidad justa de referencia no lleva comisión, porque no apuesto en el exchange. La comisión (5 %, por confirmar para Chile) solo se descuenta del ROI de una apuesta tomada en el exchange. Corregido el 2026-12-13 (ficha 009); el código ya lo hacía así desde la sesión 1.
 3. Promedio de mercado de cierre (`AvgC*`).
 4. En vivo: el último precio de mi propio recolector antes del inicio.
 Cada resultado se reporta por separado para la parte "con Pinnacle" (2024/25) y "sin Pinnacle" (2025/26), porque no son comparables. La validación 2019/20–2023/24 usa Pinnacle.
