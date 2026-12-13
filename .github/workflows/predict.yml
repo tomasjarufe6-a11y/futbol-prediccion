@@ -10,8 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       decision:
-        description: "AAAA-MM-DD (martes o viernes); vacío = la última decisión"
+        description: "AAAA-MM-DD (martes o viernes, dentro del último día); vacío = la última decisión"
         default: ""
+      allow_stale_history:
+        description: "sellar aunque falten resultados en la historia (queda registrado en el sello)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write  # commitear predictions/ y web/public/data/
@@ -50,12 +54,12 @@ jobs:
       - name: Predecir y sellar
         env:
           DECISION: ${{ inputs.decision }}
+          ALLOW_STALE: ${{ inputs.allow_stale_history }}
         run: |
-          if [ -n "$DECISION" ]; then
-            uv run python -m futbol.live.predict --decision "$DECISION"
-          else
-            uv run python -m futbol.live.predict
-          fi
+          args=()
+          if [ -n "$DECISION" ]; then args+=(--decision "$DECISION"); fi
+          if [ "$ALLOW_STALE" = "true" ]; then args+=(--allow-stale-history); fi
+          uv run python -m futbol.live.predict "${args[@]}"
 
       - name: Commit del sello
         run: |

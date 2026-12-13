@@ -1,0 +1,74 @@
+[
+ {
+  "number": "001",
+  "title": "Eficiencia del mercado 1X2 (fase A3)",
+  "status": "abierta",
+  "result": "en curso",
+  "result_from": null,
+  "file": "docs/experimentos/001-eficiencia-mercado.md"
+ },
+ {
+  "number": "002",
+  "title": "H4: coherencia entre mercados (1X2 desde hándicap asiático + over/under)",
+  "status": "abierta",
+  "result": "en curso",
+  "result_from": null,
+  "file": "docs/experimentos/002-h4-coherencia-ah.md"
+ },
+ {
+  "number": "003",
+  "title": "H1: fuerza de equipo como proceso latente alimentado por tiros",
+  "status": "resultado registrado para H1-goles y H1-tiros; H1-xG y H1-xG-estado pendientes (Understat)",
+  "result": "En validación, H1-tiros no se distingue del Dixon-Coles congelado (Δ = −0,0002 [−0,0017; +0,0014]); no es un empate demostrado. Las dimensiones de este baseline se eligieron mirando esta misma validación, lo que lo favorece; la confirmación queda para la prueba final.",
+  "result_from": "005",
+  "file": "docs/experimentos/003-h1-estados.md"
+ },
+ {
+  "number": "004",
+  "title": "Baseline justo: Dixon-Coles ajustado y con encogimiento",
+  "status": "cerrada",
+  "result": "En validación, H1-tiros no se distingue del Dixon-Coles congelado (Δ = −0,0002 [−0,0017; +0,0014]); no es un empate demostrado. Las dimensiones de este baseline se eligieron mirando esta misma validación, lo que lo favorece; la confirmación queda para la prueba final.",
+  "result_from": "005",
+  "file": "docs/experimentos/004-dixon-coles-justo.md"
+ },
+ {
+  "number": "005",
+  "title": "Congelar el baseline Dixon-Coles (DC-005)",
+  "status": "cerrada",
+  "result": "En validación, H1-tiros no se distingue del Dixon-Coles congelado (Δ = −0,0002 [−0,0017; +0,0014]); no es un empate demostrado. Las dimensiones de este baseline se eligieron mirando esta misma validación, lo que lo favorece; la confirmación queda para la prueba final.",
+  "result_from": null,
+  "file": "docs/experimentos/005-baseline-dc-congelado.md"
+ },
+ {
+  "number": "006",
+  "title": "Tiros en Dixon-Coles (DC-tiros)",
+  "status": "cerrada (no cumple el criterio)",
+  "result": "En validación, el IC de bloques de fecha excluye el cero y el de liga × temporada no (Δ = −0,00054 [−0,00106; −0,00001]; liga × temporada: [−0,00110; +0,00002]); no cumple el criterio y no se distingue de forma robusta. La hipótesis salió de un análisis exploratorio en esta misma validación.",
+  "result_from": null,
+  "file": "docs/experimentos/006-tiros-en-dixon-coles.md"
+ },
+ {
+  "number": "007",
+  "title": "H2: valor y disponibilidad del once probable (Transfermarkt)",
+  "status": "cerrada (no cumple el criterio)",
+  "result": "En validación, el once probable (valor y ausencias) no se distingue de DC-005 recalibrado (Δ = −0,00053 [−0,00162; +0,00060]; liga × temporada: [−0,00190; +0,00094]); no es un empate demostrado. La señal de jugadores no se había mirado antes en esta validación.",
+  "result_from": null,
+  "file": "docs/experimentos/007-h2-jugadores.md"
+ },
+ {
+  "number": "008",
+  "title": "Combinador (A6) y declaración del modelo puro para Bronce",
+  "status": "abierta",
+  "result": "en curso",
+  "result_from": null,
+  "file": "docs/experimentos/008-combinador-modelo-puro.md"
+ },
+ {
+  "number": "009",
+  "title": "Capa de mercado (H3 + H5): mezcla con el mercado, apuesta de papel, Plata y Oro",
+  "status": "abierta",
+  "result": "en curso",
+  "result_from": null,
+  "file": "docs/experimentos/009-capa-mercado-plata-oro.md"
+ }
+]

@@ -1,10 +1,11 @@
 name: odds-snapshot
 
-# Presupuesto: ~475 de 500 (con settle) créditos/mes del plan gratuito de The Odds API.
-#  decision (15 créditos): viernes y martes 16:00 UTC (como Football-Data, "en la tarde") -> ~9/mes  = ~135
+# Presupuesto del plan gratuito de The Odds API: 500 créditos/mes (detalle en
+# docs/operacion_vivo.md).
+#  decision (15 créditos): martes y viernes 16:00 UTC (como Football-Data, "en la tarde")
 #  close    (5 créditos):  sáb y dom 13,15,17,19 UTC; lun–jue 18 UTC
-#                          -> ~12/semana = ~52/mes = ~260
-#  settle usa `scores` (~80/mes; ver src/futbol/live/settle.py). Total ~475/mes (13/12/2026).
+#  Por semana: 2 × 15 + 12 × 5 = 90. En 31 días: 385–415 (peor caso 415, si sobran vie-sáb-dom).
+#  settle usa `scores` (~80/mes; ver src/futbol/live/settle.py). Peor mes ≈ 495 de 500.
 on:
   schedule:
     - cron: "0 16 * * 2,5"            # decision
@@ -14,10 +15,13 @@ on:
     inputs:
       mode:
         description: "decision | close"
+        type: choice
+        options: [close, decision]
         default: close
 
+# Este workflow no escribe en el repo público: los snapshots van al repo privado con la deploy key.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: odds-snapshot
@@ -31,25 +35,50 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Modo
         id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT;
-          elif [ "${{ github.event.schedule }}" = "0 16 * * 2,5" ]; then echo "mode=decision" >> $GITHUB_OUTPUT;
-          else echo "mode=close" >> $GITHUB_OUTPUT; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then MODE="$INPUT_MODE";
+          elif [ "$SCHEDULE" = "0 16 * * 2,5" ]; then MODE=decision;
+          else MODE=close; fi
+          case "$MODE" in
+            decision|close) echo "mode=$MODE" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Modo inválido: $MODE"; exit 1 ;;
+          esac
+      # Si una liga falla, las demás quedan escritas y este paso sale en rojo; el paso siguiente
+      # las guarda igual (if: !cancelled()) y el job queda en rojo por este paso.
       - name: Snapshot
+        id: snap
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: uv run python -m futbol.live.odds_snapshot --mode ${{ steps.mode.outputs.mode }}
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: uv run python -m futbol.live.odds_snapshot --mode "$MODE"
       # Los snapshots crudos NO van al repo público (regla 9): van al repo privado DATA_REPO
       # con una deploy key (secret DATA_REPO_KEY) que solo tiene acceso a ese repo.
       - name: Guardar en repo privado de datos
+        if: ${{ !cancelled() && steps.mode.outcome == 'success' }}
         env:
           KEY: ${{ secrets.DATA_REPO_KEY }}
           DATA_REPO: ${{ vars.DATA_REPO }}
         run: |
+          if [ -z "$(ls -A data/raw/odds_snapshots 2>/dev/null)" ]; then
+            echo "::error::No hay ningún snapshot que guardar"; exit 1
+          fi
+          test -n "$KEY" || { echo "::error::Falta el secret DATA_REPO_KEY"; exit 1; }
+          test -n "$DATA_REPO" || { echo "::error::Falta la variable DATA_REPO"; exit 1; }
           mkdir -p ~/.ssh && printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          git clone --depth 1 git@github.com:${DATA_REPO}.git store
+          git clone --depth 1 "git@github.com:${DATA_REPO}.git" store
           mkdir -p store/odds_snapshots && cp -r data/raw/odds_snapshots/* store/odds_snapshots/
           cd store && git config user.name "odds-bot" && git config user.email "odds-bot@users.noreply.github.com"
-          git add -A && git commit -m "snapshot $(date -u +%FT%TZ)"
-          for i in 1 2 3; do git push && break || (sleep 5 && git pull --rebase); done
+          git add -A
+          if git diff --cached --quiet; then echo "Nada nuevo que guardar"; exit 0; fi
+          git commit -m "snapshot $(date -u +%FT%TZ)"
+          ok=0
+          for i in 1 2 3; do
+            if git push; then ok=1; break; fi
+            sleep 5; git pull --rebase
+          done
+          test "$ok" = 1 || { echo "::error::No se pudo subir el snapshot al repo privado (3 intentos)"; exit 1; }

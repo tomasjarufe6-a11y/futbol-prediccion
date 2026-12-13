@@ -97,9 +97,19 @@ def latest_per_league(snaps: list[Snapshot], before: pd.Timestamp,
     return out
 
 
+# La tabla maestra (`ingest.master.normalize`) toma la temporada del archivo de Football-Data
+# (año de inicio). Para reconstruirla desde una fecha: la temporada nueva empieza el 1 de julio,
+# salvo 2020, cuando la 2019/20 terminó tarde por el COVID (Serie A el 2020-08-02) y la 2020/21
+# empezó el 2020-08-21 (Ligue 1). Lo prueba `test_season_of_matches_master` con toda la maestra
+# desde 2019/20.
+SEASON_START = {2020: pd.Timestamp("2020-08-10")}
+
+
 def season_of(day: pd.Timestamp) -> int:
-    """Año de inicio de la temporada europea (julio en adelante = temporada nueva)."""
-    return day.year if day.month >= 7 else day.year - 1
+    """Año de inicio de la temporada europea, con la misma partición que la tabla maestra."""
+    day = pd.Timestamp(day)
+    start = SEASON_START.get(day.year, pd.Timestamp(year=day.year, month=7, day=1))
+    return day.year if day.normalize() >= start else day.year - 1
 
 
 def london_date(kickoff_utc: pd.Series) -> pd.Series:
@@ -173,3 +183,45 @@ def upcoming(decision: pd.Timestamp, now: pd.Timestamp | None = None,
     ev = ev[(ev["decision_utc"] == decision) & (ev["kickoff_utc"] > now)]
     ev = ev.drop_duplicates("match_id").sort_values(["kickoff_utc", "league", "home"])
     return ev.reset_index(drop=True), used
+
+
+SNAPSHOT_LOOKBACK = pd.Timedelta(days=14)
+
+
+def expected_events(snaps: list[Snapshot], since: pd.Timestamp, until: pd.Timestamp,
+                    team_map: dict[tuple[str, str], str] | None = None) -> pd.DataFrame:
+    """Partidos que, según los snapshots, se juegan (o jugaron) con inicio en [since, until).
+
+    Un evento cuenta solo si el último snapshot de su liga tomado antes de su inicio todavía lo
+    trae: un partido suspendido o reprogramado con anticipación desaparece de ese snapshot (o
+    cambia de hora) y no se exige su resultado. La hora y los nombres salen del snapshot más
+    reciente que trae el evento. Solo se leen snapshots tomados en [since − 14 días, until)."""
+    team_map = team_map or load_team_map()
+    cols = ["event_id", "league", "kickoff_utc", "home", "away", "date", "season", "match_id"]
+    use = [s for s in snaps if since - SNAPSHOT_LOOKBACK <= s.taken_utc < until]
+    ids_by_snap: dict[tuple[str, pd.Timestamp], set[str]] = {}
+    rows: dict[str, dict] = {}
+    for s in use:  # ordenados por instante: el último que trae el evento manda
+        payload = read_snapshot(s)
+        ids_by_snap[(s.league, s.taken_utc)] = {ev["id"] for ev in payload["data"]}
+        if not payload["data"]:
+            continue
+        ev = events_frame(payload, team_map)
+        for r in ev[cols].to_dict("records"):
+            rows[r["event_id"]] = r
+    if not rows:
+        return pd.DataFrame(columns=cols)
+    df = pd.DataFrame(list(rows.values()), columns=cols)
+    df = df[(df["kickoff_utc"] >= since) & (df["kickoff_utc"] < until)]
+    taken = {}
+    for lg, t in ids_by_snap:
+        taken.setdefault(lg, []).append(t)
+
+    def still_listed(r) -> bool:
+        before = [t for t in taken.get(r.league, []) if t < r.kickoff_utc]
+        return bool(before) and r.event_id in ids_by_snap[(r.league, max(before))]
+
+    keep = [still_listed(r) for r in df.itertuples()]
+    df = df[keep] if len(df) else df
+    return df.drop_duplicates("match_id").sort_values(["kickoff_utc", "league", "home"]
+                                                      ).reset_index(drop=True)

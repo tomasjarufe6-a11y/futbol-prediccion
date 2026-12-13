@@ -1,8 +1,10 @@
 name: settle
 
 # Liquidación diaria (A.8): resultados, cierre propio, log-loss y RPS; actualiza la web.
-# Resultados: historia propia del repo privado + endpoint `scores` de The Odds API, solo para las
-# ligas que lo necesitan (2 créditos por liga y consulta; ≈ 80 créditos/mes, ver live/settle.py).
+# Corre aunque no haya sellos: completa la historia del repo privado con TODOS los partidos
+# terminados (según los snapshots) vía el endpoint `scores` de The Odds API, solo para las ligas
+# que lo necesitan (2 créditos por liga y consulta; ≈ 80 créditos/mes, ver live/settle.py).
+# `predict` (12:00 UTC) exige esa historia al día; settle corre antes (07:00 UTC).
 # Nada de football-data.co.uk (sus términos excluyen bots). Los resultados nuevos y la respuesta
 # cruda de `scores` se guardan en el repo PRIVADO; al público solo van predicciones y métricas.
 on:
@@ -51,6 +53,7 @@ jobs:
       - name: Liquidar
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_RESET_DAY: ${{ vars.ODDS_API_RESET_DAY }}
           USE_SCORES: ${{ github.event_name == 'schedule' || inputs.scores }}
         run: |
           if [ "$USE_SCORES" = "true" ]; then

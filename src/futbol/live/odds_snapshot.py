@@ -1,9 +1,13 @@
 """Recolector de cuotas en vivo (A0): The Odds API v4.
 
 Presupuesto del plan gratuito: 500 créditos/mes. Costo = deportes × regiones × mercados.
-  - modo "decision" (viernes y martes 12:00 UTC): h2h + spreads + totals, región eu → 15 créditos
-  - modo "close" (cerca de los inicios): solo h2h, región eu → 5 créditos
-Calendario del workflow (~460 créditos/mes): ver .github/workflows/odds-snapshot.yml.
+  - modo "decision" (martes y viernes 16:00 UTC): h2h + spreads + totals, región eu → 15 créditos
+  - modo "close": solo h2h, región eu → 5 créditos; sáb y dom 13, 15, 17 y 19 UTC, lun–jue 18 UTC
+Por semana: 2 × 15 + 12 × 5 = 90 créditos. En 31 días: 385–415 según el día de inicio (peor
+caso 415). Con `scores` de `settle` (≈ 80) el peor mes queda en ≈ 495 de 500. Detalle y reserva en
+docs/operacion_vivo.md; calendario en .github/workflows/odds-snapshot.yml.
+
+Si una liga falla (HTTP o red), las demás se guardan igual y al final sale con error.
 
 Guarda la respuesta cruda en data/raw/odds_snapshots/AAAA-MM-DD/HHMMSS_<deporte>_<modo>.json
 y registra los créditos restantes (cabecera x-requests-remaining).
@@ -33,9 +37,13 @@ def snapshot(mode: str, key: str, regions: str = "eu") -> list[str]:
     day.mkdir(parents=True, exist_ok=True)
     log = []
     for lg, sport in SPORTS.items():
-        r = requests.get(API.format(sport=sport), timeout=60, params={
-            "apiKey": key, "regions": regions, "markets": MODES[mode], "oddsFormat": "decimal",
-            "dateFormat": "iso"})
+        try:
+            r = requests.get(API.format(sport=sport), timeout=60, params={
+                "apiKey": key, "regions": regions, "markets": MODES[mode],
+                "oddsFormat": "decimal", "dateFormat": "iso"})
+        except requests.RequestException as e:  # guarda las demás ligas igual
+            log.append(f"{lg}: HTTP error de red {type(e).__name__}")
+            continue
         remaining = r.headers.get("x-requests-remaining")
         if r.status_code != 200:
             log.append(f"{lg}: HTTP {r.status_code} {r.text[:200]}")

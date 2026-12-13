@@ -1,0 +1,935 @@
+{
+ "generated_utc": "2026-12-13T13:41:11.499412+00:00",
+ "live": {
+  "n": 0,
+  "n_with_market": 0,
+  "logloss_model": null,
+  "rps_model": null,
+  "logloss_model_same_matches": null,
+  "rps_model_same_matches": null,
+  "logloss_market": null,
+  "rps_market": null,
+  "market": "cierre propio (último snapshot antes del inicio), Pinnacle → Betfair Exchange → promedio, Shin",
+  "by_date": []
+ },
+ "validation": {
+  "period": "2019/20–2023/24",
+  "n": 8954,
+  "note": "Copiado de informes auditados en reports/; no se calcula nada nuevo. Sin 2024/25–2025/26 (prueba final intocable). Validación no ciega para DC-005.",
+  "sources": [
+   "reports/dc005_validacion.md",
+   "reports/dc006_validacion.md",
+   "reports/h1_validacion.md",
+   "reports/a3_mercado.md",
+   "reports/a3_*.csv"
+  ],
+  "models": [
+   {
+    "model": "mercado_pre",
+    "logloss": 0.97328,
+    "rps": 0.19629,
+    "ficha": "001",
+    "cumple_criterio": null
+   },
+   {
+    "model": "mercado_cierre",
+    "logloss": 0.97064,
+    "rps": 0.19555,
+    "ficha": "001",
+    "cumple_criterio": null
+   },
+   {
+    "model": "dixon_coles",
+    "logloss": 0.99178,
+    "rps": 0.20214,
+    "ficha": null,
+    "cumple_criterio": null
+   },
+   {
+    "model": "dc_justo",
+    "logloss": 0.99061,
+    "rps": 0.20186,
+    "ficha": "004",
+    "cumple_criterio": null
+   },
+   {
+    "model": "dc005",
+    "logloss": 0.98835,
+    "rps": 0.20118,
+    "ficha": "005",
+    "cumple_criterio": null
+   },
+   {
+    "model": "catboost_pi",
+    "logloss": 0.99064,
+    "rps": 0.20157,
+    "ficha": null,
+    "cumple_criterio": null
+   },
+   {
+    "model": "h1_tiros",
+    "logloss": 0.98815,
+    "rps": 0.20101,
+    "ficha": "003",
+    "cumple_criterio": true
+   },
+   {
+    "model": "dc006",
+    "logloss": 0.98782,
+    "rps": 0.20102,
+    "ficha": "006",
+    "cumple_criterio": false
+   }
+  ],
+  "comparisons": {
+   "dc005": [
+    {
+     "comparación": "log-loss dc005 − dc_justo",
+     "delta": -0.00225,
+     "ic_95": "[-0.00337, -0.00116]"
+    },
+    {
+     "comparación": "RPS dc005 − dc_justo",
+     "delta": -0.00068,
+     "ic_95": "[-0.00103, -0.00033]"
+    },
+    {
+     "comparación": "log-loss dc005 − catboost_pi",
+     "delta": -0.00229,
+     "ic_95": "[-0.00464, +0.00008]"
+    },
+    {
+     "comparación": "RPS dc005 − catboost_pi",
+     "delta": -0.00039,
+     "ic_95": "[-0.00104, +0.00029]"
+    },
+    {
+     "comparación": "log-loss h1_tiros − dc005",
+     "delta": -0.0002,
+     "ic_95": "[-0.00169, +0.00141]"
+    },
+    {
+     "comparación": "RPS h1_tiros − dc005",
+     "delta": -0.00017,
+     "ic_95": "[-0.00064, +0.00032]"
+    }
+   ],
+   "h1_vs_dc005_dependence": [
+    {
+     "esquema": "bloques de fecha de decisión (manda)",
+     "ic_95": "[-0.00169, +0.00141]"
+    },
+    {
+     "esquema": "bloques liga × temporada",
+     "ic_95": "[-0.00183, +0.00137]"
+    },
+    {
+     "esquema": "t sobre 5 temporadas",
+     "ic_95": "t = -0.24"
+    }
+   ],
+   "dc006_criterion": [
+    {
+     "comparacion": "dc006 − dc005",
+     "medida": "Δ log-loss, bloques de fecha (manda)",
+     "delta": -0.00054,
+     "ic_95": "[-0.00106, -0.00001]"
+    },
+    {
+     "comparacion": "dc006 − dc005",
+     "medida": "Δ log-loss, liga × temporada",
+     "delta": null,
+     "ic_95": "[-0.00110, +0.00002]"
+    },
+    {
+     "comparacion": "dc006 − dc005",
+     "medida": "Δ RPS",
+     "delta": -0.00016,
+     "ic_95": "[-0.00032, -0.00000]"
+    }
+   ],
+   "h1": [
+    {
+     "modelo": "h1_goles",
+     "contra": "dixon_coles",
+     "n": 8954,
+     "dlogloss": -0.00033,
+     "ic_logloss": "[-0.00281, +0.00203]",
+     "p_unilateral": 0.37581,
+     "drps": -5e-05,
+     "ic_rps": "[-0.00081, +0.00069]",
+     "p_holm": null
+    },
+    {
+     "modelo": "h1_goles",
+     "contra": "catboost_pi",
+     "n": 8954,
+     "dlogloss": 0.00081,
+     "ic_logloss": "[-0.00171, +0.00327]",
+     "p_unilateral": 0.72964,
+     "drps": 0.00051,
+     "ic_rps": "[-0.00018, +0.00125]",
+     "p_holm": null
+    },
+    {
+     "modelo": "h1_tiros",
+     "contra": "dixon_coles",
+     "n": 8954,
+     "dlogloss": -0.00363,
+     "ic_logloss": "[-0.00553, -0.00181]",
+     "p_unilateral": 0.0005,
+     "drps": -0.00112,
+     "ic_rps": "[-0.00168, -0.00056]",
+     "p_holm": 0.0015
+    },
+    {
+     "modelo": "h1_tiros",
+     "contra": "catboost_pi",
+     "n": 8954,
+     "dlogloss": -0.00249,
+     "ic_logloss": "[-0.00504, +0.00012]",
+     "p_unilateral": 0.03198,
+     "drps": -0.00056,
+     "ic_rps": "[-0.00126, +0.00022]",
+     "p_holm": null
+    }
+   ]
+  },
+  "h1_by_league": [
+   {
+    "grupo": "D1",
+    "catboost_pi": 0.996,
+    "dixon_coles": 0.9965,
+    "h1_goles": 0.995,
+    "h1_tiros": 0.9938
+   },
+   {
+    "grupo": "E0",
+    "catboost_pi": 0.9785,
+    "dixon_coles": 0.9763,
+    "h1_goles": 0.9779,
+    "h1_tiros": 0.9741
+   },
+   {
+    "grupo": "F1",
+    "catboost_pi": 1.0171,
+    "dixon_coles": 1.0153,
+    "h1_goles": 1.0188,
+    "h1_tiros": 1.0111
+   },
+   {
+    "grupo": "I1",
+    "catboost_pi": 0.9752,
+    "dixon_coles": 0.9807,
+    "h1_goles": 0.9806,
+    "h1_tiros": 0.9765
+   },
+   {
+    "grupo": "SP1",
+    "catboost_pi": 0.9899,
+    "dixon_coles": 0.9932,
+    "h1_goles": 0.9881,
+    "h1_tiros": 0.9885
+   }
+  ],
+  "h1_by_season": [
+   {
+    "grupo": 2019,
+    "catboost_pi": 0.9857,
+    "dixon_coles": 0.9877,
+    "h1_goles": 0.9846,
+    "h1_tiros": 0.9844
+   },
+   {
+    "grupo": 2020,
+    "catboost_pi": 1.0059,
+    "dixon_coles": 1.0027,
+    "h1_goles": 1.0111,
+    "h1_tiros": 1.0036
+   },
+   {
+    "grupo": 2021,
+    "catboost_pi": 0.9904,
+    "dixon_coles": 0.993,
+    "h1_goles": 0.9929,
+    "h1_tiros": 0.9892
+   },
+   {
+    "grupo": 2022,
+    "catboost_pi": 0.9957,
+    "dixon_coles": 0.998,
+    "h1_goles": 0.9944,
+    "h1_tiros": 0.9915
+   },
+   {
+    "grupo": 2023,
+    "catboost_pi": 0.9745,
+    "dixon_coles": 0.9768,
+    "h1_goles": 0.9731,
+    "h1_tiros": 0.9711
+   }
+  ],
+  "market_a3": {
+   "period": "2012/13–2023/24 (Pinnacle desde 2012/13; promedio y Bet365 de cierre desde 2019/20)",
+   "devig_methods": [
+    {
+     "casa": "ps",
+     "momento": "close",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "n": 21733,
+     "log_loss": 0.962929,
+     "ece": 0.008194
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "desde": 2012,
+     "metodo": "power",
+     "n": 21733,
+     "log_loss": 0.962789,
+     "ece": 0.007138
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "desde": 2012,
+     "metodo": "shin",
+     "n": 21733,
+     "log_loss": 0.962806,
+     "ece": 0.007167
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "n": 21710,
+     "log_loss": 0.965742,
+     "ece": 0.008026
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "power",
+     "n": 21710,
+     "log_loss": 0.965583,
+     "ece": 0.006612
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "shin",
+     "n": 21710,
+     "log_loss": 0.965612,
+     "ece": 0.006834
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "n": 21736,
+     "log_loss": 0.966071,
+     "ece": 0.010637
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "power",
+     "n": 21736,
+     "log_loss": 0.965454,
+     "ece": 0.007487
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "shin",
+     "n": 21736,
+     "log_loss": 0.965581,
+     "ece": 0.007992
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "n": 21731,
+     "log_loss": 0.966244,
+     "ece": 0.00929
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "power",
+     "n": 21731,
+     "log_loss": 0.965801,
+     "ece": 0.007686
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "shin",
+     "n": 21731,
+     "log_loss": 0.965859,
+     "ece": 0.007866
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "multiplicative",
+     "n": 8955,
+     "log_loss": 0.971082,
+     "ece": 0.01193
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "power",
+     "n": 8955,
+     "log_loss": 0.970946,
+     "ece": 0.010176
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "shin",
+     "n": 8955,
+     "log_loss": 0.970896,
+     "ece": 0.010354
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "multiplicative",
+     "n": 8954,
+     "log_loss": 0.971261,
+     "ece": 0.014142
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "power",
+     "n": 8954,
+     "log_loss": 0.971283,
+     "ece": 0.012094
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "shin",
+     "n": 8954,
+     "log_loss": 0.971153,
+     "ece": 0.012194
+    }
+   ],
+   "flb_slope": [
+    {
+     "casa": "ps",
+     "momento": "close",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "pendiente": 1.050448,
+     "ic": "[1.021, 1.081]"
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "desde": 2012,
+     "metodo": "shin",
+     "pendiente": 1.024731,
+     "ic": "[0.995, 1.054]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "pendiente": 1.050047,
+     "ic": "[1.019, 1.081]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "shin",
+     "pendiente": 1.023622,
+     "ic": "[0.993, 1.054]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "pendiente": 1.086946,
+     "ic": "[1.055, 1.119]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "shin",
+     "pendiente": 1.037062,
+     "ic": "[1.006, 1.068]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "multiplicative",
+     "pendiente": 1.069307,
+     "ic": "[1.037, 1.101]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "desde": 2012,
+     "metodo": "shin",
+     "pendiente": 1.017919,
+     "ic": "[0.988, 1.048]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "multiplicative",
+     "pendiente": 1.056779,
+     "ic": "[1.009, 1.106]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "shin",
+     "pendiente": 1.013311,
+     "ic": "[0.967, 1.061]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "multiplicative",
+     "pendiente": 1.051736,
+     "ic": "[1.004, 1.102]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "desde": 2019,
+     "metodo": "shin",
+     "pendiente": 0.997599,
+     "ic": "[0.952, 1.046]"
+    }
+   ],
+   "flb_roi_by_odds": [
+    {
+     "casa": "ps",
+     "momento": "close",
+     "rango_cuota": "[1.0, 1.5)",
+     "n": 4328,
+     "p_implicita_bruta": 0.766141,
+     "frecuencia": 0.766174,
+     "roi": 0.001123,
+     "roi_ic": "[-0.016, +0.019]"
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "rango_cuota": "[1.5, 2.0)",
+     "n": 7182,
+     "p_implicita_bruta": 0.578404,
+     "frecuencia": 0.573517,
+     "roi": -0.008335,
+     "roi_ic": "[-0.029, +0.012]"
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "rango_cuota": "[2.0, 3.0)",
+     "n": 12665,
+     "p_implicita_bruta": 0.412199,
+     "frecuencia": 0.404422,
+     "roi": -0.020481,
+     "roi_ic": "[-0.038, -0.004]"
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "rango_cuota": "[3.0, 5.0)",
+     "n": 29005,
+     "p_implicita_bruta": 0.272722,
+     "frecuencia": 0.263403,
+     "roi": -0.036879,
+     "roi_ic": "[-0.051, -0.021]"
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "rango_cuota": "[5.0, 10.0)",
+     "n": 9362,
+     "p_implicita_bruta": 0.155973,
+     "frecuencia": 0.146336,
+     "roi": -0.056372,
+     "roi_ic": "[-0.105, -0.009]"
+    },
+    {
+     "casa": "ps",
+     "momento": "close",
+     "rango_cuota": "[10.0, 1000.0)",
+     "n": 2657,
+     "p_implicita_bruta": 0.070689,
+     "frecuencia": 0.062476,
+     "roi": -0.134622,
+     "roi_ic": "[-0.266, +0.008]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "rango_cuota": "[1.0, 1.5)",
+     "n": 4283,
+     "p_implicita_bruta": 0.763691,
+     "frecuencia": 0.76325,
+     "roi": 0.00038734531870183905,
+     "roi_ic": "[-0.017, +0.017]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "rango_cuota": "[1.5, 2.0)",
+     "n": 7162,
+     "p_implicita_bruta": 0.577461,
+     "frecuencia": 0.57107,
+     "roi": -0.011778,
+     "roi_ic": "[-0.032, +0.008]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "rango_cuota": "[2.0, 3.0)",
+     "n": 12684,
+     "p_implicita_bruta": 0.413938,
+     "frecuencia": 0.402554,
+     "roi": -0.030518,
+     "roi_ic": "[-0.049, -0.012]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "rango_cuota": "[3.0, 5.0)",
+     "n": 29429,
+     "p_implicita_bruta": 0.271906,
+     "frecuencia": 0.263685,
+     "roi": -0.033359,
+     "roi_ic": "[-0.048, -0.017]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "rango_cuota": "[5.0, 10.0)",
+     "n": 9004,
+     "p_implicita_bruta": 0.156403,
+     "frecuencia": 0.145824,
+     "roi": -0.068975,
+     "roi_ic": "[-0.116, -0.022]"
+    },
+    {
+     "casa": "ps",
+     "momento": "pre",
+     "rango_cuota": "[10.0, 1000.0)",
+     "n": 2568,
+     "p_implicita_bruta": 0.071319,
+     "frecuencia": 0.066978,
+     "roi": -0.088941,
+     "roi_ic": "[-0.225, +0.050]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "rango_cuota": "[1.0, 1.5)",
+     "n": 4532,
+     "p_implicita_bruta": 0.765671,
+     "frecuencia": 0.759488,
+     "roi": -0.00703,
+     "roi_ic": "[-0.024, +0.010]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "rango_cuota": "[1.5, 2.0)",
+     "n": 7339,
+     "p_implicita_bruta": 0.576371,
+     "frecuencia": 0.563973,
+     "roi": -0.021621,
+     "roi_ic": "[-0.042, -0.001]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "rango_cuota": "[2.0, 3.0)",
+     "n": 13356,
+     "p_implicita_bruta": 0.413014,
+     "frecuencia": 0.392258,
+     "roi": -0.053586,
+     "roi_ic": "[-0.069, -0.038]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "rango_cuota": "[3.0, 5.0)",
+     "n": 29572,
+     "p_implicita_bruta": 0.276185,
+     "frecuencia": 0.258657,
+     "roi": -0.067192,
+     "roi_ic": "[-0.082, -0.051]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "rango_cuota": "[5.0, 10.0)",
+     "n": 8270,
+     "p_implicita_bruta": 0.15632,
+     "frecuencia": 0.137606,
+     "roi": -0.119747,
+     "roi_ic": "[-0.167, -0.072]"
+    },
+    {
+     "casa": "avg",
+     "momento": "pre",
+     "rango_cuota": "[10.0, 1000.0)",
+     "n": 2139,
+     "p_implicita_bruta": 0.072774,
+     "frecuencia": 0.060309,
+     "roi": -0.19094,
+     "roi_ic": "[-0.327, -0.055]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "rango_cuota": "[1.0, 1.5)",
+     "n": 4415,
+     "p_implicita_bruta": 0.773621,
+     "frecuencia": 0.760362,
+     "roi": -0.016505,
+     "roi_ic": "[-0.033, +0.001]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "rango_cuota": "[1.5, 2.0)",
+     "n": 7373,
+     "p_implicita_bruta": 0.583417,
+     "frecuencia": 0.566527,
+     "roi": -0.02942,
+     "roi_ic": "[-0.050, -0.010]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "rango_cuota": "[2.0, 3.0)",
+     "n": 12743,
+     "p_implicita_bruta": 0.42036,
+     "frecuencia": 0.397787,
+     "roi": -0.056519,
+     "roi_ic": "[-0.074, -0.040]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "rango_cuota": "[3.0, 5.0)",
+     "n": 29385,
+     "p_implicita_bruta": 0.278577,
+     "frecuencia": 0.262175,
+     "roi": -0.061622,
+     "roi_ic": "[-0.076, -0.045]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "rango_cuota": "[5.0, 10.0)",
+     "n": 8893,
+     "p_implicita_bruta": 0.160095,
+     "frecuencia": 0.142584,
+     "roi": -0.109946,
+     "roi_ic": "[-0.156, -0.063]"
+    },
+    {
+     "casa": "b365",
+     "momento": "pre",
+     "rango_cuota": "[10.0, 1000.0)",
+     "n": 2384,
+     "p_implicita_bruta": 0.075171,
+     "frecuencia": 0.065436,
+     "roi": -0.152265,
+     "roi_ic": "[-0.281, -0.013]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "rango_cuota": "[1.0, 1.5)",
+     "n": 1834,
+     "p_implicita_bruta": 0.759244,
+     "frecuencia": 0.741549,
+     "roi": -0.020796,
+     "roi_ic": "[-0.046, +0.006]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "rango_cuota": "[1.5, 2.0)",
+     "n": 3145,
+     "p_implicita_bruta": 0.577712,
+     "frecuencia": 0.570747,
+     "roi": -0.0127,
+     "roi_ic": "[-0.043, +0.019]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "rango_cuota": "[2.0, 3.0)",
+     "n": 5481,
+     "p_implicita_bruta": 0.409875,
+     "frecuencia": 0.391717,
+     "roi": -0.046154,
+     "roi_ic": "[-0.072, -0.020]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "rango_cuota": "[3.0, 5.0)",
+     "n": 11959,
+     "p_implicita_bruta": 0.272821,
+     "frecuencia": 0.257547,
+     "roi": -0.059484,
+     "roi_ic": "[-0.085, -0.035]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "rango_cuota": "[5.0, 10.0)",
+     "n": 3700,
+     "p_implicita_bruta": 0.157305,
+     "frecuencia": 0.139459,
+     "roi": -0.113851,
+     "roi_ic": "[-0.182, -0.048]"
+    },
+    {
+     "casa": "avg",
+     "momento": "close",
+     "rango_cuota": "[10.0, 1000.0)",
+     "n": 746,
+     "p_implicita_bruta": 0.074929,
+     "frecuencia": 0.076408,
+     "roi": 0.031877,
+     "roi_ic": "[-0.232, +0.290]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "rango_cuota": "[1.0, 1.5)",
+     "n": 1812,
+     "p_implicita_bruta": 0.768355,
+     "frecuencia": 0.74117,
+     "roi": -0.033366,
+     "roi_ic": "[-0.060, -0.008]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "rango_cuota": "[1.5, 2.0)",
+     "n": 3267,
+     "p_implicita_bruta": 0.584678,
+     "frecuencia": 0.571472,
+     "roi": -0.023535,
+     "roi_ic": "[-0.054, +0.009]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "rango_cuota": "[2.0, 3.0)",
+     "n": 5259,
+     "p_implicita_bruta": 0.416906,
+     "frecuencia": 0.390949,
+     "roi": -0.062582,
+     "roi_ic": "[-0.088, -0.037]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "rango_cuota": "[3.0, 5.0)",
+     "n": 11907,
+     "p_implicita_bruta": 0.275126,
+     "frecuencia": 0.260015,
+     "roi": -0.056695,
+     "roi_ic": "[-0.081, -0.033]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "rango_cuota": "[5.0, 10.0)",
+     "n": 3863,
+     "p_implicita_bruta": 0.161337,
+     "frecuencia": 0.137976,
+     "roi": -0.143554,
+     "roi_ic": "[-0.207, -0.077]"
+    },
+    {
+     "casa": "b365",
+     "momento": "close",
+     "rango_cuota": "[10.0, 1000.0)",
+     "n": 754,
+     "p_implicita_bruta": 0.078025,
+     "frecuencia": 0.078249,
+     "roi": 0.029178,
+     "roi_ic": "[-0.204, +0.302]"
+    }
+   ],
+   "pre_vs_close": [
+    {
+     "casa": "ps",
+     "desde": 2012,
+     "n": 21709,
+     "ll_pre": 0.96562,
+     "ll_cierre": 0.962964,
+     "dif_pre_menos_cierre": 0.002655,
+     "ic": "[+0.00167, +0.00367]",
+     "p": 1.7588522172040655e-07,
+     "corr_movimiento_residuo": 0.054845
+    },
+    {
+     "casa": "avg",
+     "desde": 2019,
+     "n": 8954,
+     "ll_pre": 0.973431,
+     "ll_cierre": 0.970875,
+     "dif_pre_menos_cierre": 0.002555,
+     "ic": "[+0.00109, +0.00398]",
+     "p": 0.0004344375566947001,
+     "corr_movimiento_residuo": 0.053058
+    },
+    {
+     "casa": "b365",
+     "desde": 2019,
+     "n": 8950,
+     "ll_pre": 0.973913,
+     "ll_cierre": 0.970991,
+     "dif_pre_menos_cierre": 0.002922,
+     "ic": "[+0.00135, +0.00448]",
+     "p": 0.00031602955254084186,
+     "corr_movimiento_residuo": 0.055995
+    }
+   ]
+  }
+ }
+}

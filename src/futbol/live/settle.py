@@ -1,11 +1,14 @@
 """Liquidación de predicciones selladas (fase A7): `python -m futbol.live.settle`.
 
-Para cada `predictions/AAAA-MM-DD.json` con partidos ya terminados:
-  1. Resultado: primero `live_history.parquet` (Football-Data refrescado a mano + resultados ya
-     traídos). Si falta y se pasa `--scores`, el endpoint `scores` de The Odds API, solo para las
-     ligas que lo necesitan (regla de abajo). Los resultados nuevos se agregan a la historia en el
-     repo PRIVADO de datos y la respuesta cruda se guarda ahí mismo (`live/scores/`). Ningún job
-     automático toca football-data.co.uk.
+Corre cada día, haya o no predicciones selladas:
+  0. Historia: con `--scores`, el endpoint `scores` de The Odds API completa
+     `live_history.parquet` con TODOS los partidos terminados (no solo los sellados) de las ligas
+     que, según los snapshots, tuvieron partidos en los últimos 3 días y aún les falta resultado
+     (regla de gasto de abajo). Así la historia no queda con huecos y `predict` puede exigirla al
+     día. Los resultados nuevos van al repo PRIVADO de datos y la respuesta cruda se guarda ahí
+     mismo (`live/scores/`). Ningún job automático toca football-data.co.uk.
+Luego, para cada `predictions/AAAA-MM-DD.json` con partidos ya terminados:
+  1. Resultado: desde `live_history.parquet` (Football-Data refrescado a mano + `scores`).
   2. Cierre: último snapshot propio tomado antes del inicio que tenga el partido (A.7, punto 4),
      con la jerarquía Pinnacle → Betfair Exchange → promedio y Shin.
   3. Métricas por partido: log-loss y RPS del modelo, del mercado al sellar y del cierre.
@@ -15,10 +18,16 @@ Para cada `predictions/AAAA-MM-DD.json` con partidos ya terminados:
 
 Presupuesto de `scores` (The Odds API, plan gratuito 500 créditos/mes): con `daysFrom` cuesta 2
 créditos por liga. Una liga se consulta solo si tiene partidos terminados sin resultado en los
-últimos 3 días Y (no le quedan partidos de esta ventana en las próximas 20 h, o el pendiente más
-antiguo tiene ≥ 48 h y saldría de la ventana de 3 días antes de la próxima corrida diaria). Eso da
-≈ 1,5 consultas por liga y jornada: ≈ 5 ligas × 5,5 jornadas × 1,5 × 2 ≈ 80 créditos/mes. Además,
-no consulta si los créditos restantes conocidos bajan de `MIN_CREDITS_RESERVE`.
+últimos 3 días (según los snapshots) Y (no le quedan partidos en las próximas 20 h, o el pendiente
+más antiguo tiene ≥ 48 h y saldría de la ventana de 3 días antes de la próxima corrida diaria). Eso
+da ≈ 1,5 consultas por liga y jornada: ≈ 5 ligas × 5,5 jornadas × 1,5 × 2 ≈ 80 créditos/mes.
+
+Reserva: no consulta si después de la consulta quedarían menos de
+min(`MIN_CREDITS_RESERVE` = 60, créditos que los snapshots programados gastan hasta el próximo
+reinicio del cupo). 60 créditos ≈ 4,5 días de snapshots en el peor caso (415 en 31 días). El tope
+por lo programado evita que la reserva corte `scores` en los últimos días de un mes normal, cuando
+lo que queda ya alcanza para los snapshots restantes. Día de reinicio: `ODDS_API_RESET_DAY`
+(1 por defecto; verificarlo en el panel de The Odds API). Detalle en `docs/operacion_vivo.md`.
 """
 
 from __future__ import annotations
@@ -48,6 +57,13 @@ WAIT_FOR_ROUND = pd.Timedelta(hours=20)
 FORCE_AFTER = pd.Timedelta(hours=48)
 GIVE_UP_AFTER = pd.Timedelta(days=10)
 MIN_CREDITS_RESERVE = 60
+# Calendario de .github/workflows/odds-snapshot.yml (día de semana de Python, lunes = 0):
+# (días, horas UTC, créditos por corrida de las 5 ligas).
+SNAPSHOT_SCHEDULE = (
+    ((1, 4), (16,), 15),               # decision: martes y viernes 16:00 (h2h+spreads+totals)
+    ((5, 6), (13, 15, 17, 19), 5),     # close fin de semana
+    ((0, 1, 2, 3), (18,), 5),          # close lunes a jueves
+)
 PAPER_CLV_ENABLED = False  # placeholder: la regla de apuesta aún no existe (A.8)
 OUTCOMES = "hda"
 
@@ -111,25 +127,60 @@ def results_index(hist: pd.DataFrame) -> dict[tuple, tuple[int, int, str]]:
             for r in h.itertuples()}
 
 
-def leagues_to_query(sealed: list[dict], known: dict, now: pd.Timestamp) -> list[str]:
-    """Regla de gasto de `scores` (ver docstring del módulo)."""
+def scores_window(now: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """Inicios que importan a la regla de gasto: los que `scores` todavía devuelve (3 días) y los
+    de las próximas 20 h."""
+    return (now - pd.Timedelta(days=SCORES_DAYS_FROM) + pd.Timedelta(hours=1),
+            now + WAIT_FOR_ROUND + pd.Timedelta(seconds=1))
+
+
+def leagues_to_query(events: pd.DataFrame, known: dict, now: pd.Timestamp) -> list[str]:
+    """Regla de gasto de `scores` (ver docstring del módulo). `events`: partidos de los snapshots
+    (`fixtures.expected_events`) con league, season, home, away y kickoff_utc."""
     out = []
     by_lg: dict[str, list[pd.Timestamp]] = {}
     upcoming: dict[str, bool] = {}
-    for doc in sealed:
-        for m in doc["matches"]:
-            ko = pd.Timestamp(m["kickoff_utc"])
-            lg = m["league"]
-            if now - FINISH_AFTER < ko <= now + WAIT_FOR_ROUND:
-                upcoming[lg] = True
-            done = ko <= now - FINISH_AFTER
-            fresh = ko >= now - pd.Timedelta(days=SCORES_DAYS_FROM) + pd.Timedelta(hours=1)
-            if done and fresh and _key(lg, m["season"], m["home"], m["away"]) not in known:
-                by_lg.setdefault(lg, []).append(ko)
+    lo, _ = scores_window(now)
+    for m in events.itertuples():
+        ko = pd.Timestamp(m.kickoff_utc)
+        lg = m.league
+        if now - FINISH_AFTER < ko <= now + WAIT_FOR_ROUND:
+            upcoming[lg] = True
+        done = ko <= now - FINISH_AFTER
+        if done and ko >= lo and _key(lg, m.season, m.home, m.away) not in known:
+            by_lg.setdefault(lg, []).append(ko)
     for lg, kos in sorted(by_lg.items()):
         if not upcoming.get(lg) or now - min(kos) >= FORCE_AFTER:
             out.append(lg)
     return out
+
+
+def next_reset(now: pd.Timestamp, day: int | None = None) -> pd.Timestamp:
+    """Próximo reinicio del cupo mensual (00:00 UTC del día `ODDS_API_RESET_DAY`)."""
+    day = day or int(os.environ.get("ODDS_API_RESET_DAY") or 1)
+    if not 1 <= day <= 28:
+        raise SystemExit(f"ODDS_API_RESET_DAY debe estar entre 1 y 28 (recibí {day})")
+    cand = pd.Timestamp(year=now.year, month=now.month, day=day, tz="UTC")
+    while cand <= now:
+        cand = (cand + pd.offsets.MonthBegin(1)).replace(day=day)
+    return cand
+
+
+def snapshot_credits(start: pd.Timestamp, end: pd.Timestamp) -> int:
+    """Créditos que gastan los snapshots programados en (start, end]."""
+    total = 0
+    t = start.floor("h") + pd.Timedelta(hours=1)
+    while t <= end:
+        for days, hours, cost in SNAPSHOT_SCHEDULE:
+            if t.day_of_week in days and t.hour in hours:
+                total += cost
+        t += pd.Timedelta(hours=1)
+    return total
+
+
+def credit_reserve(now: pd.Timestamp) -> int:
+    """min(60, lo que los snapshots programados gastan hasta el reinicio del cupo)."""
+    return min(MIN_CREDITS_RESERVE, snapshot_credits(now, next_reset(now)))
 
 
 def last_known_credits() -> int | None:
@@ -245,37 +296,43 @@ def sealed_files(pred_dir: Path) -> list[Path]:
     return sorted(p for p in pred_dir.glob("????-??-??.json"))
 
 
+def update_history(now: pd.Timestamp, snaps: list[FX.Snapshot], get=requests.get) -> dict:
+    """Paso 0: completa la historia con `scores` para las ligas que lo necesitan. Devuelve el
+    índice de resultados ya actualizado."""
+    known = results_index(H.load())
+    key = (os.environ.get("ODDS_API_KEY") or "").strip()
+    if not key:
+        raise SystemExit("--scores requiere ODDS_API_KEY")
+    team_map = FX.load_team_map()
+    events = FX.expected_events(snaps, *scores_window(now), team_map)
+    lgs = leagues_to_query(events, known, now)
+    credits = last_known_credits()
+    need = CREDITS_PER_CALL * len(lgs)
+    reserve = credit_reserve(now)
+    if lgs and credits is not None and credits - need < reserve:
+        print(f"scores omitido: quedan {credits} créditos y la reserva es {reserve} "
+              f"(necesitaba {need})")
+        lgs = []
+    new = [scores_to_history(lg, fetch_scores(lg, key, now, get), team_map) for lg in lgs]
+    if not new:
+        print("scores: ninguna liga necesitaba consulta")
+        return known
+    added = H.append(pd.concat(new, ignore_index=True))
+    print(f"scores: {lgs} → {added} resultados nuevos en la historia (≈ {need} créditos)")
+    return results_index(H.load())
+
+
 def run(pred_dir: Path = PREDICTIONS, use_scores: bool = False,
         now: pd.Timestamp | None = None, get=requests.get) -> list[Path]:
     now = now or pd.Timestamp(datetime.now(UTC))
+    snaps = FX.list_snapshots()
+    # la historia se actualiza aunque no haya ningún sello (predict la exige al día)
+    known = update_history(now, snaps, get) if use_scores else results_index(H.load())
     files = sealed_files(pred_dir)
     if not files:
         print(f"No hay predicciones selladas en {pred_dir}")
         return []
     docs = {p: json.loads(p.read_text("utf-8")) for p in files}
-    hist = H.load()
-    known = results_index(hist)
-    if use_scores:
-        key = (os.environ.get("ODDS_API_KEY") or "").strip()
-        if not key:
-            raise SystemExit("--scores requiere ODDS_API_KEY")
-        lgs = leagues_to_query(list(docs.values()), known, now)
-        credits = last_known_credits()
-        need = CREDITS_PER_CALL * len(lgs)
-        if lgs and credits is not None and credits - need < MIN_CREDITS_RESERVE:
-            print(f"scores omitido: quedan {credits} créditos y la reserva es "
-                  f"{MIN_CREDITS_RESERVE} (necesitaba {need})")
-            lgs = []
-        team_map = FX.load_team_map()
-        new = [scores_to_history(lg, fetch_scores(lg, key, now, get), team_map) for lg in lgs]
-        if new:
-            added = H.append(pd.concat(new, ignore_index=True))
-            print(f"scores: {lgs} → {added} resultados nuevos en la historia "
-                  f"(≈ {need} créditos)")
-            known = results_index(H.load())
-        else:
-            print("scores: ninguna liga necesitaba consulta")
-    snaps = FX.list_snapshots()
     written = []
     sdir = pred_dir / "settled"
     for p, doc in docs.items():
