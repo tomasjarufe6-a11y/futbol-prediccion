@@ -36,3 +36,5 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: tests de más de 30 s (se excluyen con -m \"not slow\" / make test-fast)"]
+filterwarnings = ["error::FutureWarning"]

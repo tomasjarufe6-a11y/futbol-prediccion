@@ -47,6 +47,7 @@ import numpy as np
 import pandas as pd
 import requests
 
+from futbol.evaluation.metrics import logloss_rows, rps_rows
 from futbol.live import fixtures as FX
 from futbol.live import history as H
 from futbol.live.market import fair_probs
@@ -73,13 +74,13 @@ OUTCOMES = "hda"
 
 
 def logloss(p: np.ndarray, y: int) -> float:
-    return float(-np.log(max(p[y], 1e-15)))
+    """Log-loss de un partido (`metrics.logloss_rows`, recorte EPS = 1e-12)."""
+    return float(logloss_rows(np.asarray(p, float)[None, :], np.array([y]))[0])
 
 
 def rps(p: np.ndarray, y: int) -> float:
-    o = np.zeros(3)
-    o[y] = 1
-    return float(((np.cumsum(p)[:2] - np.cumsum(o)[:2]) ** 2).sum() / 2)
+    """RPS de un partido (`metrics.rps_rows`)."""
+    return float(rps_rows(np.asarray(p, float)[None, :], np.array([y]))[0])
 
 
 def paper_clv(p_model: np.ndarray, p_pre: np.ndarray | None, p_close: np.ndarray | None,

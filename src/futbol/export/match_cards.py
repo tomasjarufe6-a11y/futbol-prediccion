@@ -50,7 +50,7 @@ from futbol.models import walkforward as W
 
 OUT = ROOT / "web" / "public" / "data" / "matches"
 PF = FEATURES / "prueba_final"
-CONFIRM = "abro la prueba final una sola vez"
+CONFIRM = W.FINAL_TEST_CONFIRM
 VALID_SEASONS = list(range(W.VALID[0], W.VALID[1] + 1))   # 2019..2023
 FINAL_SEASONS = list(range(W.TEST[0], W.TEST[1] + 1))     # 2024..2025
 MAX_SEASON = W.TEST[1]                                     # nunca 2026/27
@@ -80,7 +80,7 @@ def fit_slog_season(tab: pd.DataFrame, s: int, cols: list[str]) -> dict:
     tr = tab[(tab["season"] < s) & tab["y"].notna() & tab[ok_cols].all(axis=1)]
     te = tab[tab["season"] == s]
     xtr, xte = S._standardize(tr, te, cols)
-    m = LogisticRegression(C=1.0, max_iter=1000, solver="lbfgs")
+    m = LogisticRegression(**S.LOGIT_PARAMS)
     m.fit(xtr, tr["y"].astype(int).to_numpy())
     p_ref, info = S._fit_predict("s_log", tr, te, cols)   # misma función que la validación
     p = m.predict_proba(xte)

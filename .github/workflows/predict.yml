@@ -39,6 +39,7 @@ jobs:
         with:
           fetch-depth: 0  # export busca el commit que selló cada archivo
       - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked  # falla si uv.lock no coincide con pyproject
 
       - name: Clonar repo privado de datos (snapshots + historia)
         env:

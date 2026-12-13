@@ -30,8 +30,9 @@ from futbol.evaluation.h1_compare import paired
 from futbol.evaluation.metrics import block_bootstrap, logloss_rows, rps_rows
 from futbol.evaluation.run import ratio_ci
 from futbol.models import walkforward as W
+from futbol.utils import sha256
 
-CONFIRM = "abro la prueba final una sola vez"
+CONFIRM = W.FINAL_TEST_CONFIRM
 OUT = REPORTS / "prueba_final"
 PF = FEATURES / "prueba_final"
 SCRATCH_ENSAYO = FEATURES / "ensayo"
@@ -42,8 +43,7 @@ NAMES = {"dixon_coles": "Dixon-Coles de referencia", "dc_justo": "DC-justo",
 
 
 def _sha(path: Path) -> str:
-    import hashlib
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return sha256(path)
 
 
 def _git(*args: str) -> str:
@@ -70,10 +70,9 @@ def predict_baselines_and_inputs(seasons: tuple[int, int],
     parts = {"dc_justo": [], "dc005": [], "dc006": []}
     for lg in sorted(b["league"].unique()):
         parts["dc_justo"].append(D.predict(b, seasons, pj["xi"], pj["lam"], pj["o"], [lg],
-                                           window_days=3 * 365, m=1.0, on_fail="fallback"))
+                                           window_days=D.WINDOW_DAYS, m=1.0, on_fail="fallback"))
         parts["dc005"].append(D.predict(b, seasons, p5["xi"], p5["lam"], p5["o"], [lg],
-                                        window_days=None if p5["window"] is None
-                                        else int(p5["window"]) * 365,
+                                        window_days=D.window_days(p5["window"]),
                                         m=p5["m"], on_fail="fallback"))
         parts["dc006"].append(dc006._predict(b, seasons, lg, p6["dc005"], p6["w_x"], p6["c1"],
                                              p6["c2"], p6["shot_lag_days"], on_fail="fallback"))

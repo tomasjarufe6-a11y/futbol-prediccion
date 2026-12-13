@@ -54,13 +54,14 @@ import numpy as np
 import pandas as pd
 
 from futbol.config import FEATURES, INTERIM, REPORTS, ROOT, TOP5, season_label
+from futbol.models import dc_fair as D
 from futbol.models import walkforward as W
 from futbol.models.dc_fair import FitFailed, fit_dc
 
 OUT = ROOT / "web" / "public" / "data" / "teams"
 FIRST_SEASON = 2014  # 2014/15
 LAST_SEASON = 2025  # 2025/26; 2026/27 no se mira (ficha 012)
-CONFIRM = "abro la prueba final una sola vez"
+CONFIRM = W.FINAL_TEST_CONFIRM
 DC005 = REPORTS / "dc005_params.json"
 DC006 = REPORTS / "dc006_params.json"
 NDEC = 4
@@ -140,7 +141,7 @@ def fit_league(base: pd.DataFrame, league: str, seasons: tuple[int, int], p: dic
             W.dev_limit(), seasons[1]):
         raise ValueError("La prueba final solo se abre con walkforward.final_test_open")
     xi, lam, o, m = p["xi"], p["lam"], p["o"], p["m"]
-    window_days = None if p["window"] is None else int(p["window"]) * 365
+    window_days = D.window_days(p["window"])
     L = base[base["league"] == league].copy()
     L["day"] = pd.to_datetime(L["date"]).dt.normalize()
     st = {s: sorted(set(t["home"]) | set(t["away"])) for s, t in L.groupby("season")}

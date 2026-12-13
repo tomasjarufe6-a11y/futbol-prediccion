@@ -39,13 +39,12 @@ def ece(p: np.ndarray, y: np.ndarray, bins: int = 10) -> float:
 def block_bootstrap(values: np.ndarray, blocks: np.ndarray, n: int = 2000,
                     seed: int = 0) -> tuple[float, float, float]:
     """IC 95 % de la MEDIA remuestreando bloques completos (jornadas). 1D o 2D."""
-    stat = np.mean
     rng = np.random.default_rng(seed)
     uniq, inv = np.unique(blocks, return_inverse=True)
     sums = np.zeros((len(uniq),) + values.shape[1:])
     np.add.at(sums, inv, values)
     counts = np.bincount(inv, minlength=len(uniq))
-    est = stat(values, axis=0) if values.ndim > 1 else stat(values)
+    est = np.mean(values, axis=0) if values.ndim > 1 else np.mean(values)
     draws = rng.integers(0, len(uniq), (n, len(uniq)))
     boot = sums[draws].sum(axis=1) / counts[draws].sum(axis=1).reshape(
         (n,) + (1,) * (values.ndim - 1))

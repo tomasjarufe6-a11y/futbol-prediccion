@@ -46,7 +46,7 @@ class ModelSpec:
 def _dc005(history: pd.DataFrame, fixtures: pd.DataFrame, decision: pd.Timestamp
            ) -> pd.DataFrame:
     p = json.loads((REPORTS / "dc005_params.json").read_text("utf-8"))
-    window = None if p["window"] is None else int(p["window"]) * 365
+    window = D.window_days(p["window"])
     return D.predict_live(history, fixtures, decision, p["xi"], p["lam"], p["o"],
                           window_days=window, m=p["m"])
 

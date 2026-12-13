@@ -44,6 +44,7 @@ def h1_data():
     return h1.prepare("tiros", 2023)
 
 
+@pytest.mark.slow
 def test_run_filter_default_reproduces_frozen_predictions(h1_data):
     """Con el parámetro nuevo en su valor por defecto, 2014–2023 sale igual que
     preds_h1_tiros.parquet (SHA congelado). Tolerancia 1e-12: el código anterior al cambio,
@@ -87,6 +88,7 @@ def test_run_filter_lag_ignores_recent_shots(h1_data):
 
 
 # ------------------------------------------------------------------ misma regla que el backtest
+@pytest.mark.slow
 def test_live_inputs_match_backtest_rule():
     """En una decisión de 2023 (historia del vivo hasta el día anterior), cada insumo en vivo da
     lo mismo que su versión de backtest: DC-tiros y DC-005 (w_x = 0) que preds_dc006 / dc005,
@@ -140,6 +142,7 @@ def _probs(inputs: dict[str, pd.DataFrame]) -> dict[str, np.ndarray]:
     return {k: v.set_index("match_id").sort_index()[PROBS].to_numpy() for k, v in inputs.items()}
 
 
+@pytest.mark.slow
 def test_live_inputs_ignore_matches_from_decision_day(live_case):
     """Mutante: inventar resultados y tiros de todo partido con día >= C (incluidos los que se
     predicen) y agregar partidos falsos con día >= C no cambia ningún insumo, ni el contexto,

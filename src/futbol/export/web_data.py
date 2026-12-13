@@ -33,14 +33,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from futbol.config import REPORTS, ROOT
+from futbol.config import REPORTS, ROOT, season_label
 from futbol.live.predict import CHALLENGER_SUBDIR, PREDICTIONS
+from futbol.models.walkforward import TEST, VALID
 
 WEB_DATA = ROOT / "web" / "public" / "data"
 EXPERIMENTS = ROOT / "docs" / "experimentos"
 DEFAULT_REPO = "tomasjarufe6-a11y/futbol-prediccion"
-FINAL_TEST_SEASONS = (2024, 2025)
-VALIDATION_LABEL = "2019/20–2023/24"
+FINAL_TEST_SEASONS = TEST
+VALIDATION_LABEL = f"{season_label(VALID[0])}–{season_label(VALID[1])}"
 # Ficha de cada modelo de la validación y si cumple el criterio pre-registrado de esa ficha.
 # None = la ficha no tiene criterio sobre ese modelo (baseline o referencia).
 MODEL_CARDS = {

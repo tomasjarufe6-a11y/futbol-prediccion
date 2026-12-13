@@ -16,7 +16,6 @@ la prueba final (con `max_season` permitido por `walkforward.dev_limit()`).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 import sys
@@ -29,6 +28,7 @@ from sklearn.linear_model import LogisticRegression
 
 from futbol.config import FEATURES, REPORTS
 from futbol.models.walkforward import TRAIN_FIRST, VALID, dev_limit
+from futbol.utils import sha256
 
 BASE_MODELS = ["dc005", "dc006", "h1_tiros", "catboost_pi"]
 CONTEXT = ["no_crowd", "rest_diff", "promoted_home", "promoted_away"]
@@ -38,15 +38,13 @@ CLIP = 1e-12
 T_BOUNDS = (0.5, 2.0)
 CB_PARAMS = dict(loss_function="MultiClass", iterations=500, depth=3, learning_rate=0.03,
                  l2_leaf_reg=10, random_seed=0, thread_count=4, verbose=False)
+# S-log: L2 con alpha = 1/C, C = 1 (scikit-learn >= 1.10 depreca `C`; alpha = 1/C es idéntico)
+LOGIT_PARAMS = dict(alpha=1.0, solver="lbfgs", max_iter=1000)
 CANDIDATES = ("s_log", "s_cb")
 INDIVIDUAL = ("dc006", "h1_tiros")
 SIMPLICITY = ("dc006", "h1_tiros", "s_log", "s_cb")  # desempate (< 1e-5)
 TIE = 1e-5
 BRONZE_BASELINES = ["dixon_coles", "dc_justo", "dc005", "catboost_pi"]
-
-
-def sha256(path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def promoted_flags(base: pd.DataFrame) -> pd.DataFrame:
@@ -111,7 +109,7 @@ def _fit_predict(name: str, tr: pd.DataFrame, te: pd.DataFrame, cols: list[str])
     y = tr["y"].astype(int).to_numpy()
     if name == "s_log":
         xtr, xte = _standardize(tr, te, cols)
-        m = LogisticRegression(C=1.0, max_iter=1000, solver="lbfgs")
+        m = LogisticRegression(**LOGIT_PARAMS)
         m.fit(xtr, y)
         info = {"coef": m.coef_.round(5).tolist(), "intercept": m.intercept_.round(5).tolist(),
                 "n_iter": int(m.n_iter_.max())}
@@ -229,6 +227,12 @@ def validate_cmd(use_h2: bool) -> None:
     report(use_h2)
 
 
+def _logit_spec() -> dict:
+    """Especificación del logit como quedó congelada en modelo_puro.json (en términos de C)."""
+    return {"C": 1.0 / LOGIT_PARAMS["alpha"],
+            **{k: v for k, v in LOGIT_PARAMS.items() if k != "alpha"}}
+
+
 def freeze_cmd() -> None:
     sel = json.loads((REPORTS / "stack_seleccion.json").read_text("utf-8"))
     use_h2 = sel["use_h2"]
@@ -246,7 +250,7 @@ def freeze_cmd() -> None:
            "commit_codigo": git_head(), "logloss_validacion": sel["logloss"],
            "especificacion": {"base": BASE_MODELS, "contexto": CONTEXT,
                               "h2": H2_COLS if use_h2 else [], "cb": CB_PARAMS,
-                              "logit": {"C": 1.0, "solver": "lbfgs", "max_iter": 1000},
+                              "logit": _logit_spec(),
                               "T_bounds": T_BOUNDS, "first_pred": FIRST_PRED},
            "sha256": {k + ".parquet": v for k, v in files.items()},
            "h1_params_tiros.json": sha256(REPORTS / "h1_params_tiros.json"),

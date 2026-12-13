@@ -2,10 +2,10 @@ PY := uv run python
 .DEFAULT_GOAL := help
 
 help: ## Lista los comandos
-	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-22s %s\n", $$1, $$2}'
 
 setup: ## Instala dependencias
-	uv sync
+	uv sync --locked
 
 data: ## Descarga Football-Data (caché) y arma la tabla maestra
 	$(PY) -m futbol.ingest.football_data
@@ -85,8 +85,23 @@ prueba-final-ensayo: ## Fichas 008/009: ensayo general con 2022/23-2023/24 (vía
 prueba-final-predecir: ## Fase A: predicciones 2024/25-2025/26 sin métricas
 	$(PY) -m futbol.evaluation.prueba_final predecir
 
-prueba-final-evaluar: ## Fase B (UNA vez): registra la mirada, la sube y evalúa
-	$(PY) -m futbol.evaluation.prueba_final evaluar --confirmo "abro la prueba final una sola vez"
+prueba-final-evaluar: ## Fase B (UNA vez): exige CONFIRMO="<frase de walkforward.FINAL_TEST_CONFIRM>"
+	$(if $(CONFIRMO),,$(error Falta CONFIRMO: la frase exacta de walkforward.FINAL_TEST_CONFIRM))
+	$(PY) -m futbol.evaluation.prueba_final evaluar --confirmo "$(CONFIRMO)"
+
+correctiva-r3: ## Corrida correctiva H1-tiros-r3 (solo tras la mirada de la prueba final)
+	$(PY) -m futbol.evaluation.correctiva_r3
+
+muestra-2627-predecir: ## Ficha 012, fase A: predicciones 2026/27 sin métricas
+	$(PY) -m futbol.evaluation.muestra_2627 predecir
+
+muestra-2627-evaluar: ## Ficha 012, fase B (UNA vez): exige CONFIRMO="<walkforward.HOLDOUT_2026_CONFIRM>"
+	$(if $(CONFIRMO),,$(error Falta CONFIRMO: la frase exacta de walkforward.HOLDOUT_2026_CONFIRM))
+	$(PY) -c "import sys; from futbol.models.walkforward import HOLDOUT_2026_CONFIRM as C; sys.exit(0 if sys.argv[1] == C else 'CONFIRMO no coincide con HOLDOUT_2026_CONFIRM')" "$(CONFIRMO)"
+	$(PY) -m futbol.evaluation.muestra_2627 evaluar
+
+live-inputs: ## Challenger S-log: congela reports/live_slog_2026.json (una vez)
+	$(PY) -m futbol.models.live_inputs freeze
 
 live-history: ## Vivo: exporta la historia propia para el repo privado (manual)
 	$(PY) -m futbol.live.history export
@@ -100,6 +115,20 @@ live-settle: ## Vivo: liquida predicciones selladas
 web-data: ## Exporta los JSON de la web -> web/public/data/
 	$(PY) -m futbol.export.web_data
 
+web-teams: ## Explorador de equipos -> web/public/data/teams/
+	$(PY) -m futbol.export.teams
+
+web-replay: ## Máquina del tiempo -> web/public/data/replay/
+	$(PY) -m futbol.export.replay
+
+web-matches: ## Fichas de partido -> web/public/data/matches/
+	$(PY) -m futbol.export.match_cards
+
+web-paper: ## Saldo de papel -> web/public/data/paper.json
+	$(PY) -m futbol.export.paper
+
+web-all: web-data web-teams web-replay web-matches web-paper ## Todo el export de la web
+
 eval: ## Tabla comparativa reproducible (validación 2019/20-2023/24)
 	$(PY) -m futbol.evaluation.run
 
@@ -112,7 +141,15 @@ odds-snapshot: ## Guarda cuotas actuales de The Odds API (requiere ODDS_API_KEY)
 test: ## Tests (incluye test_no_leakage)
 	uv run pytest -q
 
+test-fast: ## Tests sin los marcados slow
+	uv run pytest -q -m "not slow"
+
 lint: ## Ruff
 	uv run ruff check src tests
 
-.PHONY: help setup data tm clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval dc005-grid dc005-predict dc005-eval dc006-grid dc006-predict dc006-eval h2-features h2-power h2-eval stack stack-freeze mercado prueba-final-ensayo prueba-final-predecir prueba-final-evaluar live-history live-predict live-settle web-data eval market-study odds-snapshot test lint
+check: lint test-fast ## Lint + tests rápidos
+
+.PHONY: help setup data tm clubelo data-report features baselines h1 h1-eval h1-explore dc-justo dc-justo-eval dc005-grid dc005-predict dc005-eval dc006-grid dc006-predict dc006-eval h2-features h2-power h2-eval stack stack-freeze mercado prueba-final-ensayo prueba-final-predecir prueba-final-evaluar correctiva-r3 \
+	muestra-2627-predecir muestra-2627-evaluar live-inputs live-history live-predict live-settle \
+	web-data web-teams web-replay web-matches web-paper web-all eval market-study odds-snapshot \
+	test test-fast lint check

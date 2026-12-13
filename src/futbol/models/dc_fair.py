@@ -25,6 +25,12 @@ from futbol.config import FEATURES
 from futbol.models.walkforward import MAX_DEV_SEASON, TRAIN_FIRST, dev_limit
 
 WINDOW_DAYS = 3 * 365
+
+
+def window_days(window: int | None) -> int | None:
+    """Ventana en temporadas -> días (365 por temporada); None = sin ventana."""
+    return None if window is None else int(window) * 365
+
 FIT_SEASONS = (2014, 2018)
 GRID = {"xi": [0.0009, 0.0018, 0.0036], "lam": [0.5, 2.0, 8.0], "o": [0.0, -0.15, -0.30]}
 MAXG = 11

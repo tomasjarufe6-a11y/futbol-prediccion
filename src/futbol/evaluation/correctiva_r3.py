@@ -22,7 +22,7 @@ import pandas as pd
 from futbol.config import FEATURES, REPORTS
 from futbol.evaluation.h1_compare import paired
 from futbol.evaluation.metrics import block_bootstrap, logloss_rows, rps_rows
-from futbol.evaluation.prueba_final import BASELINES, CONFIRM, NAMES, PF, _ci_str, _n, _sha
+from futbol.evaluation.prueba_final import BASELINES, NAMES, PF, _ci_str, _n, _sha
 from futbol.models import h1
 from futbol.models import stack as S
 from futbol.models import walkforward as W
@@ -37,7 +37,7 @@ def main() -> None:
         sys.exit("La corrida correctiva solo tiene sentido después de la mirada.")
     DEST.mkdir(parents=True, exist_ok=True)
     hp = json.loads((REPORTS / "h1_params_tiros.json").read_text("utf-8"))
-    with W.final_test_open(CONFIRM):
+    with W.final_test_open(W.FINAL_TEST_CONFIRM):
         df = h1.prepare("tiros", W.TEST[1])
         r3 = h1.run_filter(df, h1.Params(**hp), (W.TRAIN_FIRST, W.TEST[1]), shot_lag_days=3)
         r3.to_parquet(DEST / "preds_h1_tiros.parquet", index=False)

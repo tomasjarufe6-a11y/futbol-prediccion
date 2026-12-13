@@ -21,7 +21,7 @@ from scipy.optimize import minimize
 
 from futbol.config import FEATURES, INTERIM, REPORTS
 from futbol.evaluation.metrics import block_bootstrap
-from futbol.models.walkforward import dev_limit
+from futbol.models.walkforward import MAX_DEV_SEASON, VALID, dev_limit
 
 FIRST_FIT = 2017
 CLIP = 1e-12
@@ -211,11 +211,11 @@ def validate_cmd() -> None:
     from futbol.evaluation.metrics import logloss_rows
     sel = json.loads((REPORTS / "modelo_puro.json").read_text("utf-8"))
     decl = sel["declarado"]
-    mk = load_market(2023)
+    mk = load_market(MAX_DEV_SEASON)
     puro = pd.read_parquet(FEATURES / f"preds_{decl}.parquet").set_index("match_id")
-    blend, params = blend_walkforward(mk, puro, list(range(2018, 2024)))
+    blend, params = blend_walkforward(mk, puro, list(range(2018, VALID[1] + 1)))
     blend.reset_index().to_parquet(FEATURES / "preds_mezcla.parquet", index=False)
-    v = mk[(mk["season"] >= 2019) & mk["usable"] & mk["y"].notna()]
+    v = mk[(mk["season"] >= VALID[0]) & mk["usable"] & mk["y"].notna()]
     v = v[blend.reindex(v.index)[["m1_h"]].notna().to_numpy().ravel()]
     y = v["y"].astype(int).to_numpy()
     bl = v["matchweek_block"].to_numpy()
@@ -224,8 +224,8 @@ def validate_cmd() -> None:
     ll1 = logloss_rows(blend.loc[v.index, ["m1_h", "m1_d", "m1_a"]].to_numpy(), y)
     d1 = paired(ll1 - llm, bl, n=B, seed=SEED)[:3]
     d10 = paired(ll1 - ll0, bl, n=B, seed=SEED)[:3]
-    bets = h5_bets(mk[mk["season"] >= 2019], blend)
-    summ = bet_summary(bets, mk[(mk["season"] >= 2019) & mk["y"].notna()])
+    bets = h5_bets(mk[mk["season"] >= VALID[0]], blend)
+    summ = bet_summary(bets, mk[(mk["season"] >= VALID[0]) & mk["y"].notna()])
     out = {"declarado": decl, "n_usable": int(len(v)), "params": params,
            "logloss": {"mercado_pre": float(llm.mean()), "m0": float(ll0.mean()),
                        "m1": float(ll1.mean())},

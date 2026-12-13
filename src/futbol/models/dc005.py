@@ -35,7 +35,7 @@ TIE = 1e-6
 
 
 def _days(window):
-    return None if window is None else int(window) * 365
+    return D.window_days(window)
 
 
 def _job(args):

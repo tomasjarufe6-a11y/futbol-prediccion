@@ -37,7 +37,6 @@ días). La diferencia por partido es chica (media |Δp| ≈ 2e-4 en 2014–2023)
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import time
@@ -56,15 +55,12 @@ from futbol.models import dc_fair as D
 from futbol.models import h1 as H1
 from futbol.models import stack as S
 from futbol.models.baselines import catboost_pi_fit_predict
+from futbol.utils import sha256
 
 ARTIFACT = REPORTS / "live_slog_2026.json"
 PF = FEATURES / "prueba_final"
 TRAIN_SEASONS = (2014, 2025)
 NAME = "s_log"
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def _params(name: str) -> dict:
@@ -133,7 +129,7 @@ def shots_last_date(hp: pd.DataFrame) -> dict[str, str | None]:
 # ------------------------------------------------------------------ insumos
 def dc005_live(hp: pd.DataFrame, fixtures: pd.DataFrame, decision: pd.Timestamp) -> pd.DataFrame:
     p = _params("dc005_params.json")
-    w = None if p["window"] is None else int(p["window"]) * 365
+    w = D.window_days(p["window"])
     return D.predict_live(hp, fixtures, decision, p["xi"], p["lam"], p["o"], window_days=w,
                           m=p["m"])
 
@@ -150,7 +146,7 @@ def dc_shots_live(hp: pd.DataFrame, fixtures: pd.DataFrame, decision: pd.Timesta
     for lg, F in fixtures.groupby("league", sort=True):
         L = hp[hp["league"] == lg]
         if p5["window"] is not None:
-            L = L[L["day"] >= cut - pd.Timedelta(days=int(p5["window"]) * 365)]
+            L = L[L["day"] >= cut - pd.Timedelta(days=D.window_days(p5["window"]))]
         tr = L[["home", "away", "fthg", "ftag", "day"]].copy()
         xh, xa = shot_signal(L, p6["c1"], p6["c2"])
         usable = ((L["day"] + lag <= cut).to_numpy() & np.isfinite(xh) & np.isfinite(xa))
@@ -311,7 +307,8 @@ def training_table(max_season: int = TRAIN_SEASONS[1], preds_dir: Path = PF) -> 
 @contextmanager
 def _capture_logit():
     """Registra el `LogisticRegression` que ajusta `stack._fit_predict` (sin copiar su código)
-    para guardar sus coeficientes con precisión completa."""
+    para guardar sus coeficientes con precisión completa. La subclase hereda `__init__`, así que
+    recibe los mismos `stack.LOGIT_PARAMS` (alpha = 1/C)."""
     base_cls = S.LogisticRegression
     seen: list = []
 
@@ -326,6 +323,10 @@ def _capture_logit():
         yield seen
     finally:
         S.LogisticRegression = base_cls
+
+
+def _logit_c() -> str:
+    return f"{1.0 / S.LOGIT_PARAMS['alpha']:g}"
 
 
 def _input_files() -> dict[str, str]:
@@ -364,7 +365,9 @@ def fit_artifact() -> dict:
     sd[const] = 1.0
     art = {
         "model": NAME, "role": "challenger",
-        "spec": "stack._fit_predict('s_log', ...): LogisticRegression(C=1, lbfgs, max_iter=1000) "
+        # texto congelado en reports/live_slog_2026.json: C = 1/alpha de stack.LOGIT_PARAMS
+        "spec": f"stack._fit_predict('s_log', ...): LogisticRegression(C={_logit_c()}, "
+                f"{S.LOGIT_PARAMS['solver']}, max_iter={S.LOGIT_PARAMS['max_iter']}) "
                 "sobre columnas estandarizadas (media y DE poblacional del entrenamiento; "
                 "columnas constantes en 0); sin temperatura (ficha 008)",
         "train_seasons": list(TRAIN_SEASONS), "n_train": int(len(tr)),

@@ -50,7 +50,11 @@ def elo_fit_predict(train: pd.DataFrame, pred: pd.DataFrame) -> np.ndarray:
     def X(d):
         return np.column_stack([d["elo_diff"].to_numpy() / 100, enc.transform(d[["league"]])])
 
-    m = LogisticRegression(C=10.0, max_iter=2000).fit(X(train), train["y"].astype(int))
+    # Se mantiene C = 10 (deprecado en scikit-learn 1.10): alpha = 0.1 NO es bit a bit igual
+    # (0.1/n ≠ 1/(10·n) en coma flotante, |Δp| ~ 1e-16), y elo_logit es un baseline publicado.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="'C' was deprecated", category=FutureWarning)
+        m = LogisticRegression(C=10.0, max_iter=2000).fit(X(train), train["y"].astype(int))
     return _probs(m, X(pred))
 
 

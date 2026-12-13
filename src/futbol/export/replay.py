@@ -20,21 +20,16 @@ import json
 import numpy as np
 import pandas as pd
 
-from futbol.config import REPORTS, ROOT
+from futbol.config import FEATURES, REPORTS, ROOT, TOP5, season_label
+from futbol.models.walkforward import TEST, VALID
 
-FEATURES = ROOT / "data" / "features"
 OUT = ROOT / "web" / "public" / "data" / "replay"
-FIRST_SEASON, LAST_SEASON = 2019, 2025
-FINAL_TEST = (2024, 2025)
+FIRST_SEASON, LAST_SEASON = VALID[0], TEST[1]
+FINAL_TEST = TEST
 ROLE_VAL = "validación (aquí se eligió el modelo)"
 ROLE_FINAL = "prueba final (una sola mirada)"
-LEAGUES = {
-    "E0": "Premier League",
-    "SP1": "LaLiga",
-    "D1": "Bundesliga",
-    "I1": "Serie A",
-    "F1": "Ligue 1",
-}
+# Orden fijo del contrato de la web (distinto del de config.TOP5); los nombres vienen de TOP5.
+LEAGUES = {k: TOP5[k] for k in ("E0", "SP1", "D1", "I1", "F1")}
 NOTA_ROLES = ("2019/20–2023/24: validación, donde se eligió el modelo (cifras optimistas). "
               "2024/25–2025/26: prueba final, una sola mirada (ver reserva).")
 # Partidos de la prueba final cuyo insumo H1-tiros cambia por el rezago (ficha 008, auditoría):
@@ -64,15 +59,11 @@ def reserva() -> str:
     if n != res["n_bronce"]:
         raise RuntimeError("correctiva_r3 y resultado con distinto n")
     s0, s1 = res["seasons"][0], res["seasons"][-1]
-    return (f"En la prueba final ({_season_label(s0)}–{_season_label(s1)}), el insumo H1-tiros "
+    return (f"En la prueba final ({season_label(s0)}–{season_label(s1)}), el insumo H1-tiros "
             f"del modelo usaba tiros sin el rezago de publicación de {LAG} días "
             f"({_num(H1_AFFECTED, 0)} de {_num(n, 0)} partidos). La versión corregida da lo mismo "
             f"(Δ contra DC-005 {_num(d005(cor['comparaciones']), 5)} en vez de "
             f"{_num(d005(res['bronce']['comparaciones']), 5)}).")
-
-
-def _season_label(s: int) -> str:
-    return f"{s}/{str(s + 1)[-2:]}"
 
 
 def load() -> pd.DataFrame:
@@ -196,7 +187,7 @@ def build(df: pd.DataFrame) -> tuple[dict, dict[int, dict]]:
         cum.update({lg: _cumulative(gl) for lg, gl in gs.groupby("league", sort=True)})
         seasons[s] = {
             "season": s,
-            "label": _season_label(s),
+            "label": season_label(s),
             "role": role,
             "reserva": res,
             "summary": _summary(gs),
@@ -206,7 +197,7 @@ def build(df: pd.DataFrame) -> tuple[dict, dict[int, dict]]:
         index_seasons.append(
             {
                 "season": s,
-                "label": _season_label(s),
+                "label": season_label(s),
                 "role": role,
                 "file": f"{s}.json",
                 "summary": _summary(gs),

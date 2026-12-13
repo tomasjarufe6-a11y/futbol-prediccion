@@ -24,7 +24,7 @@ from futbol.models import market_layer as ML
 from futbol.models import walkforward as W
 from futbol.models.stack import invalid_to_uniform
 
-CONFIRM = "abro la muestra 2026/27 una sola vez"
+CONFIRM = W.HOLDOUT_2026_CONFIRM
 SEASONS = (W.HOLDOUT_2026, W.HOLDOUT_2026)
 DEST = FEATURES / "muestra_2627"
 OUT = REPORTS / "muestra_2627"

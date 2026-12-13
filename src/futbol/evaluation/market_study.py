@@ -14,9 +14,10 @@ from scipy.stats import norm
 from futbol.config import FEATURES, INTERIM, REPORTS
 from futbol.evaluation.metrics import ece, logloss_rows
 from futbol.features.ah_implied import implied_1x2
+from futbol.models.walkforward import MAX_DEV_SEASON, VALID
 
-FIRST, LAST = 2012, 2023
-AH_FIRST = 2019
+FIRST, LAST = 2012, MAX_DEV_SEASON
+AH_FIRST = 2019  # cierre promedio y Bet365 desde 2019/20 (disponibilidad de datos)
 BUCKETS = [1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 1000.0]
 SEED = 0
 
@@ -163,7 +164,7 @@ def ah_1x2(df: pd.DataFrame, line_col, h_col, a_col, o_col, u_col, rho) -> np.nd
 def tune_rho(df: pd.DataFrame) -> tuple[float, pd.DataFrame]:
     """ρ de Dixon-Coles para la grilla, elegido en 2012/13–2018/19 con cuotas promedio pre
     (BetBrain) de AH y O/U: minimiza el log-loss del 1X2 derivado. No toca validación."""
-    sub = df[df["season"].between(FIRST, 2018)].sample(4000, random_state=SEED)
+    sub = df[df["season"].between(FIRST, VALID[0] - 1)].sample(4000, random_state=SEED)
     rows = []
     for rho in (-0.15, -0.10, -0.05, 0.0, 0.05):
         p = ah_1x2(sub, "ah_line_pre", "odds_avg_pre_ahh", "odds_avg_pre_aha",

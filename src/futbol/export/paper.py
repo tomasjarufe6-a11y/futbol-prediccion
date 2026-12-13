@@ -28,7 +28,7 @@ from futbol.models import market_layer as ML
 from futbol.models import walkforward as W
 
 OUT = ROOT / "web" / "public" / "data" / "paper.json"
-CONFIRM = "abro la prueba final una sola vez"
+CONFIRM = W.FINAL_TEST_CONFIRM
 CONTEXT = ("La regla apuesta muy poco y con CLV negativo: no hay ventaja (fichas 009 y 012). "
            "Es dinero de papel: nunca hubo dinero real.")
 OUTCOME = ["Local", "Empate", "Visita"]
