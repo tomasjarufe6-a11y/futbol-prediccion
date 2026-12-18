@@ -1,0 +1,2422 @@
+{
+ "schema_version": 1,
+ "dry_run": false,
+ "model": "s_log",
+ "model_version": "s_log+80a2c18661",
+ "generated_utc": "2026-12-18T17:40:32.920377+00:00",
+ "decision_utc": "2026-12-18T12:00:00+00:00",
+ "window_end_utc": "2026-12-22T12:00:00+00:00",
+ "commit": "ea68211a0bb05539267c90b8e9a732ad609797fa",
+ "repository": "tomasjarufe6-a11y/futbol-prediccion",
+ "training": {
+  "rule": "partidos jugados con día < día de la decisión",
+  "n_played_before_decision": 38724,
+  "last_played_date": "2026-12-14",
+  "history_sources": [
+   "football_data",
+   "oddsapi_scores"
+  ]
+ },
+ "fixtures_snapshots": {
+  "D1": {
+   "file": "2026-12-17/214622_D1_close.json",
+   "taken_utc": "2026-12-17T21:46:22+00:00",
+   "mode": "close"
+  },
+  "E0": {
+   "file": "2026-12-17/214622_E0_close.json",
+   "taken_utc": "2026-12-17T21:46:22+00:00",
+   "mode": "close"
+  },
+  "F1": {
+   "file": "2026-12-17/214622_F1_close.json",
+   "taken_utc": "2026-12-17T21:46:22+00:00",
+   "mode": "close"
+  },
+  "I1": {
+   "file": "2026-12-17/214622_I1_close.json",
+   "taken_utc": "2026-12-17T21:46:22+00:00",
+   "mode": "close"
+  },
+  "SP1": {
+   "file": "2026-12-17/214622_SP1_close.json",
+   "taken_utc": "2026-12-17T21:46:22+00:00",
+   "mode": "close"
+  }
+ },
+ "market_snapshots": {
+  "D1": {
+   "file": "2026-12-17/214622_D1_close.json",
+   "mode": "close",
+   "taken_utc": "2026-12-17T21:46:22+00:00"
+  },
+  "E0": {
+   "file": "2026-12-17/214622_E0_close.json",
+   "mode": "close",
+   "taken_utc": "2026-12-17T21:46:22+00:00"
+  },
+  "I1": {
+   "file": "2026-12-17/214622_I1_close.json",
+   "mode": "close",
+   "taken_utc": "2026-12-17T21:46:22+00:00"
+  },
+  "SP1": {
+   "file": "2026-12-17/214622_SP1_close.json",
+   "mode": "close",
+   "taken_utc": "2026-12-17T21:46:22+00:00"
+  }
+ },
+ "market_method": "shin",
+ "history_check": {
+  "allow_stale_history": false,
+  "missing": []
+ },
+ "role": "challenger",
+ "status": "ok",
+ "model_meta": {
+  "training_rule": "partidos jugados con día < día de la decisión",
+  "shots_rule": "tiros solo de partidos con D + 3 <= C",
+  "shots_usable_until": "2026-12-15",
+  "shots_last_date": {
+   "D1": "2026-12-06",
+   "E0": "2026-12-06",
+   "F1": "2026-12-06",
+   "I1": "2026-12-07",
+   "SP1": "2026-12-07"
+  },
+  "catboost_refit_utc": "2026-12-01T12:00:00+00:00",
+  "n_history_before_decision": 38724,
+  "seconds": {
+   "dc005": 0.5,
+   "dc006": 0.6,
+   "h1_tiros_r3": 4.1,
+   "catboost_pi": 15.7,
+   "context": 0.4,
+   "total": 21.3
+  },
+  "inputs": {
+   "D1_2026_20261218_BayernMunich_WerderBremen": {
+    "dc005": {
+     "h": 0.841976,
+     "d": 0.102816,
+     "a": 0.055208
+    },
+    "dc006": {
+     "h": 0.83228,
+     "d": 0.108262,
+     "a": 0.059458
+    },
+    "h1_tiros": {
+     "h": 0.835707,
+     "d": 0.104936,
+     "a": 0.059357
+    },
+    "catboost_pi": {
+     "h": 0.826983,
+     "d": 0.113106,
+     "a": 0.059911
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261218_Lecce_Inter": {
+    "dc005": {
+     "h": 0.09396,
+     "d": 0.160047,
+     "a": 0.745993
+    },
+    "dc006": {
+     "h": 0.107677,
+     "d": 0.172324,
+     "a": 0.719999
+    },
+    "h1_tiros": {
+     "h": 0.098263,
+     "d": 0.163696,
+     "a": 0.738041
+    },
+    "catboost_pi": {
+     "h": 0.097774,
+     "d": 0.171366,
+     "a": 0.73086
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "E0_2026_20261219_Brentford_Newcastle": {
+    "dc005": {
+     "h": 0.476133,
+     "d": 0.252336,
+     "a": 0.27153
+    },
+    "dc006": {
+     "h": 0.463161,
+     "d": 0.253878,
+     "a": 0.282961
+    },
+    "h1_tiros": {
+     "h": 0.513585,
+     "d": 0.247492,
+     "a": 0.238923
+    },
+    "catboost_pi": {
+     "h": 0.524607,
+     "d": 0.262914,
+     "a": 0.212479
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261219_Sevilla_Santander": {
+    "dc005": {
+     "h": 0.612475,
+     "d": 0.198387,
+     "a": 0.189138
+    },
+    "dc006": {
+     "h": 0.602293,
+     "d": 0.201458,
+     "a": 0.196249
+    },
+    "h1_tiros": {
+     "h": 0.621432,
+     "d": 0.197774,
+     "a": 0.180794
+    },
+    "catboost_pi": {
+     "h": 0.473025,
+     "d": 0.297525,
+     "a": 0.229451
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 5.0,
+     "promoted_home": 0.0,
+     "promoted_away": 1.0
+    }
+   },
+   "I1_2026_20261219_Sassuolo_Parma": {
+    "dc005": {
+     "h": 0.452791,
+     "d": 0.269707,
+     "a": 0.277502
+    },
+    "dc006": {
+     "h": 0.4525,
+     "d": 0.267072,
+     "a": 0.280428
+    },
+    "h1_tiros": {
+     "h": 0.454088,
+     "d": 0.279286,
+     "a": 0.266626
+    },
+    "catboost_pi": {
+     "h": 0.416098,
+     "d": 0.313902,
+     "a": 0.27
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "D1_2026_20261219_Augsburg_Paderborn": {
+    "dc005": {
+     "h": 0.499236,
+     "d": 0.248897,
+     "a": 0.251866
+    },
+    "dc006": {
+     "h": 0.500061,
+     "d": 0.246741,
+     "a": 0.253198
+    },
+    "h1_tiros": {
+     "h": 0.555943,
+     "d": 0.230776,
+     "a": 0.21328
+    },
+    "catboost_pi": {
+     "h": 0.480293,
+     "d": 0.27788,
+     "a": 0.241827
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 1.0
+    }
+   },
+   "D1_2026_20261219_Elversberg_Hamburg": {
+    "dc005": {
+     "h": 0.537517,
+     "d": 0.231461,
+     "a": 0.231022
+    },
+    "dc006": {
+     "h": 0.537401,
+     "d": 0.229831,
+     "a": 0.232768
+    },
+    "h1_tiros": {
+     "h": 0.590996,
+     "d": 0.216174,
+     "a": 0.19283
+    },
+    "catboost_pi": {
+     "h": 0.471417,
+     "d": 0.269999,
+     "a": 0.258585
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -7.0,
+     "promoted_home": 1.0,
+     "promoted_away": 0.0
+    }
+   },
+   "D1_2026_20261219_Leverkusen_EinFrankfurt": {
+    "dc005": {
+     "h": 0.646725,
+     "d": 0.187291,
+     "a": 0.165984
+    },
+    "dc006": {
+     "h": 0.633646,
+     "d": 0.192109,
+     "a": 0.174245
+    },
+    "h1_tiros": {
+     "h": 0.673526,
+     "d": 0.169112,
+     "a": 0.157362
+    },
+    "catboost_pi": {
+     "h": 0.604562,
+     "d": 0.231531,
+     "a": 0.163906
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "D1_2026_20261219_Mainz_FCKoln": {
+    "dc005": {
+     "h": 0.483943,
+     "d": 0.253339,
+     "a": 0.262719
+    },
+    "dc006": {
+     "h": 0.476706,
+     "d": 0.253492,
+     "a": 0.269802
+    },
+    "h1_tiros": {
+     "h": 0.462931,
+     "d": 0.246455,
+     "a": 0.290613
+    },
+    "catboost_pi": {
+     "h": 0.464239,
+     "d": 0.294286,
+     "a": 0.241475
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "E0_2026_20261219_Bournemouth_Coventry": {
+    "dc005": {
+     "h": 0.662596,
+     "d": 0.196566,
+     "a": 0.140838
+    },
+    "dc006": {
+     "h": 0.653785,
+     "d": 0.199572,
+     "a": 0.146643
+    },
+    "h1_tiros": {
+     "h": 0.686179,
+     "d": 0.18868,
+     "a": 0.125141
+    },
+    "catboost_pi": {
+     "h": 0.605223,
+     "d": 0.24917,
+     "a": 0.145607
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 1.0
+    }
+   },
+   "E0_2026_20261219_Leeds_Fulham": {
+    "dc005": {
+     "h": 0.44207,
+     "d": 0.295574,
+     "a": 0.262356
+    },
+    "dc006": {
+     "h": 0.434886,
+     "d": 0.294384,
+     "a": 0.27073
+    },
+    "h1_tiros": {
+     "h": 0.452241,
+     "d": 0.2968,
+     "a": 0.250959
+    },
+    "catboost_pi": {
+     "h": 0.407197,
+     "d": 0.301986,
+     "a": 0.290817
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "E0_2026_20261219_ManCity_Hull": {
+    "dc005": {
+     "h": 0.641104,
+     "d": 0.218856,
+     "a": 0.14004
+    },
+    "dc006": {
+     "h": 0.647252,
+     "d": 0.215384,
+     "a": 0.137365
+    },
+    "h1_tiros": {
+     "h": 0.604189,
+     "d": 0.234231,
+     "a": 0.16158
+    },
+    "catboost_pi": {
+     "h": 0.715744,
+     "d": 0.183647,
+     "a": 0.100608
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 2.0,
+     "promoted_home": 0.0,
+     "promoted_away": 1.0
+    }
+   },
+   "SP1_2026_20261219_Valencia_Espanol": {
+    "dc005": {
+     "h": 0.430956,
+     "d": 0.296806,
+     "a": 0.272238
+    },
+    "dc006": {
+     "h": 0.43395,
+     "d": 0.293685,
+     "a": 0.272365
+    },
+    "h1_tiros": {
+     "h": 0.417656,
+     "d": 0.306577,
+     "a": 0.275767
+    },
+    "catboost_pi": {
+     "h": 0.475,
+     "d": 0.29156,
+     "a": 0.23344
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261219_Milan_Como": {
+    "dc005": {
+     "h": 0.381642,
+     "d": 0.272828,
+     "a": 0.34553
+    },
+    "dc006": {
+     "h": 0.372201,
+     "d": 0.272036,
+     "a": 0.355762
+    },
+    "h1_tiros": {
+     "h": 0.385649,
+     "d": 0.28093,
+     "a": 0.333421
+    },
+    "catboost_pi": {
+     "h": 0.480445,
+     "d": 0.274656,
+     "a": 0.244899
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "D1_2026_20261219_RBLeipzig_Dortmund": {
+    "dc005": {
+     "h": 0.380788,
+     "d": 0.249305,
+     "a": 0.369907
+    },
+    "dc006": {
+     "h": 0.39422,
+     "d": 0.249271,
+     "a": 0.35651
+    },
+    "h1_tiros": {
+     "h": 0.422348,
+     "d": 0.242339,
+     "a": 0.335312
+    },
+    "catboost_pi": {
+     "h": 0.404835,
+     "d": 0.270794,
+     "a": 0.32437
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "E0_2026_20261219_Liverpool_Tottenham": {
+    "dc005": {
+     "h": 0.587066,
+     "d": 0.227767,
+     "a": 0.185167
+    },
+    "dc006": {
+     "h": 0.574413,
+     "d": 0.231468,
+     "a": 0.194119
+    },
+    "h1_tiros": {
+     "h": 0.530309,
+     "d": 0.25708,
+     "a": 0.212611
+    },
+    "catboost_pi": {
+     "h": 0.587016,
+     "d": 0.243648,
+     "a": 0.169337
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 2.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261219_Osasuna_Villarreal": {
+    "dc005": {
+     "h": 0.269186,
+     "d": 0.252467,
+     "a": 0.478347
+    },
+    "dc006": {
+     "h": 0.282129,
+     "d": 0.256735,
+     "a": 0.461136
+    },
+    "h1_tiros": {
+     "h": 0.270749,
+     "d": 0.261592,
+     "a": 0.467659
+    },
+    "catboost_pi": {
+     "h": 0.245632,
+     "d": 0.262918,
+     "a": 0.49145
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261219_Roma_Juventus": {
+    "dc005": {
+     "h": 0.470725,
+     "d": 0.261914,
+     "a": 0.267361
+    },
+    "dc006": {
+     "h": 0.443648,
+     "d": 0.264003,
+     "a": 0.292349
+    },
+    "h1_tiros": {
+     "h": 0.494773,
+     "d": 0.257791,
+     "a": 0.247437
+    },
+    "catboost_pi": {
+     "h": 0.64277,
+     "d": 0.198908,
+     "a": 0.158322
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261219_Barcelona_Sociedad": {
+    "dc005": {
+     "h": 0.838152,
+     "d": 0.101468,
+     "a": 0.06038
+    },
+    "dc006": {
+     "h": 0.817684,
+     "d": 0.112933,
+     "a": 0.069383
+    },
+    "h1_tiros": {
+     "h": 0.904357,
+     "d": 0.062323,
+     "a": 0.03332
+    },
+    "catboost_pi": {
+     "h": 0.863615,
+     "d": 0.092125,
+     "a": 0.04426
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261220_Fiorentina_Bologna": {
+    "dc005": {
+     "h": 0.356614,
+     "d": 0.26393,
+     "a": 0.379457
+    },
+    "dc006": {
+     "h": 0.357646,
+     "d": 0.265201,
+     "a": 0.377153
+    },
+    "h1_tiros": {
+     "h": 0.324895,
+     "d": 0.273691,
+     "a": 0.401413
+    },
+    "catboost_pi": {
+     "h": 0.373292,
+     "d": 0.298202,
+     "a": 0.328506
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261220_Vallecano_Malaga": {
+    "dc005": {
+     "h": 0.628472,
+     "d": 0.222073,
+     "a": 0.149455
+    },
+    "dc006": {
+     "h": 0.644671,
+     "d": 0.212258,
+     "a": 0.143071
+    },
+    "h1_tiros": {
+     "h": 0.682107,
+     "d": 0.202927,
+     "a": 0.114967
+    },
+    "catboost_pi": {
+     "h": 0.555419,
+     "d": 0.261195,
+     "a": 0.183386
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 1.0
+    }
+   },
+   "E0_2026_20261220_Brighton_Ipswich": {
+    "dc005": {
+     "h": 0.715967,
+     "d": 0.178686,
+     "a": 0.105347
+    },
+    "dc006": {
+     "h": 0.710489,
+     "d": 0.181181,
+     "a": 0.10833
+    },
+    "h1_tiros": {
+     "h": 0.734739,
+     "d": 0.169811,
+     "a": 0.095449
+    },
+    "catboost_pi": {
+     "h": 0.677705,
+     "d": 0.206364,
+     "a": 0.115931
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 1.0
+    }
+   },
+   "E0_2026_20261220_NottmForest_Everton": {
+    "dc005": {
+     "h": 0.419089,
+     "d": 0.302932,
+     "a": 0.277979
+    },
+    "dc006": {
+     "h": 0.420155,
+     "d": 0.299297,
+     "a": 0.280548
+    },
+    "h1_tiros": {
+     "h": 0.40902,
+     "d": 0.302727,
+     "a": 0.288253
+    },
+    "catboost_pi": {
+     "h": 0.416011,
+     "d": 0.300942,
+     "a": 0.283047
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "E0_2026_20261220_Sunderland_CrystalPalace": {
+    "dc005": {
+     "h": 0.40112,
+     "d": 0.298655,
+     "a": 0.300225
+    },
+    "dc006": {
+     "h": 0.396985,
+     "d": 0.29822,
+     "a": 0.304795
+    },
+    "h1_tiros": {
+     "h": 0.432949,
+     "d": 0.286545,
+     "a": 0.280505
+    },
+    "catboost_pi": {
+     "h": 0.405466,
+     "d": 0.316881,
+     "a": 0.277652
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261220_Torino_Cagliari": {
+    "dc005": {
+     "h": 0.455915,
+     "d": 0.271697,
+     "a": 0.272388
+    },
+    "dc006": {
+     "h": 0.451592,
+     "d": 0.271615,
+     "a": 0.276794
+    },
+    "h1_tiros": {
+     "h": 0.458156,
+     "d": 0.281755,
+     "a": 0.260089
+    },
+    "catboost_pi": {
+     "h": 0.457748,
+     "d": 0.299467,
+     "a": 0.242785
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261220_Venezia_Monza": {
+    "dc005": {
+     "h": 0.355036,
+     "d": 0.264935,
+     "a": 0.38003
+    },
+    "dc006": {
+     "h": 0.362975,
+     "d": 0.261536,
+     "a": 0.375489
+    },
+    "h1_tiros": {
+     "h": 0.273995,
+     "d": 0.265172,
+     "a": 0.460834
+    },
+    "catboost_pi": {
+     "h": 0.350369,
+     "d": 0.299032,
+     "a": 0.350599
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 2.0,
+     "promoted_home": 1.0,
+     "promoted_away": 1.0
+    }
+   },
+   "D1_2026_20261220_Freiburg_Stuttgart": {
+    "dc005": {
+     "h": 0.416289,
+     "d": 0.24797,
+     "a": 0.335741
+    },
+    "dc006": {
+     "h": 0.413578,
+     "d": 0.248681,
+     "a": 0.337741
+    },
+    "h1_tiros": {
+     "h": 0.48976,
+     "d": 0.235871,
+     "a": 0.274369
+    },
+    "catboost_pi": {
+     "h": 0.414254,
+     "d": 0.284387,
+     "a": 0.301358
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261220_Celta_AthMadrid": {
+    "dc005": {
+     "h": 0.282029,
+     "d": 0.263484,
+     "a": 0.454486
+    },
+    "dc006": {
+     "h": 0.290089,
+     "d": 0.265404,
+     "a": 0.444507
+    },
+    "h1_tiros": {
+     "h": 0.274346,
+     "d": 0.272644,
+     "a": 0.45301
+    },
+    "catboost_pi": {
+     "h": 0.266361,
+     "d": 0.266411,
+     "a": 0.467228
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "D1_2026_20261220_UnionBerlin_Hoffenheim": {
+    "dc005": {
+     "h": 0.326597,
+     "d": 0.259827,
+     "a": 0.413576
+    },
+    "dc006": {
+     "h": 0.336686,
+     "d": 0.260814,
+     "a": 0.4025
+    },
+    "h1_tiros": {
+     "h": 0.30648,
+     "d": 0.251274,
+     "a": 0.442245
+    },
+    "catboost_pi": {
+     "h": 0.351436,
+     "d": 0.264736,
+     "a": 0.383828
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "E0_2026_20261220_Arsenal_ManUnited": {
+    "dc005": {
+     "h": 0.679056,
+     "d": 0.202968,
+     "a": 0.117976
+    },
+    "dc006": {
+     "h": 0.656218,
+     "d": 0.21243,
+     "a": 0.131351
+    },
+    "h1_tiros": {
+     "h": 0.692038,
+     "d": 0.194056,
+     "a": 0.113906
+    },
+    "catboost_pi": {
+     "h": 0.715257,
+     "d": 0.175837,
+     "a": 0.108906
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261220_Genoa_Udinese": {
+    "dc005": {
+     "h": 0.415543,
+     "d": 0.276682,
+     "a": 0.307775
+    },
+    "dc006": {
+     "h": 0.408499,
+     "d": 0.277398,
+     "a": 0.314103
+    },
+    "h1_tiros": {
+     "h": 0.431583,
+     "d": 0.280044,
+     "a": 0.288373
+    },
+    "catboost_pi": {
+     "h": 0.458613,
+     "d": 0.293144,
+     "a": 0.248243
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -8.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261220_Alaves_Elche": {
+    "dc005": {
+     "h": 0.471698,
+     "d": 0.264978,
+     "a": 0.263324
+    },
+    "dc006": {
+     "h": 0.474644,
+     "d": 0.265383,
+     "a": 0.259973
+    },
+    "h1_tiros": {
+     "h": 0.517302,
+     "d": 0.257353,
+     "a": 0.225344
+    },
+    "catboost_pi": {
+     "h": 0.473928,
+     "d": 0.299322,
+     "a": 0.22675
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -6.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261220_Getafe_Levante": {
+    "dc005": {
+     "h": 0.373316,
+     "d": 0.3106,
+     "a": 0.316084
+    },
+    "dc006": {
+     "h": 0.381586,
+     "d": 0.306333,
+     "a": 0.312081
+    },
+    "h1_tiros": {
+     "h": 0.376637,
+     "d": 0.313223,
+     "a": 0.31014
+    },
+    "catboost_pi": {
+     "h": 0.460701,
+     "d": 0.297622,
+     "a": 0.241677
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "D1_2026_20261220_Schalke04_Mgladbach": {
+    "dc005": {
+     "h": 0.317788,
+     "d": 0.277927,
+     "a": 0.404285
+    },
+    "dc006": {
+     "h": 0.326871,
+     "d": 0.27254,
+     "a": 0.400588
+    },
+    "h1_tiros": {
+     "h": 0.33964,
+     "d": 0.282213,
+     "a": 0.378147
+    },
+    "catboost_pi": {
+     "h": 0.378019,
+     "d": 0.286714,
+     "a": 0.335266
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 6.0,
+     "promoted_home": 1.0,
+     "promoted_away": 0.0
+    }
+   },
+   "I1_2026_20261220_Atalanta_Napoli": {
+    "dc005": {
+     "h": 0.376213,
+     "d": 0.264292,
+     "a": 0.359496
+    },
+    "dc006": {
+     "h": 0.36557,
+     "d": 0.262399,
+     "a": 0.372031
+    },
+    "h1_tiros": {
+     "h": 0.350651,
+     "d": 0.270478,
+     "a": 0.37887
+    },
+    "catboost_pi": {
+     "h": 0.404665,
+     "d": 0.293225,
+     "a": 0.302111
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261220_LaCoruna_RealMadrid": {
+    "dc005": {
+     "h": 0.122187,
+     "d": 0.189767,
+     "a": 0.688046
+    },
+    "dc006": {
+     "h": 0.133948,
+     "d": 0.194299,
+     "a": 0.671753
+    },
+    "h1_tiros": {
+     "h": 0.147492,
+     "d": 0.216993,
+     "a": 0.635515
+    },
+    "catboost_pi": {
+     "h": 0.128565,
+     "d": 0.199545,
+     "a": 0.671889
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 0.0,
+     "promoted_home": 1.0,
+     "promoted_away": 0.0
+    }
+   },
+   "E0_2026_20261221_Chelsea_AstonVilla": {
+    "dc005": {
+     "h": 0.451402,
+     "d": 0.241395,
+     "a": 0.307203
+    },
+    "dc006": {
+     "h": 0.458528,
+     "d": 0.241557,
+     "a": 0.299915
+    },
+    "h1_tiros": {
+     "h": 0.478193,
+     "d": 0.228991,
+     "a": 0.292816
+    },
+    "catboost_pi": {
+     "h": 0.494698,
+     "d": 0.277884,
+     "a": 0.227419
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": 1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   },
+   "SP1_2026_20261221_AthBilbao_Betis": {
+    "dc005": {
+     "h": 0.431236,
+     "d": 0.269908,
+     "a": 0.298856
+    },
+    "dc006": {
+     "h": 0.437751,
+     "d": 0.266432,
+     "a": 0.295817
+    },
+    "h1_tiros": {
+     "h": 0.454717,
+     "d": 0.260918,
+     "a": 0.284365
+    },
+    "catboost_pi": {
+     "h": 0.408083,
+     "d": 0.288738,
+     "a": 0.30318
+    },
+    "context": {
+     "no_crowd": 0.0,
+     "rest_diff": -1.0,
+     "promoted_home": 0.0,
+     "promoted_away": 0.0
+    }
+   }
+  },
+  "mismatch": "Entrenado con H1-tiros SIN rezago de tiros (predicciones de desarrollo y de la prueba final); en vivo recibe H1-tiros-r3 (rezago de 3 días)."
+ },
+ "matches": [
+  {
+   "match_id": "D1_2026_20261218_BayernMunich_WerderBremen",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-18T19:30:00+00:00",
+   "home": "Bayern Munich",
+   "away": "Werder Bremen",
+   "event_id": "026080c40e97796947786400a5843ec9",
+   "p_model": {
+    "h": 0.845989,
+    "d": 0.106617,
+    "a": 0.047393
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.182048,
+    "d": 9.379336,
+    "a": 21.099975
+   },
+   "p_market": {
+    "h": 0.720728,
+    "d": 0.155993,
+    "a": 0.123279
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.125261,
+    "d": -0.049376,
+    "a": -0.075886
+   }
+  },
+  {
+   "match_id": "I1_2026_20261218_Lecce_Inter",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-18T19:45:00+00:00",
+   "home": "Lecce",
+   "away": "Inter",
+   "event_id": "2d1953b6e59e78fc4fa48b33501f0ed4",
+   "p_model": {
+    "h": 0.089848,
+    "d": 0.164765,
+    "a": 0.745388
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 11.129934,
+    "d": 6.069265,
+    "a": 1.341584
+   },
+   "p_market": {
+    "h": 0.100248,
+    "d": 0.150587,
+    "a": 0.749165
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.0104,
+    "d": 0.014178,
+    "a": -0.003777
+   }
+  },
+  {
+   "match_id": "E0_2026_20261219_Brentford_Newcastle",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T12:30:00+00:00",
+   "home": "Brentford",
+   "away": "Newcastle",
+   "event_id": "fc73f0c76cc7c7d2a4c371486578dddd",
+   "p_model": {
+    "h": 0.487499,
+    "d": 0.26542,
+    "a": 0.247081
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.051284,
+    "d": 3.767614,
+    "a": 4.047263
+   },
+   "p_market": {
+    "h": 0.493212,
+    "d": 0.24652,
+    "a": 0.260268
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.005713,
+    "d": 0.0189,
+    "a": -0.013187
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261219_Sevilla_Santander",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T13:00:00+00:00",
+   "home": "Sevilla",
+   "away": "Santander",
+   "event_id": "4e063d889e9d5d8bc623315204500961",
+   "p_model": {
+    "h": 0.544821,
+    "d": 0.265118,
+    "a": 0.190062
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.835466,
+    "d": 3.771909,
+    "a": 5.261454
+   },
+   "p_market": {
+    "h": 0.618578,
+    "d": 0.198125,
+    "a": 0.183297
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.073757,
+    "d": 0.066993,
+    "a": 0.006765
+   }
+  },
+  {
+   "match_id": "I1_2026_20261219_Sassuolo_Parma",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T14:00:00+00:00",
+   "home": "Sassuolo",
+   "away": "Parma",
+   "event_id": "b857ec611e5bcede079ed808e01ddc22",
+   "p_model": {
+    "h": 0.426855,
+    "d": 0.294422,
+    "a": 0.278722
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.342713,
+    "d": 3.396484,
+    "a": 3.587798
+   },
+   "p_market": {
+    "h": 0.506836,
+    "d": 0.257935,
+    "a": 0.235229
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.079981,
+    "d": 0.036487,
+    "a": 0.043493
+   }
+  },
+  {
+   "match_id": "D1_2026_20261219_Augsburg_Paderborn",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T14:30:00+00:00",
+   "home": "Augsburg",
+   "away": "Paderborn",
+   "event_id": "89ba6600a4435ce9f3105249d817181f",
+   "p_model": {
+    "h": 0.520312,
+    "d": 0.268284,
+    "a": 0.211404
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.921924,
+    "d": 3.727398,
+    "a": 4.730269
+   },
+   "p_market": {
+    "h": 0.59641,
+    "d": 0.201795,
+    "a": 0.201795
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.076098,
+    "d": 0.066489,
+    "a": 0.009609
+   }
+  },
+  {
+   "match_id": "D1_2026_20261219_Elversberg_Hamburg",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T14:30:00+00:00",
+   "home": "Elversberg",
+   "away": "Hamburg",
+   "event_id": "49b6a52e56428849ae93399bf72cae75",
+   "p_model": {
+    "h": 0.575828,
+    "d": 0.221496,
+    "a": 0.202676
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.73663,
+    "d": 4.514746,
+    "a": 4.933989
+   },
+   "p_market": {
+    "h": 0.531004,
+    "d": 0.230347,
+    "a": 0.238649
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.044824,
+    "d": -0.008851,
+    "a": -0.035973
+   }
+  },
+  {
+   "match_id": "D1_2026_20261219_Leverkusen_EinFrankfurt",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T14:30:00+00:00",
+   "home": "Leverkusen",
+   "away": "Ein Frankfurt",
+   "event_id": "93366399c3dcfe51628430ae56bb543d",
+   "p_model": {
+    "h": 0.638112,
+    "d": 0.203686,
+    "a": 0.158202
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.567123,
+    "d": 4.909509,
+    "a": 6.321044
+   },
+   "p_market": {
+    "h": 0.661906,
+    "d": 0.171422,
+    "a": 0.166672
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.023794,
+    "d": 0.032264,
+    "a": -0.00847
+   }
+  },
+  {
+   "match_id": "D1_2026_20261219_Mainz_FCKoln",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T14:30:00+00:00",
+   "home": "Mainz",
+   "away": "FC Koln",
+   "event_id": "592b678b0f51776333175cc4990ca4fd",
+   "p_model": {
+    "h": 0.442879,
+    "d": 0.270316,
+    "a": 0.286805
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.257955,
+    "d": 3.699369,
+    "a": 3.486689
+   },
+   "p_market": {
+    "h": 0.488624,
+    "d": 0.245577,
+    "a": 0.265799
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.045745,
+    "d": 0.024739,
+    "a": 0.021006
+   }
+  },
+  {
+   "match_id": "E0_2026_20261219_Bournemouth_Coventry",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T15:00:00+00:00",
+   "home": "Bournemouth",
+   "away": "Coventry",
+   "event_id": "f5e520d67f4c776f3b24ba967e835d4c",
+   "p_model": {
+    "h": 0.652494,
+    "d": 0.226291,
+    "a": 0.121215
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.532582,
+    "d": 4.419093,
+    "a": 8.249773
+   },
+   "p_market": {
+    "h": 0.698627,
+    "d": 0.188162,
+    "a": 0.113211
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.046133,
+    "d": 0.038129,
+    "a": 0.008004
+   }
+  },
+  {
+   "match_id": "E0_2026_20261219_Leeds_Fulham",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T15:00:00+00:00",
+   "home": "Leeds",
+   "away": "Fulham",
+   "event_id": "66284619d2539becc21eabc92bcfdc67",
+   "p_model": {
+    "h": 0.417495,
+    "d": 0.298823,
+    "a": 0.283682
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.395239,
+    "d": 3.34646,
+    "a": 3.525075
+   },
+   "p_market": {
+    "h": 0.533039,
+    "d": 0.252871,
+    "a": 0.21409
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.115544,
+    "d": 0.045952,
+    "a": 0.069592
+   }
+  },
+  {
+   "match_id": "E0_2026_20261219_ManCity_Hull",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T15:00:00+00:00",
+   "home": "Man City",
+   "away": "Hull",
+   "event_id": "071f9e0e91b0a046d4ea64ceb0634310",
+   "p_model": {
+    "h": 0.676219,
+    "d": 0.214223,
+    "a": 0.109558
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.478811,
+    "d": 4.668029,
+    "a": 9.127577
+   },
+   "p_market": {
+    "h": 0.78164,
+    "d": 0.129076,
+    "a": 0.089284
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.105421,
+    "d": 0.085147,
+    "a": 0.020274
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261219_Valencia_Espanol",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T15:15:00+00:00",
+   "home": "Valencia",
+   "away": "Espanol",
+   "event_id": "3e1b08cd98612c721defb58a375b1920",
+   "p_model": {
+    "h": 0.436866,
+    "d": 0.297444,
+    "a": 0.265691
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.289032,
+    "d": 3.361983,
+    "a": 3.763776
+   },
+   "p_market": {
+    "h": 0.44522,
+    "d": 0.283127,
+    "a": 0.271654
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.008354,
+    "d": 0.014317,
+    "a": -0.005963
+   }
+  },
+  {
+   "match_id": "I1_2026_20261219_Milan_Como",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T17:00:00+00:00",
+   "home": "Milan",
+   "away": "Como",
+   "event_id": "63ec986b44f57f7b3ac8236fcb1f5436",
+   "p_model": {
+    "h": 0.385521,
+    "d": 0.283351,
+    "a": 0.331128
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.593892,
+    "d": 3.529197,
+    "a": 3.019977
+   },
+   "p_market": {
+    "h": 0.371452,
+    "d": 0.268322,
+    "a": 0.360226
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.014069,
+    "d": 0.015029,
+    "a": -0.029098
+   }
+  },
+  {
+   "match_id": "D1_2026_20261219_RBLeipzig_Dortmund",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T17:30:00+00:00",
+   "home": "RB Leipzig",
+   "away": "Dortmund",
+   "event_id": "97932228df42d4a81f22f3863058756c",
+   "p_model": {
+    "h": 0.419641,
+    "d": 0.258075,
+    "a": 0.322283
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.382988,
+    "d": 3.874835,
+    "a": 3.102861
+   },
+   "p_market": {
+    "h": 0.457907,
+    "d": 0.228907,
+    "a": 0.313187
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.038266,
+    "d": 0.029168,
+    "a": 0.009096
+   }
+  },
+  {
+   "match_id": "E0_2026_20261219_Liverpool_Tottenham",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T17:30:00+00:00",
+   "home": "Liverpool",
+   "away": "Tottenham",
+   "event_id": "6a21bda9a4928a268d1cf1c325cc4c2e",
+   "p_model": {
+    "h": 0.542341,
+    "d": 0.257476,
+    "a": 0.200183
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.843859,
+    "d": 3.883856,
+    "a": 4.995427
+   },
+   "p_market": {
+    "h": 0.516881,
+    "d": 0.241245,
+    "a": 0.241873
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.02546,
+    "d": 0.016231,
+    "a": -0.04169
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261219_Osasuna_Villarreal",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T17:30:00+00:00",
+   "home": "Osasuna",
+   "away": "Villarreal",
+   "event_id": "031ed5df797e224f00ff459e454c7013",
+   "p_model": {
+    "h": 0.256347,
+    "d": 0.258743,
+    "a": 0.48491
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 3.900957,
+    "d": 3.864845,
+    "a": 2.062238
+   },
+   "p_market": {
+    "h": 0.299682,
+    "d": 0.262848,
+    "a": 0.43747
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.043335,
+    "d": -0.004105,
+    "a": 0.04744
+   }
+  },
+  {
+   "match_id": "I1_2026_20261219_Roma_Juventus",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T19:45:00+00:00",
+   "home": "Roma",
+   "away": "Juventus",
+   "event_id": "609b2e14389497dc5d19d823b8afba64",
+   "p_model": {
+    "h": 0.500311,
+    "d": 0.254931,
+    "a": 0.244758
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.998755,
+    "d": 3.922638,
+    "a": 4.085666
+   },
+   "p_market": {
+    "h": 0.498047,
+    "d": 0.267478,
+    "a": 0.234474
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.002264,
+    "d": -0.012547,
+    "a": 0.010284
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261219_Barcelona_Sociedad",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-19T20:00:00+00:00",
+   "home": "Barcelona",
+   "away": "Sociedad",
+   "event_id": "c12d606772a0fb6a8391f1fb99b89f91",
+   "p_model": {
+    "h": 0.883163,
+    "d": 0.083624,
+    "a": 0.033213
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.132294,
+    "d": 11.958319,
+    "a": 30.108518
+   },
+   "p_market": {
+    "h": 0.869481,
+    "d": 0.082528,
+    "a": 0.047991
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.013682,
+    "d": 0.001096,
+    "a": -0.014778
+   }
+  },
+  {
+   "match_id": "I1_2026_20261220_Fiorentina_Bologna",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T11:30:00+00:00",
+   "home": "Fiorentina",
+   "away": "Bologna",
+   "event_id": "14c4687a6704cdfd2e1fbec6e1830d9d",
+   "p_model": {
+    "h": 0.32411,
+    "d": 0.280423,
+    "a": 0.395466
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 3.085368,
+    "d": 3.566038,
+    "a": 2.52866
+   },
+   "p_market": {
+    "h": 0.4256,
+    "d": 0.284133,
+    "a": 0.290267
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.10149,
+    "d": -0.00371,
+    "a": 0.105199
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261220_Vallecano_Malaga",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T13:00:00+00:00",
+   "home": "Vallecano",
+   "away": "Malaga",
+   "event_id": "28bfbdee12aebdbb2d7447d3b355f1ef",
+   "p_model": {
+    "h": 0.671182,
+    "d": 0.221497,
+    "a": 0.10732
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.489908,
+    "d": 4.514726,
+    "a": 9.317915
+   },
+   "p_market": {
+    "h": 0.61181,
+    "d": 0.217277,
+    "a": 0.170914
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.059372,
+    "d": 0.00422,
+    "a": -0.063594
+   }
+  },
+  {
+   "match_id": "E0_2026_20261220_Brighton_Ipswich",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T14:00:00+00:00",
+   "home": "Brighton",
+   "away": "Ipswich",
+   "event_id": "e659a79df5633ddadf312a6330fbc67b",
+   "p_model": {
+    "h": 0.726562,
+    "d": 0.187961,
+    "a": 0.085477
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.376345,
+    "d": 5.320244,
+    "a": 11.699114
+   },
+   "p_market": {
+    "h": 0.742206,
+    "d": 0.162062,
+    "a": 0.095731
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.015644,
+    "d": 0.025899,
+    "a": -0.010254
+   }
+  },
+  {
+   "match_id": "E0_2026_20261220_NottmForest_Everton",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T14:00:00+00:00",
+   "home": "Nott'm Forest",
+   "away": "Everton",
+   "event_id": "4f187b95a94aa710c1110225c05a7313",
+   "p_model": {
+    "h": 0.40467,
+    "d": 0.297836,
+    "a": 0.297494
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.471149,
+    "d": 3.357552,
+    "a": 3.361412
+   },
+   "p_market": {
+    "h": 0.457771,
+    "d": 0.282089,
+    "a": 0.260141
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.053101,
+    "d": 0.015747,
+    "a": 0.037353
+   }
+  },
+  {
+   "match_id": "E0_2026_20261220_Sunderland_CrystalPalace",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T14:00:00+00:00",
+   "home": "Sunderland",
+   "away": "Crystal Palace",
+   "event_id": "d77966ec6ba0c8de6c15541c939b1485",
+   "p_model": {
+    "h": 0.400101,
+    "d": 0.300601,
+    "a": 0.299297
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.499368,
+    "d": 3.326664,
+    "a": 3.341158
+   },
+   "p_market": {
+    "h": 0.412667,
+    "d": 0.284061,
+    "a": 0.303271
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.012566,
+    "d": 0.01654,
+    "a": -0.003974
+   }
+  },
+  {
+   "match_id": "I1_2026_20261220_Torino_Cagliari",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T14:00:00+00:00",
+   "home": "Torino",
+   "away": "Cagliari",
+   "event_id": "e00b62b544ba4129ded230c9b0070d16",
+   "p_model": {
+    "h": 0.44409,
+    "d": 0.288422,
+    "a": 0.267488
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.251796,
+    "d": 3.467141,
+    "a": 3.738487
+   },
+   "p_market": {
+    "h": 0.469545,
+    "d": 0.300614,
+    "a": 0.229841
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.025455,
+    "d": -0.012192,
+    "a": 0.037647
+   }
+  },
+  {
+   "match_id": "I1_2026_20261220_Venezia_Monza",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T14:00:00+00:00",
+   "home": "Venezia",
+   "away": "Monza",
+   "event_id": "3696f180e157affafd42bcf81e2e1f5f",
+   "p_model": {
+    "h": 0.310812,
+    "d": 0.285635,
+    "a": 0.403552
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 3.217375,
+    "d": 3.500967,
+    "a": 2.477994
+   },
+   "p_market": {
+    "h": 0.420121,
+    "d": 0.278358,
+    "a": 0.301521
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.109309,
+    "d": 0.007277,
+    "a": 0.102031
+   }
+  },
+  {
+   "match_id": "D1_2026_20261220_Freiburg_Stuttgart",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T14:30:00+00:00",
+   "home": "Freiburg",
+   "away": "Stuttgart",
+   "event_id": "ee0009f28c6f14f1b2a19ced97417757",
+   "p_model": {
+    "h": 0.438332,
+    "d": 0.264143,
+    "a": 0.297525
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.281376,
+    "d": 3.785828,
+    "a": 3.361061
+   },
+   "p_market": {
+    "h": 0.502848,
+    "d": 0.249241,
+    "a": 0.247911
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.064516,
+    "d": 0.014902,
+    "a": 0.049614
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261220_Celta_AthMadrid",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T15:15:00+00:00",
+   "home": "Celta",
+   "away": "Ath Madrid",
+   "event_id": "26db0f34cd9185b4ee432fa46b96cbcb",
+   "p_model": {
+    "h": 0.260195,
+    "d": 0.264623,
+    "a": 0.475182
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 3.843271,
+    "d": 3.778962,
+    "a": 2.104457
+   },
+   "p_market": {
+    "h": 0.225839,
+    "d": 0.264961,
+    "a": 0.5092
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.034356,
+    "d": -0.000338,
+    "a": -0.034018
+   }
+  },
+  {
+   "match_id": "D1_2026_20261220_UnionBerlin_Hoffenheim",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T16:30:00+00:00",
+   "home": "Union Berlin",
+   "away": "Hoffenheim",
+   "event_id": "2e239394231e332cde58e71075761dab",
+   "p_model": {
+    "h": 0.317284,
+    "d": 0.259565,
+    "a": 0.423151
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 3.151755,
+    "d": 3.852594,
+    "a": 2.363222
+   },
+   "p_market": {
+    "h": 0.247151,
+    "d": 0.212588,
+    "a": 0.54026
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.070133,
+    "d": 0.046977,
+    "a": -0.117109
+   }
+  },
+  {
+   "match_id": "E0_2026_20261220_Arsenal_ManUnited",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T16:30:00+00:00",
+   "home": "Arsenal",
+   "away": "Man United",
+   "event_id": "62a071dd8ec7c330800083b0cec9f74c",
+   "p_model": {
+    "h": 0.690031,
+    "d": 0.196058,
+    "a": 0.11391
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.449209,
+    "d": 5.100526,
+    "a": 8.778828
+   },
+   "p_market": {
+    "h": 0.709921,
+    "d": 0.171012,
+    "a": 0.119067
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.01989,
+    "d": 0.025046,
+    "a": -0.005157
+   }
+  },
+  {
+   "match_id": "I1_2026_20261220_Genoa_Udinese",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T17:00:00+00:00",
+   "home": "Genoa",
+   "away": "Udinese",
+   "event_id": "2876473402d898662157c4c2fbf7a033",
+   "p_model": {
+    "h": 0.423251,
+    "d": 0.27683,
+    "a": 0.299919
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.362665,
+    "d": 3.612322,
+    "a": 3.334236
+   },
+   "p_market": {
+    "h": 0.41434,
+    "d": 0.316376,
+    "a": 0.269285
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.008911,
+    "d": -0.039546,
+    "a": 0.030634
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261220_Alaves_Elche",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T17:30:00+00:00",
+   "home": "Alaves",
+   "away": "Elche",
+   "event_id": "b6df888a4e89e3e431437e7d5bc8c56b",
+   "p_model": {
+    "h": 0.506546,
+    "d": 0.265748,
+    "a": 0.227706
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 1.974154,
+    "d": 3.762968,
+    "a": 4.391623
+   },
+   "p_market": {
+    "h": 0.53682,
+    "d": 0.262085,
+    "a": 0.201095
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.030274,
+    "d": 0.003663,
+    "a": 0.026611
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261220_Getafe_Levante",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T17:30:00+00:00",
+   "home": "Getafe",
+   "away": "Levante",
+   "event_id": "e37452b3e3fadd50727efd890672c99b",
+   "p_model": {
+    "h": 0.407625,
+    "d": 0.300466,
+    "a": 0.291909
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.453236,
+    "d": 3.328166,
+    "a": 3.425721
+   },
+   "p_market": {
+    "h": 0.389929,
+    "d": 0.307981,
+    "a": 0.30209
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.017696,
+    "d": -0.007515,
+    "a": -0.010181
+   }
+  },
+  {
+   "match_id": "D1_2026_20261220_Schalke04_Mgladbach",
+   "league": "D1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T18:30:00+00:00",
+   "home": "Schalke 04",
+   "away": "M'gladbach",
+   "event_id": "005d267794d4bac59dfb8b4e7231c828",
+   "p_model": {
+    "h": 0.35685,
+    "d": 0.283811,
+    "a": 0.359339
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.802296,
+    "d": 3.523474,
+    "a": 2.782888
+   },
+   "p_market": {
+    "h": 0.451274,
+    "d": 0.243788,
+    "a": 0.304938
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.094424,
+    "d": 0.040023,
+    "a": 0.054401
+   }
+  },
+  {
+   "match_id": "I1_2026_20261220_Atalanta_Napoli",
+   "league": "I1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T19:45:00+00:00",
+   "home": "Atalanta",
+   "away": "Napoli",
+   "event_id": "552b63b2a82982737926242c050629ef",
+   "p_model": {
+    "h": 0.330435,
+    "d": 0.280455,
+    "a": 0.38911
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 3.026316,
+    "d": 3.56563,
+    "a": 2.569968
+   },
+   "p_market": {
+    "h": 0.37692,
+    "d": 0.241635,
+    "a": 0.381445
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.046485,
+    "d": 0.03882,
+    "a": 0.007665
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261220_LaCoruna_RealMadrid",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-20T20:00:00+00:00",
+   "home": "La Coruna",
+   "away": "Real Madrid",
+   "event_id": "f39ad3b2d7ee539f8c661ce41b931a29",
+   "p_model": {
+    "h": 0.135398,
+    "d": 0.200747,
+    "a": 0.663855
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 7.385613,
+    "d": 4.981399,
+    "a": 1.506354
+   },
+   "p_market": {
+    "h": 0.077709,
+    "d": 0.133172,
+    "a": 0.789119
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.057689,
+    "d": 0.067575,
+    "a": -0.125264
+   }
+  },
+  {
+   "match_id": "E0_2026_20261221_Chelsea_AstonVilla",
+   "league": "E0",
+   "season": 2026,
+   "kickoff_utc": "2026-12-21T20:00:00+00:00",
+   "home": "Chelsea",
+   "away": "Aston Villa",
+   "event_id": "99bda48fd8bed04e7157ac15a1b50a9a",
+   "p_model": {
+    "h": 0.481883,
+    "d": 0.256305,
+    "a": 0.261811
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.07519,
+    "d": 3.901601,
+    "a": 3.819542
+   },
+   "p_market": {
+    "h": 0.480952,
+    "d": 0.24659,
+    "a": 0.272458
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": 0.000931,
+    "d": 0.009715,
+    "a": -0.010647
+   }
+  },
+  {
+   "match_id": "SP1_2026_20261221_AthBilbao_Betis",
+   "league": "SP1",
+   "season": 2026,
+   "kickoff_utc": "2026-12-21T20:00:00+00:00",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "event_id": "757d17128db67ba3b3eb351149229ff8",
+   "p_model": {
+    "h": 0.436792,
+    "d": 0.271902,
+    "a": 0.291306
+   },
+   "lambda_home": null,
+   "lambda_away": null,
+   "fair_odds": {
+    "h": 2.289421,
+    "d": 3.677797,
+    "a": 3.432812
+   },
+   "p_market": {
+    "h": 0.502817,
+    "d": 0.245264,
+    "a": 0.251919
+   },
+   "market_source": "pinnacle",
+   "market_snapshot_utc": "2026-12-17T21:46:22+00:00",
+   "diff": {
+    "h": -0.066025,
+    "d": 0.026638,
+    "a": 0.039387
+   }
+  }
+ ],
+ "champion_file": "2026-12-18.json"
+}
